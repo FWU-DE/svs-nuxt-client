@@ -2,6 +2,8 @@
 
 This project is a Vue/Nuxt client for Schul-Cloud, with a modular architecture and strong conventions. Follow these guidelines to be productive and maintain consistency:
 
+Area-specific rules (e.g. the help center and its translations) and the architecture decision records in `docs/adr/` are referenced from [AGENTS.md](../../AGENTS.md).
+
 ## Architecture Overview
 
 - **Entry Point:** `src/main.ts` bootstraps the app; `App.vue` is the root component.
