@@ -72,11 +72,22 @@ Die Prüfung läuft auch in den Unit-Tests, ein kaputter Link lässt also die CI
 
 ## Confluence-Import
 
+Zwei Schritte: Seiten holen, dann umwandeln.
+
 ```bash
-npm run help:import -- --export ./pfad/zum/confluence-html-export --out content/help/de --base-url https://docs.dbildungscloud.de
+# 1. Seiten + Bilder über die Confluence-REST-API laden (Artikelliste aus dem Legacy-Client)
+NODE_USE_ENV_PROXY=1 npm run help:fetch -- --tutorials ../schulcloud-client/helpers/content/tutorials.json \
+  --only "Räume,Aufgaben" --out .confluence-cache
+#    alternativ einzelne Seiten: --ids 381583517,270827606 --category Räume
+
+# 2. in Markdown umwandeln (Bilder als WebP, falls kleiner; braucht ImageMagick/ffmpeg)
+npm run help:import -- --export .confluence-cache --out content/help/de \
+  --base-url https://docs.dbildungscloud.de --optimize-images
 ```
 
-Erwartet wird ein HTML-Export eines Bereichs (Confluence: _Bereichswerkzeuge → Inhaltswerkzeuge → Exportieren → HTML_). Importierte Artikel bekommen `status: importiert` und werden mit einem Hinweis angezeigt, bis sie redaktionell geprüft sind (dann `status` entfernen, `roles`, `tags`, `context` ergänzen). Bestehende Dateien werden nur mit `--overwrite` überschrieben. Ein Bericht mit allen Stellen, die Nacharbeit brauchen (fehlende Bilder, nicht auflösbare Links, komplexe Tabellen), landet in `content/help/import-report-<datum>.md`.
+Statt Schritt 1 geht auch ein HTML-Export eines Bereichs (Confluence: _Bereichswerkzeuge → Inhaltswerkzeuge → Exportieren → HTML_).
+
+Der Import übernimmt Überschriften, Schritt-Listen, Spalten-Layouts (werden aufgelöst), Info-/Tipp-/Warn-Makros (werden Hinweisboxen), Emoticons, Tabellen, Bilder und Links. Links auf andere importierte Seiten – auch Kurzlinks wie `/x/VoAkE` – werden zu relativen Markdown-Links, inklusive Abschnittsanker. Importierte Artikel bekommen `status: importiert` und werden mit einem Hinweis angezeigt, bis sie redaktionell geprüft sind (dann `status` entfernen, `roles`, `tags`, `context` ergänzen). Bestehende Dateien werden nur mit `--overwrite` überschrieben. Ein Bericht mit allen Stellen, die Nacharbeit brauchen (fehlende Alternativtexte, Links auf nicht importierte Seiten, komplexe Tabellen), landet in `content/help/import-report-<datum>.md` (nicht eingecheckt).
 
 ## Export für KI / Suche
 

@@ -68,7 +68,7 @@ const onClick = (event: MouseEvent) => {
 	}
 
 	:deep(img) {
-		max-width: 100%;
+		max-width: min(100%, 640px);
 		height: auto;
 		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 		border-radius: 8px;

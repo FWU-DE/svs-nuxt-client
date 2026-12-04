@@ -11,6 +11,12 @@ describe("help content pipeline", () => {
 			const { errors } = validateHelpContent(loadHelpContent());
 			expect(errors).toEqual([]);
 		});
+
+		it("should define the context keys used in the code", () => {
+			const content = loadHelpContent();
+			const keys = content.articles.flatMap((a: { context: Record<string, unknown> }) => Object.keys(a.context));
+			expect(keys).toEqual(expect.arrayContaining(["rooms.overview", "room.members.roles"]));
+		});
 	});
 
 	describe("slugify", () => {
@@ -20,7 +26,8 @@ describe("help content pipeline", () => {
 	});
 
 	describe("Markdown parsing", () => {
-		const content = loadHelpContent();
+		// hand-written sample articles covering all Markdown features
+		const content = loadHelpContent({ contentDir: join(__dirname, "__fixtures__/content") });
 		const article = (id: string) => content.articles.find((a: { id: string }) => a.id === id);
 
 		it("should split articles into sections with stable anchors", () => {
@@ -78,5 +85,13 @@ describe("help content pipeline", () => {
 			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
 			expect(errors).toEqual([]);
 		});
+	});
+});
+
+describe("decodeTinyLink", () => {
+	it("should decode Confluence short links to page ids", async () => {
+		const { decodeTinyLink } = await import("./confluence-import.mjs");
+		expect(decodeTinyLink("VoAkE")).toBe("270827606");
+		expect(decodeTinyLink("6gthFg")).toBe("375458794");
 	});
 });

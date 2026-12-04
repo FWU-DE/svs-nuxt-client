@@ -20,7 +20,17 @@
  */
 import { slugify } from "./help-content.mjs";
 import { JSDOM } from "jsdom";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import TurndownService from "turndown";
@@ -35,6 +45,95 @@ const CALLOUTS = {
 	note: "WARNING",
 	warning: "CAUTION",
 };
+
+const EMOTICONS = {
+	information: "ℹ️",
+	tick: "✅",
+	cross: "❌",
+	warning: "⚠️",
+	question: "❓",
+	plus: "➕",
+	minus: "➖",
+	"light-on": "💡",
+	"light-off": "💡",
+	smile: "🙂",
+	"thumbs-up": "👍",
+	star_yellow: "⭐",
+};
+
+/** callout titles that only repeat the callout type are dropped (the type is rendered as label anyway) */
+const GENERIC_CALLOUT_TITLES = /^(hinweis|info|information|tipp|tip|achtung|warnung|wichtig|note|warning)$/i;
+
+/**
+ * Confluence short links (/x/VoAkE) are the page id as little-endian bytes in a modified base64.
+ * @param {string} code
+ * @returns {string | undefined}
+ */
+export const decodeTinyLink = (code) => {
+	let b64 = code.replace(/-/g, "/").replace(/_/g, "+");
+	while (b64.length % 4) b64 += "A";
+	const bytes = Buffer.from(b64, "base64");
+	let id = 0n;
+	for (let i = Math.min(bytes.length, 8) - 1; i >= 0; i--) id = (id << 8n) | BigInt(bytes[i]);
+	return id > 0n ? id.toString() : undefined;
+};
+
+/** @param {string} cmd */
+const hasCommand = (cmd) => {
+	try {
+		execFileSync(cmd, ["-version"], { stdio: "ignore" });
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/**
+ * Copies an image into the content folder. With `optimize`, screenshots become WebP (max. 1200 px wide)
+ * and animated GIFs animated WebP – typically 50–80 % smaller. Needs ImageMagick (`convert`) / ffmpeg.
+ * @returns {string} the file name actually written
+ */
+const copyImage = (/** @type {string} */ from, /** @type {string} */ toDir, /** @type {boolean} */ optimize) => {
+	const name = basename(from);
+	mkdirSync(toDir, { recursive: true });
+	const ext = name.split(".").pop()?.toLowerCase() ?? "";
+	const webp = name.replace(/\.[^.]+$/, ".webp");
+	try {
+		if (optimize && ["png", "jpg", "jpeg"].includes(ext) && hasCommand("convert")) {
+			execFileSync("convert", [from, "-resize", "1200x>", "-quality", "80", join(toDir, webp)]);
+		} else if (optimize && ext === "gif" && hasCommand("ffmpeg")) {
+			execFileSync("ffmpeg", [
+				"-loglevel",
+				"error",
+				"-y",
+				"-i",
+				from,
+				"-vf",
+				"scale='min(1200,iw)':-2",
+				"-c:v",
+				"libwebp",
+				"-q:v",
+				"70",
+				"-loop",
+				"0",
+				join(toDir, webp),
+			]);
+		}
+		// screen recordings with few colours can get bigger as WebP -> keep whatever is smaller
+		if (existsSync(join(toDir, webp)) && statSync(join(toDir, webp)).size < statSync(from).size) return webp;
+		if (existsSync(join(toDir, webp)) && webp !== name) rmSync(join(toDir, webp));
+	} catch {
+		// fall back to the original file
+	}
+	copyFileSync(from, join(toDir, name));
+	return name;
+};
+
+/**
+ * Replaces an element by its children.
+ * @param {Element} el
+ */
+const unwrap = (el) => el.replaceWith(...el.childNodes);
 
 /** "Räume-anlegen_12345.html" / "12345.html" -> "12345" */
 const pageIdFromFile = (/** @type {string} */ file) =>
@@ -55,7 +154,7 @@ const readPageMeta = (doc) => {
 };
 
 /**
- * @param {{ exportDir: string, outDir: string, baseUrl?: string, dryRun?: boolean, overwrite?: boolean, date?: string }} options
+ * @param {{ exportDir: string, outDir: string, baseUrl?: string, dryRun?: boolean, overwrite?: boolean, date?: string, optimizeImages?: boolean }} options
  */
 export const convertConfluenceExport = ({
 	exportDir,
@@ -64,6 +163,7 @@ export const convertConfluenceExport = ({
 	dryRun = false,
 	overwrite = false,
 	date,
+	optimizeImages = false,
 }) => {
 	exportDir = resolve(exportDir);
 	outDir = resolve(outDir);
@@ -81,16 +181,44 @@ export const convertConfluenceExport = ({
 		// breadcrumbs[0] is the space home (index.html); the next entry is the category
 		const ancestors = breadcrumbs.filter((b) => b.href !== "index.html");
 		const categoryTitle = ancestors[0]?.title ?? title;
+		// Confluence heading anchors ("PageTitle-HeadingText") -> anchors generated from the Markdown headings
+		/** @type {Map<string, string>} */
+		const anchors = new Map();
+		doc
+			.querySelectorAll("#main-content h1[id], #main-content h2[id], #main-content h3[id], #main-content h4[id]")
+			.forEach((h) => anchors.set(h.id, slugify(h.textContent ?? "")));
+		const main = doc.querySelector("#main-content");
 		return {
 			file,
 			doc,
 			title,
+			anchors,
+			updated: main?.getAttribute("data-updated")?.slice(0, 10) || undefined,
+			order: Number(main?.getAttribute("data-order")) || undefined,
 			pageId: pageIdFromFile(file),
 			ancestors,
 			categoryTitle,
 			category: slugify(categoryTitle),
 		};
 	});
+
+	const pageById = new Map(pages.map((p) => [p.pageId, p]));
+	const pageByTitle = new Map(pages.map((p) => [p.title.toLowerCase(), p]));
+
+	/**
+	 * Finds the imported page a Confluence URL points to (export file, pageId=…, /x/ short link, /display/SPACE/Title).
+	 * @param {string} path
+	 */
+	const findLinkedPage = (path) => {
+		const byFile = pages.find((p) => p.file === basename(path));
+		if (byFile && !/^https?:/.test(path)) return byFile;
+		if (baseUrl && /^https?:/.test(path) && !path.startsWith(baseUrl)) return undefined;
+		const pageId = /[?&]pageId=(\d+)/.exec(path)?.[1] ?? decodeTinyLink(/\/x\/([\w-]+)/.exec(path)?.[1] ?? "");
+		if (pageId) return pageById.get(pageId);
+		const display = /\/display\/[^/]+\/([^?#]+)/.exec(path)?.[1];
+		if (display) return pageByTitle.get(decodeURIComponent(display.replace(/\+/g, " ")).toLowerCase());
+		return undefined;
+	};
 
 	/** @type {Map<string, string>} file -> article id */
 	const idByFile = new Map();
@@ -132,9 +260,34 @@ export const convertConfluenceExport = ({
 				"script, style, .toc-macro, .plugin_pagetree, .confluence-embedded-file-wrapper .confluence-embedded-file-icon"
 			)
 			.forEach((el) => el.remove());
+		main.querySelectorAll("img.emoticon").forEach((img) => {
+			const name = /** @type {keyof typeof EMOTICONS} */ (img.getAttribute("data-emoticon-name") ?? "");
+			img.replaceWith(page.doc.createTextNode(EMOTICONS[name] ?? img.getAttribute("alt") ?? ""));
+		});
+		// empty paragraphs (<p><br/></p>, &nbsp;) are only spacing in Confluence
+		main.querySelectorAll("p").forEach((p) => {
+			if (!p.textContent?.replace(/\u00a0/g, "").trim() && !p.querySelector("img, a, iframe")) p.remove();
+		});
+
+		main.querySelectorAll(".confluence-anchor-link, .aui-icon").forEach((el) => el.remove());
+
+		// layout macros (sections/columns/panels) carry no meaning in Markdown -> keep only their content
 		main
-			.querySelectorAll("img.emoticon")
-			.forEach((img) => img.replaceWith(page.doc.createTextNode(img.getAttribute("alt") ?? "")));
+			.querySelectorAll(
+				".sectionColumnWrapper, .sectionMacro, .sectionMacroRow, .columnMacro, .panel, .panelContent, .table-wrap"
+			)
+			.forEach(unwrap);
+
+		// "steps" macro (numbered boxes) -> ordered list
+		main.querySelectorAll(".rwui_steps").forEach((steps) => {
+			const ol = page.doc.createElement("ol");
+			steps.querySelectorAll(":scope > .rwui_step").forEach((step) => {
+				const li = page.doc.createElement("li");
+				li.append(...(step.querySelector(".rwui_item_content")?.childNodes ?? step.childNodes));
+				ol.append(li);
+			});
+			steps.replaceWith(ol);
+		});
 
 		main.querySelectorAll(".confluence-information-macro").forEach((macro) => {
 			const kind = [...macro.classList]
@@ -146,11 +299,12 @@ export const convertConfluenceExport = ({
 			marker.textContent = `[!${type}]`;
 			quote.append(marker);
 			const heading = macro.querySelector(".title");
-			if (heading?.textContent?.trim()) {
+			if (heading?.textContent?.trim() && !GENERIC_CALLOUT_TITLES.test(heading.textContent.trim())) {
 				const strong = page.doc.createElement("p");
 				strong.innerHTML = `<strong>${heading.textContent.trim()}</strong>`;
 				quote.append(strong);
 			}
+			heading?.remove();
 			const body = macro.querySelector(".confluence-information-macro-body") ?? macro;
 			quote.append(...body.childNodes);
 			macro.replaceWith(quote);
@@ -166,6 +320,15 @@ export const convertConfluenceExport = ({
 				});
 			}
 		}
+
+		// headings without text (e.g. only an image) are no headings
+		main.querySelectorAll("h2, h3, h4, h5, h6").forEach((h) => {
+			if (h.textContent?.replace(/\u00a0/g, "").trim()) return;
+			const p = page.doc.createElement("p");
+			p.append(...h.childNodes);
+			if (p.childNodes.length) h.replaceWith(p);
+			else h.remove();
+		});
 
 		main.querySelectorAll(".expand-container").forEach((expand) => {
 			const title = expand.querySelector(".expand-control-text")?.textContent?.trim() ?? "Details";
@@ -194,6 +357,7 @@ export const convertConfluenceExport = ({
 		});
 
 		// images & attachments
+		let missingAlt = 0;
 		main.querySelectorAll("img").forEach((img) => {
 			const src = img.getAttribute("src") ?? "";
 			if (/^https?:/.test(src)) return;
@@ -203,27 +367,41 @@ export const convertConfluenceExport = ({
 				img.remove();
 				return;
 			}
-			const assetRel = join("assets", page.pageId, basename(file));
-			if (!dryRun) {
-				mkdirSync(dirname(join(outDir, assetRel)), { recursive: true });
-				copyFileSync(file, join(outDir, assetRel));
-			}
+			const assetDir = join("assets", page.pageId);
+			const written = dryRun ? basename(file) : copyImage(file, join(outDir, assetDir), optimizeImages);
+			const assetRel = join(assetDir, written);
 			img.setAttribute("src", relative(dirname(target), join(outDir, assetRel)).split("\\").join("/"));
-			if (!img.getAttribute("alt"))
-				report.push(`- **${page.title}**: Bild ohne Alternativtext (${basename(file)}) – bitte ergänzen`);
+			if (!img.getAttribute("alt")) {
+				img.setAttribute("alt", "");
+				missingAlt++;
+			}
 		});
 
 		// links
+		if (missingAlt) report.push(`- **${page.title}**: ${missingAlt} Bild(er) ohne Alternativtext – bitte ergänzen`);
+
 		main.querySelectorAll("a[href]").forEach((a) => {
 			const href = a.getAttribute("href") ?? "";
 			const [path, hash] = href.split("#");
-			if (!path || /^(https?:|mailto:)/.test(path)) return;
-			const linked = idByFile.get(basename(path));
-			if (linked) {
+			const anchorIn = (/** @type {typeof page} */ p) =>
+				hash ? `#${p.anchors.get(decodeURIComponent(hash)) ?? slugify(decodeURIComponent(hash))}` : "";
+			if (!path) {
+				a.setAttribute("href", anchorIn(page));
+				return;
+			}
+			if (/^mailto:/.test(path)) return;
+			const linkedPage = findLinkedPage(href);
+			const linked = linkedPage && idByFile.get(linkedPage.file);
+			if (linkedPage && linked) {
+				if (/^(https?:\/\/|\/)/.test(a.textContent?.trim() ?? "")) a.textContent = linkedPage.title;
 				a.setAttribute(
 					"href",
-					`${relative(dirname(id), linked).split("\\").join("/") || basename(linked)}.md${hash ? `#${slugify(hash)}` : ""}`
+					`${relative(dirname(id), linked).split("\\").join("/") || basename(linked)}.md${anchorIn(linkedPage)}`
 				);
+			} else if (/^https?:/.test(path)) {
+				if (baseUrl && path.startsWith(baseUrl)) {
+					report.push(`- **${page.title}**: Link auf Confluence-Seite, die nicht importiert wurde: \`${href}\``);
+				}
 			} else if (path.startsWith("attachments/")) {
 				const file = join(exportDir, decodeURIComponent(path));
 				if (existsSync(file)) {
@@ -247,9 +425,17 @@ export const convertConfluenceExport = ({
 			// turndown escapes the callout marker and leaves an empty quote line behind it
 			.replace(/^> \\\[!(\w+)\\\]\n>\s*\n/gm, "> [!$1]\n")
 			.replace(/^(\s*)(\d+\.|-) {2,}/gm, "$1$2 ")
+			.replace(/[ \t\u00a0]+$/gm, "")
+			.replace(/^\* \* \*\n+/, "")
+			.replace(/\n+\* \* \*$/, "")
 			.replace(/\n{3,}/g, "\n\n")
 			.trim();
-		const firstParagraph = markdown.split("\n\n").find((p) => /^[A-Za-zÄÖÜäöü0-9*]/.test(p)) ?? "";
+		// first sentence-like line of text (list markers, quotes, headings and images skipped)
+		const firstParagraph =
+			markdown
+				.split("\n")
+				.map((l) => l.replace(/^\s*(\d+\.|-|>|#+)\s*/, "").trim())
+				.find((l) => /^[*_]*[A-Za-zÄÖÜäöü]/.test(l) && !l.startsWith("![")) ?? "";
 		const description = firstParagraph
 			.replace(/[*_[\]]|\(.*?\)/g, "")
 			.replace(/\s+/g, " ")
@@ -263,7 +449,8 @@ export const convertConfluenceExport = ({
 			roles: [],
 			tags: [],
 			status: "importiert",
-			updated: today,
+			...(page.order ? { order: page.order } : {}),
+			updated: page.updated ?? today,
 			source: {
 				system: "confluence",
 				pageId: page.pageId,
@@ -320,6 +507,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 		baseUrl: arg("base-url"),
 		dryRun: process.argv.includes("--dry-run"),
 		overwrite: process.argv.includes("--overwrite"),
+		optimizeImages: process.argv.includes("--optimize-images"),
 	});
 	console.log(result.summary);
 	result.report.slice(0, 20).forEach((line) => console.log(line));

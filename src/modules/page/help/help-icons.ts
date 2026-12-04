@@ -1,8 +1,12 @@
 import {
 	mdiAccountGroupOutline,
+	mdiAccountSchoolOutline,
+	mdiAlertCircleOutline,
 	mdiCogOutline,
+	mdiFileDocumentOutline,
 	mdiHelpCircleOutline,
 	mdiSchoolOutline,
+	mdiTextBoxCheckOutline,
 	mdiViewDashboardOutline,
 } from "@icons/material";
 
@@ -12,6 +16,10 @@ const icons: Record<string, string> = {
 	room: mdiAccountGroupOutline,
 	board: mdiViewDashboardOutline,
 	admin: mdiCogOutline,
+	topic: mdiFileDocumentOutline,
+	task: mdiTextBoxCheckOutline,
+	class: mdiAccountSchoolOutline,
+	problem: mdiAlertCircleOutline,
 	help: mdiHelpCircleOutline,
 };
 

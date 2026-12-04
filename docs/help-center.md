@@ -28,6 +28,7 @@ Warum Markdown + Frontmatter statt Inhalte direkt in Vue-Komponenten oder i18n-D
 | `content/help/` | Inhalte + Autorenleitfaden (`README.md`) |
 | `config/help-content/help-content.mjs` | Parser: Frontmatter, Abschnitte, Hinweisboxen, Bausteine, Links/Bilder, Validierung |
 | `config/vite/help-content-plugin.ts` | stellt `virtual:help-content` bereit (eigener Lazy-Chunk), bündelt Bilder, Live-Reload |
+| `config/help-content/confluence-fetch.mjs` | lädt Seiten + Bilder über die Confluence-REST-API (Liste aus `tutorials.json` des Legacy-Clients) |
 | `config/help-content/confluence-import.mjs` | Confluence-HTML-Export → Markdown inkl. Anhänge, Makros, Links, Import-Bericht |
 | `config/help-content/export-ai.mjs` | JSONL-Chunks, `llms.txt`, `llms-full.txt` |
 | `src/modules/data/help` | Store: Laden, Rollenfilter, Kontext-Auflösung, Volltextsuche (MiniSearch, clientseitig) |
@@ -40,9 +41,44 @@ Beispielhaft angebunden: Kontexthilfe auf der Räume-Übersicht und der Mitglied
 
 Clientseitig mit MiniSearch über alle Abschnitte: Präfix- und Tippfehlertoleranz, Umlaut-Normalisierung („Raume“ findet „Räume“), Gewichtung Titel > Abschnittstitel > Tags > Text, Treffer verlinken direkt auf den passenden Abschnitt. Bei einigen hundert Artikeln unkritisch (Inhalte werden erst beim Öffnen der Hilfe geladen). Bei deutlich größerem Umfang: Index zur Build-Zeit vorberechnen (`MiniSearch.toJSON`) oder serverseitige Suche.
 
+## Herkunft der bisherigen Hilfe
+
+- Der Legacy-Client (`schulcloud-client`) rendert `/help/articles` aus `helpers/content/tutorials.json` (2 Themen, 18 Kategorien, 54 Artikel = Confluence-Seiten-IDs) und zeigt jeden Artikel unter `/help/confluence/:id` als iframe von `https://docs.dbildungscloud.de/pages/viewpage.action?pageId=<id>&frameable=true` (Bereich `SCDOK`).
+- Die Confluence-REST-API ist ohne Anmeldung lesbar: `/rest/api/content/<id>?expand=body.export_view`.
+- Stand Dezember 2026: 53 der 54 Seiten abrufbar (eine liefert 404), zusammen 332 Bilder / 18,9 MB.
+
+## Größe und Build-Zeit
+
+Gemessen mit `vite build` auf derselben Maschine:
+
+| Inhalt                                   | Build-Zeit | Größe `dist/` |
+| ---------------------------------------- | ---------- | ------------- |
+| ohne Hilfeinhalte                        | 27,1 s     | 13 MB         |
+| 11 Artikel, Bilder optimiert (8,4 MB)    | 26,4 s     | 21 MB         |
+| alle 53 Artikel, Bilder original (20 MB) | 27,2 s     | 32 MB         |
+
+Das Parsen aller 53 Artikel dauert ca. 150 ms. **Die Build-Zeit ist also kein Problem**; die Bilder werden von Vite nur kopiert (mit Hash im Dateinamen). Was wächst, sind Repository (jede Bildänderung bleibt in der Git-Historie), Docker-Image und `dist/`. Optimierung beim Import: PNG → WebP spart ca. 55 %, GIF-Animationen sind der größte Posten (5 GIFs ≈ 6 MB) – als MP4 wären sie ca. 80 % kleiner.
+
+## Inhalte im Frontend-Repo oder getrennt?
+
+| Variante | Pro | Contra |
+| --- | --- | --- |
+| A: `content/help` im Frontend-Repo (jetzt) | einfach, Inhalte versioniert zusammen mit den Features, CI prüft Links | jede Textkorrektur = Frontend-PR + Release; Bilder blähen Repo/Image auf |
+| B: Git-Submodule | Inhalte in eigenem Repo | Submodule-Pflege (Pointer-Commits, `--recursive`), Inhaltsänderung braucht trotzdem Frontend-Release |
+| C: eigenes Content-Repo, baut ein Artefakt (empfohlen) | Redaktion veröffentlicht unabhängig in Minuten; Bilder raus aus Frontend-Repo/Image; Artefakt auch für KI/Chatbot nutzbar | ein Deployment mehr (statische Dateien), Kontext-Schlüssel müssen zwischen Code und Inhalt abgestimmt bleiben |
+
+Ein Submodule löst das Problem „nur bauen, wenn sich etwas ändert“ nicht wirklich: Der Frontend-Build läuft ohnehin komplett, und das reine Neubauen kostet nichts. Der eigentliche Gewinn einer Trennung ist der **unabhängige Veröffentlichungszyklus**. Dafür passt Variante C besser:
+
+- Content-Repo `help-content` mit den Markdown-Dateien und den Skripten aus `config/help-content`.
+- CI dort: `help:validate`, dann `help:build` → `index.json` (Kategorien, Artikel, Abschnitte, vorberechneter Suchindex) plus optimierte Bilder, veröffentlicht als statische Dateien (z. B. unter `/help-content/` auf demselben nginx/S3) und `help-chunks.jsonl` für KI.
+- Frontend: nur `help-content.loader.ts` ändert sich – statt `import("virtual:help-content")` ein `fetch("/help-content/de/index.json")`. Store, Suche, Seiten und Kontexthilfe bleiben gleich.
+- Kontext-Schlüssel, die der Code verwendet, werden im Frontend als Liste geführt und in der Content-CI gegen die Inhalte geprüft (heute: Unit-Test `help-content.unit.ts`).
+
+Für den Übergang reicht Variante A; der Wechsel zu C ist dank der Loader-Abstraktion klein.
+
 ## Offene Punkte / nächste Schritte
 
-1. **Echten Confluence-Export importieren**, Import-Bericht abarbeiten, Kategorien/Rollen/Tags/Kontext-Schlüssel redaktionell ergänzen.
+1. **Restliche Kategorien importieren** (Kurse, Videokonferenzen, Registrierung, Hinweise für Admins, …), Import-Bericht abarbeiten, Inhalte redaktionell prüfen (teils veraltete Screenshots, z. B. mit „Teams“), Alternativtexte, Rollen, Tags und Kontext-Schlüssel ergänzen.
 2. **Theme-/Instanz-Varianten** (dBildungscloud, BRB, THR, NBC): gemeinsame Basis + Overrides je Theme, z. B. `content/help/de/_themes/brb/…`, oder Bedingungen im Frontmatter.
 3. **Mehrsprachigkeit**: weitere Ordner `en/`, `uk/`; Plugin lädt passend zur Nutzersprache mit Fallback `de`.
 4. **Bilder**: große Screenshots → WebP, ggf. Auslagerung in einen Static-Bucket.

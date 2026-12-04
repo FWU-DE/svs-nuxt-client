@@ -1,18 +1,22 @@
 # Reihenfolge, Titel und Icons der Kategorien auf der Hilfe-Startseite.
 # Der Schlüssel entspricht dem Ordnernamen unter content/help/de/.
-erste-schritte:
-  title: Erste Schritte
-  description: Anmelden, Passwort, Profil und Orientierung in der Oberfläche
-  icon: rocket
 raeume:
   title: Räume
-  description: Räume anlegen, Mitglieder verwalten und gemeinsam arbeiten
+  description: Räume anlegen, Mitglieder einladen, Bereiche nutzen
   icon: room
-boards:
-  title: Bereiche & Boards
-  description: Inhalte strukturieren mit Spalten, Karten und Elementen
-  icon: board
-verwaltung:
-  title: Schulverwaltung
-  description: Nutzer, Klassen und Schuleinstellungen für Administratorinnen und Administratoren
-  icon: admin
+themen-inhalte:
+  title: Themen & Inhalte
+  description: Themen erstellen, teilen und kopieren, Whiteboard nutzen
+  icon: topic
+aufgaben:
+  title: Aufgaben
+  description: Aufgaben stellen, abgeben und bewerten
+  icon: task
+klassenverwaltung:
+  title: Klassenverwaltung
+  description: Klassen anlegen, bearbeiten und ins neue Schuljahr versetzen
+  icon: class
+probleme-beheben:
+  title: Probleme beheben
+  description: Bekannte Fehler und Kontakt zum Support
+  icon: problem

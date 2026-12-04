@@ -24,6 +24,7 @@
 		"generate-client:board-import": "npm run generate-client -- --generator-key board-import-api",
 		"generate-client:notification": "npm run generate-client -- --generator-key notification-api",
 		"generate-client": "openapi-generator-cli generate -c ./openapitools.json",
+		"help:fetch": "node config/help-content/confluence-fetch.mjs",
 		"help:import": "node config/help-content/confluence-import.mjs",
 		"help:validate": "node config/help-content/validate.mjs",
 		"help:export-ai": "node config/help-content/export-ai.mjs"
