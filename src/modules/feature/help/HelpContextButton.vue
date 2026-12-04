@@ -22,6 +22,13 @@
 				<p v-if="entry?.article.fallbackLocale" class="text-caption text-medium-emphasis mb-2" :lang="locale">
 					{{ t("pages.help.article.fallback") }}
 				</p>
+				<p
+					v-else-if="entry?.article.machineTranslated"
+					class="text-caption text-medium-emphasis mb-2"
+					data-testid="help-context-machine-translated"
+				>
+					{{ t("pages.help.article.machineTranslated") }}
+				</p>
 				<HelpArticleContent v-if="html !== undefined" :html="html" @navigate="isOpen = false" />
 				<VProgressLinear v-else indeterminate color="primary" data-testid="help-context-loading" />
 			</VCardText>

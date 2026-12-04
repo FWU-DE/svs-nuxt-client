@@ -1669,6 +1669,7 @@ export default {
 	"pages.h5p.api.success.save": "Content was successfully saved.",
 	"pages.help.article.backToOverview": "Back to the help area",
 	"pages.help.article.fallback": "This article is not yet available in your language and is shown in German.",
+	"pages.help.article.machineTranslated": "This article was translated automatically and may contain errors.",
 	"pages.help.article.notFound": "This help article could not be found",
 	"pages.help.article.notHelpful": "Question not answered?",
 	"pages.help.article.related": "Related articles",

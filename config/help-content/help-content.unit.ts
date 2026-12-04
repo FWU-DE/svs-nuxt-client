@@ -95,10 +95,13 @@ describe("help content pipeline", () => {
 				mkdirSync(join(dir, locale, "demo"), { recursive: true });
 				writeFileSync(join(dir, locale, "_categories.yml"), "demo:\n  title: Demo\n");
 			}
-			writeFileSync(join(dir, "de/demo/a.md"), "---\ntitle: A\n---\n\n## Schritt eins\n\nText\n");
+			writeFileSync(join(dir, "de/demo/a.md"), "---\ntitle: A\nupdated: 2026-12-01\n---\n\n## Schritt eins\n\nText\n");
 			writeFileSync(join(dir, "de/demo/b.md"), "---\ntitle: B\n---\n\n[A](a.md#schritt-eins)\n");
 			// a is translated with a different heading, b is not translated
-			writeFileSync(join(dir, "en/demo/a.md"), "---\ntitle: A\n---\n\n## Step one\n\n[B](b.md)\n");
+			writeFileSync(
+				join(dir, "en/demo/a.md"),
+				"---\ntitle: A\nupdated: 2026-11-01\ntranslation: maschine\n---\n\n## Step one\n\n[B](b.md)\n"
+			);
 		});
 		afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -117,6 +120,18 @@ describe("help content pipeline", () => {
 				expect.arrayContaining([
 					expect.stringContaining('demo/a.md: Abschnitt "#schritt-eins" fehlt in der Übersetzung'),
 				])
+			);
+		});
+
+		it("should warn about translations older than the original", () => {
+			expect(validate().warnings).toEqual(
+				expect.arrayContaining([expect.stringContaining("ist älter als die deutsche Fassung (2026-12-01)")])
+			);
+		});
+
+		it("should warn about unknown translation values", () => {
+			expect(validate().warnings).toEqual(
+				expect.arrayContaining([expect.stringContaining('unbekannter Wert für translation "maschine"')])
 			);
 		});
 

@@ -25,6 +25,8 @@ export type HelpArticle = {
 	sections: HelpSection[];
 	/** set when the article is not translated and shown in this language instead (e.g. "de") */
 	fallbackLocale?: string;
+	/** translated automatically (frontmatter `translation: machine`), shown with a hint */
+	machineTranslated?: boolean;
 };
 
 export type HelpCategory = {

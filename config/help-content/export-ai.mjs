@@ -35,6 +35,7 @@ const chunks = articles.flatMap((article) =>
 		roles: article.roles,
 		tags: article.tags,
 		updated: article.updated,
+		machine_translated: article.translation === "machine",
 		// title context helps retrieval quality when the section is embedded alone
 		text: [article.title, section.title, section.text].filter(Boolean).join("\n\n"),
 	}))

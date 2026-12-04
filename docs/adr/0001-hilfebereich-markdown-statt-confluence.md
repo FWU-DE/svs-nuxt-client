@@ -20,7 +20,7 @@ Anforderungen: modular und gut pflegbar, durchsuchbar, Teile als Kontexthilfe wi
 ## Entscheidung
 
 1. **Markdown mit YAML-Frontmatter als Inhaltsschicht**, nicht Vue-Komponenten und nicht i18n-Dateien. Ablage: `content/help/<sprache>/<kategorie>/<artikel>.md`, Kategorien in `_categories.yml`, wiederverwendbare Textbausteine in `_snippets/`, Bilder in `assets/`.
-   - Frontmatter: `title`, `description`, `category`, `roles` (`teacher`/`student`/`administrator`), `tags`, `context`, `order`, `updated`, `status`, `source`.
+   - Frontmatter: `title`, `description`, `category`, `roles` (`teacher`/`student`/`administrator`), `tags`, `context`, `order`, `updated`, `status`, `translation`, `source`.
    - Artikel werden an `##`/`###` in **Abschnitte mit stabilen Ankern** zerlegt (deutsche Slugs, `ä` → `ae`; explizit mit `{#id}`). Abschnitte sind die Einheit für Suche, Kontexthilfe und KI-Chunks.
    - Hinweisboxen als GitHub-Callouts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
 2. **Verarbeitung zur Build-Zeit durch ein Vite-Plugin** (`config/vite/help-content-plugin.ts`, Kern in `config/help-content/help-content.mjs`). Bilder laufen über Vites Asset-Pipeline (Hash im Dateinamen) und bekommen `width`/`height` aus dem Dateikopf, damit `loading="lazy"` greift und nichts springt. Ein Validator prüft Links, Anker, Kontext-Schlüssel, Kategorien und fehlende Dateien. Er läuft im Dev-Server, per `npm run help:validate` (alle Sprachen) und in den Unit-Tests.
@@ -33,7 +33,7 @@ Anforderungen: modular und gut pflegbar, durchsuchbar, Teile als Kontexthilfe wi
      | `virtual:help-content/<sprache>/search` | Klartext aller Abschnitte | jemand sucht (oder das Suchfeld fokussiert) |
      | `virtual:help-content/<sprache>/article/<id>` | HTML eines Artikels, importiert nur dessen Bilder | der Artikel oder die Kontexthilfe angezeigt wird |
 
-     **Fallback pro Artikel:** Fehlt ein Artikel (oder eine Kategorie) in einer Sprache, enthält deren Index die deutsche Fassung mit `fallbackLocale: "de"`; geladen wird dabei der Chunk der deutschen Fassung, nichts wird doppelt gebaut. Die Oberfläche zeigt einen Hinweis und setzt `lang="de"` für Screenreader. Kontext-Schlüssel der Übersetzung haben Vorrang. Der Validator akzeptiert Links auf nur deutsch vorhandene Artikel und warnt, wenn ein deutscher Artikel auf einen Anker verlinkt, den die Übersetzung nicht hat.
+     **Fallback pro Artikel:** Fehlt ein Artikel (oder eine Kategorie) in einer Sprache, enthält deren Index die deutsche Fassung mit `fallbackLocale: "de"`; geladen wird dabei der Chunk der deutschen Fassung, nichts wird doppelt gebaut. Die Oberfläche zeigt einen Hinweis und setzt `lang="de"` für Screenreader. Kontext-Schlüssel der Übersetzung haben Vorrang. Automatische Übersetzungen werden mit `translation: machine` im Frontmatter gekennzeichnet und in der Oberfläche mit einem Hinweis angezeigt; der Validator warnt, wenn die deutsche Fassung neuer ist als die Übersetzung. Der Validator akzeptiert Links auf nur deutsch vorhandene Artikel und warnt, wenn ein deutscher Artikel auf einen Anker verlinkt, den die Übersetzung nicht hat.
 
      Abschnitte für die Kontexthilfe werden im Browser aus dem Artikel-HTML geschnitten (`extractSectionHtml`), damit der Text nicht doppelt ausgeliefert wird.
 3. **Clientseitige Volltextsuche mit MiniSearch** pro Abschnitt, mit Umlaut-Normalisierung, Präfix- und Tippfehlersuche (`src/modules/data/help/help-search.ts`).

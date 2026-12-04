@@ -49,9 +49,21 @@ describe("HelpArticlePage", () => {
 		expect(wrapper.find("[data-testid='help-article-title']").attributes("lang")).toBe("de");
 	});
 
+	it("should show a hint for machine translations", async () => {
+		const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+		const content = helpTestContent("en");
+		content.articles[0].machineTranslated = true;
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+
+		const wrapper = await setup("raeume/raum-anlegen");
+		expect(wrapper.find("[data-testid='help-article-machine-translated']").exists()).toBe(true);
+		expect(wrapper.find("[data-testid='help-article-fallback']").exists()).toBe(false);
+	});
+
 	it("should not show the fallback hint for translated articles", async () => {
 		const wrapper = await setup("raeume/raum-anlegen");
 		expect(wrapper.find("[data-testid='help-article-fallback']").exists()).toBe(false);
+		expect(wrapper.find("[data-testid='help-article-machine-translated']").exists()).toBe(false);
 		expect(wrapper.find("[data-testid='help-article-title']").attributes("lang")).toBeUndefined();
 	});
 

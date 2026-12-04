@@ -305,6 +305,7 @@ export const findLocales = (contentDir = DEFAULT_CONTENT_DIR) =>
  * @property {number} order
  * @property {string|null} updated
  * @property {string|null} status       e.g. "entwurf", "importiert", "beispiel"
+ * @property {string|null} translation  "machine" (automatically translated, shown with a hint) or "human"
  * @property {Record<string, any>|null} source   origin (Confluence page id, …)
  * @property {string} html
  * @property {string} text
@@ -368,6 +369,7 @@ export const parseArticle = (file, localeDir) => {
 			? String(data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : data.updated)
 			: null,
 		status: data.status ? String(data.status) : null,
+		translation: data.translation ? String(data.translation) : null,
 		source: data.source ?? null,
 		html,
 		text: htmlToText(html),
@@ -480,6 +482,16 @@ export const validateHelpContent = ({ articles, categories }, fallback) => {
 			if (anchor && !article.sections.some((s) => s.id === anchor)) {
 				errors.push(`${where}: Kontext-Schlüssel "${key}" zeigt auf fehlenden Abschnitt "#${anchor}"`);
 			}
+		}
+
+		if (article.translation && !["machine", "human"].includes(article.translation)) {
+			warnings.push(`${where}: unbekannter Wert für translation "${article.translation}" (machine oder human)`);
+		}
+		const original = fallbackById.get(article.id);
+		if (original?.updated && article.updated && original.updated > article.updated) {
+			warnings.push(
+				`${where}: Übersetzung (Stand ${article.updated}) ist älter als die deutsche Fassung (${original.updated})`
+			);
 		}
 
 		if (!article.description) warnings.push(`${where}: keine Kurzbeschreibung (frontmatter \`description\`)`);

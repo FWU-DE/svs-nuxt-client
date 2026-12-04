@@ -32,6 +32,16 @@
 			>
 				{{ t("pages.help.article.fallback") }}
 			</VAlert>
+			<VAlert
+				v-if="article?.machineTranslated"
+				type="info"
+				variant="tonal"
+				density="compact"
+				class="mb-4"
+				data-testid="help-article-machine-translated"
+			>
+				{{ t("pages.help.article.machineTranslated") }}
+			</VAlert>
 			<div v-if="article" class="help-article-layout" :lang="article.fallbackLocale">
 				<nav
 					v-if="toc.length > 1"

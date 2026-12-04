@@ -99,6 +99,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			source: a.source,
 			sections: a.sections.map(({ id, title, level }) => ({ id, title, level })),
 			...(a.fallbackLocale ? { fallbackLocale: a.fallbackLocale } : {}),
+			...(a.translation === "machine" ? { machineTranslated: true } : {}),
 		}));
 		// fallback articles reuse the chunk of the default language
 		const loaders = content.articles.map(

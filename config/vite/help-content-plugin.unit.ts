@@ -67,7 +67,7 @@ describe("help content plugin", () => {
 			write("de/raeume/b.md", "---\ntitle: B\ncontext:\n  room.members: ~\n  room.settings: ~\n---\n\nText B\n");
 			write(
 				"en/raeume/a.md",
-				"---\ntitle: A (en)\ncontext:\n  rooms.overview: ~\n  room.members: ~\n---\n\nIntro en\n\n## Step\n"
+				"---\ntitle: A (en)\ntranslation: machine\ncontext:\n  rooms.overview: ~\n  room.members: ~\n---\n\nIntro en\n\n## Step\n"
 			);
 			write("de/_categories.yml", "raeume:\n  title: Räume\nverwaltung:\n  title: Verwaltung\n");
 			write("de/verwaltung/v.md", "---\ntitle: V\n---\n\nNur deutsch\n");
@@ -79,6 +79,11 @@ describe("help content plugin", () => {
 			expect(index()).toContain('"title":"A (en)"');
 			expect(index()).toMatch(/"id":"raeume\/b".*"fallbackLocale":"de"/);
 			expect(index()).not.toMatch(/"id":"raeume\/a"[^}]*"fallbackLocale"/);
+		});
+
+		it("should mark machine translations", () => {
+			expect(index()).toMatch(/"id":"raeume\/a"[^]*?"machineTranslated":true/);
+			expect(index()).not.toMatch(/"id":"raeume\/b"[^]*?"machineTranslated"/);
 		});
 
 		it("should reuse the article chunk of the default language", () => {
