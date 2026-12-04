@@ -42,4 +42,17 @@ export default {
 		ALLOWED_TAGS: RICH_TEXT_TAGS.filter((t) => t !== "a"),
 		ALLOWED_ATTR: RICH_TEXT_ATTRS,
 	},
+	/** Help center articles (generated from content/help/**): headings with anchors, images, callouts, code */
+	helpContent: {
+		ALLOWED_TAGS: [...RICH_TEXT_TAGS, "h2", "h3", "h6", "div", "img", "pre", "details", "summary", "dl", "dt", "dd"],
+		ALLOWED_ATTR: [
+			...RICH_TEXT_ATTRS.filter((a) => a !== "style"),
+			"id",
+			"src",
+			"alt",
+			"title",
+			"loading",
+			"data-callout",
+		],
+	},
 };

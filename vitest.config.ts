@@ -1,3 +1,4 @@
+import { HelpContent } from "./config/vite/help-content-plugin";
 import { StripVueStyles } from "./config/vite/strip-vue-styles-plugin";
 import { getTsconfigAliases } from "./config/vite/tsconfig-aliases";
 import Vue from "@vitejs/plugin-vue";
@@ -19,6 +20,7 @@ export default defineConfig({
 			autoImport: true,
 		}),
 		StripVueStyles(),
+		HelpContent(),
 	],
 	resolve: {
 		alias: [

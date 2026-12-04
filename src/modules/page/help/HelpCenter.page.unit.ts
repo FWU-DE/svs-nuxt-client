@@ -1,0 +1,52 @@
+import HelpCenterPage from "./HelpCenter.page.vue";
+import { createTestAppStoreWithRole, helpTestContent } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { RoleName } from "@api-server";
+import { createTestingPinia } from "@pinia/testing";
+import { flushPromises, mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { createRouterMock, injectRouterMock } from "vue-router-mock";
+
+vi.mock("@/modules/data/help/help-content.loader", () => ({
+	loadHelpContentModule: vi.fn(async () => helpTestContent()),
+}));
+
+describe("HelpCenterPage", () => {
+	const setup = async (query: Record<string, string> = {}, role = RoleName.TEACHER) => {
+		setActivePinia(createTestingPinia({ stubActions: false }));
+		createTestAppStoreWithRole(role);
+		const router = createRouterMock();
+		injectRouterMock(router);
+		await router.push({ path: "/help", query });
+		const wrapper = mount(HelpCenterPage, {
+			global: { plugins: [createTestingVuetify(), createTestingI18n()] },
+		});
+		await flushPromises();
+		return { wrapper, router };
+	};
+
+	it("should list categories with articles relevant for the user", async () => {
+		const { wrapper } = await setup();
+		expect(wrapper.find("[data-testid='help-category-raeume']").exists()).toBe(true);
+		// admin-only category is hidden for teachers
+		expect(wrapper.find("[data-testid='help-category-verwaltung']").exists()).toBe(false);
+	});
+
+	it("should show all categories when 'all' is set", async () => {
+		const { wrapper } = await setup({ all: "1" });
+		expect(wrapper.find("[data-testid='help-category-verwaltung']").exists()).toBe(true);
+	});
+
+	it("should show search results for the query from the URL", async () => {
+		const { wrapper } = await setup({ q: "raum" });
+		await vi.waitFor(() => expect(wrapper.find("[data-testid='help-search-results']").exists()).toBe(true));
+		const hits = wrapper.findAll("[data-testid='help-search-hit']");
+		expect(hits.length).toBeGreaterThan(0);
+		expect(hits[0].text()).toContain("Einen Raum anlegen");
+	});
+
+	it("should show an empty state without results", async () => {
+		const { wrapper } = await setup({ q: "xyzxyz" });
+		await vi.waitFor(() => expect(wrapper.find("[data-testid='help-search-empty']").exists()).toBe(true));
+	});
+});

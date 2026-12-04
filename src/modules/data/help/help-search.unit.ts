@@ -1,0 +1,64 @@
+import { createExcerpt, createHelpSearch, normalizeTerm } from "./help-search";
+import { helpArticle, helpTestContent } from "@@/tests/test-utils";
+
+describe("help-search", () => {
+	describe("normalizeTerm", () => {
+		it("should map umlauts so that 'Räume' and 'raeume' match", () => {
+			expect(normalizeTerm("Räume")).toBe("raeume");
+			expect(normalizeTerm("Größe")).toBe("groesse");
+		});
+	});
+
+	describe("search", () => {
+		const { search } = createHelpSearch(helpTestContent().articles);
+
+		it("should find articles by title, umlaut-insensitive", () => {
+			const hits = search("raum");
+			expect(hits[0].article.id).toBe("raeume/raum-anlegen");
+		});
+
+		it("should return the best matching section for deep links", () => {
+			const hits = search("Plus");
+			expect(hits[0].section.id).toBe("raum-erstellen");
+			expect(hits[0].excerpt).toContain("Plus");
+		});
+
+		it("should return one hit per article", () => {
+			const hits = search("passwort");
+			const ids = hits.map((h) => h.article.id);
+			expect(new Set(ids).size).toBe(ids.length);
+			expect(ids).toEqual(expect.arrayContaining(["verwaltung/nutzer", "erste-schritte/anmelden"]));
+		});
+
+		it("should tolerate typos in longer words", () => {
+			expect(search("passwrt")[0]).toBeDefined();
+		});
+
+		it("should apply the filter", () => {
+			const hits = search("passwort", (a) => a.roles.length === 0);
+			expect(hits.map((h) => h.article.id)).toEqual(["erste-schritte/anmelden"]);
+		});
+
+		it("should return nothing for an empty query", () => {
+			expect(search("  ")).toEqual([]);
+		});
+
+		it("should fall back to OR when not all words match", () => {
+			expect(search("raum gibtsnicht").length).toBeGreaterThan(0);
+		});
+	});
+
+	describe("createExcerpt", () => {
+		it("should cut around the first match", () => {
+			const text = `${"a ".repeat(200)}Treffer ${"b ".repeat(200)}`;
+			const excerpt = createExcerpt(text, ["treffer"], 60);
+			expect(excerpt).toContain("Treffer");
+			expect(excerpt.startsWith("…")).toBe(true);
+			expect(excerpt.endsWith("…")).toBe(true);
+		});
+
+		it("should start at the beginning without match", () => {
+			expect(createExcerpt(helpArticle().sections[1].text, [])).toBe("Klicke auf Plus.");
+		});
+	});
+});

@@ -1,0 +1,166 @@
+<template>
+	<DefaultWireframe max-width="short" data-testid="help-center-page">
+		<template #header>
+			<h1 data-testid="help-center-title">{{ t("pages.help.title") }}</h1>
+			<p class="text-body-1 mb-4">{{ t("pages.help.subtitle") }}</p>
+			<VTextField
+				v-model="query"
+				:label="t('pages.help.search.label')"
+				:prepend-inner-icon="mdiMagnify"
+				variant="outlined"
+				clearable
+				autofocus
+				hide-details
+				role="searchbox"
+				data-testid="help-search-input"
+				@click:clear="query = ''"
+			/>
+			<div class="d-flex flex-wrap align-center ga-2 mt-3">
+				<VChipGroup v-model="category" selected-class="text-primary" data-testid="help-category-filter">
+					<VChip v-for="c in store.categories" :key="c.id" :value="c.id" filter variant="outlined" size="small">
+						{{ c.title }}
+					</VChip>
+				</VChipGroup>
+				<VSpacer />
+				<VSwitch
+					v-model="onlyRelevant"
+					:label="t('pages.help.filter.onlyRelevant')"
+					color="primary"
+					density="compact"
+					hide-details
+					data-testid="help-relevant-switch"
+				/>
+			</div>
+		</template>
+
+		<VAlert v-if="store.error" type="error" variant="tonal" class="mb-4" data-testid="help-load-error">
+			{{ t("error.load") }}
+		</VAlert>
+		<SvsLoading :loading-state="store.content || store.error ? 'loaded' : 'loading'">
+			<!-- search results -->
+			<section v-if="trimmedQuery" aria-live="polite" data-testid="help-search-results">
+				<p class="text-body-2 text-medium-emphasis mb-4">
+					{{ t("pages.help.search.resultCount", { count: hits.length, query: trimmedQuery }, hits.length) }}
+				</p>
+				<VList v-if="hits.length" lines="three" class="pa-0">
+					<VListItem
+						v-for="hit in hits"
+						:key="hit.article.id"
+						:to="articleLink(hit.article.id, hit.section.id)"
+						class="px-0 mb-2"
+						data-testid="help-search-hit"
+					>
+						<VListItemTitle class="text-wrap font-weight-bold">
+							<HighlightedText :text="hit.article.title" :terms="hit.terms" />
+							<span v-if="hit.section.title" class="font-weight-regular text-medium-emphasis">
+								› <HighlightedText :text="hit.section.title" :terms="hit.terms" />
+							</span>
+						</VListItemTitle>
+						<VListItemSubtitle class="text-wrap">
+							<HighlightedText :text="hit.excerpt" :terms="hit.terms" />
+						</VListItemSubtitle>
+						<div class="text-caption text-medium-emphasis mt-1">
+							{{ store.getCategory(hit.article.category)?.title }}
+						</div>
+					</VListItem>
+				</VList>
+				<EmptyState v-else :title="t('pages.help.search.noResults')" data-testid="help-search-empty">
+					<template #media>
+						<VIcon :icon="mdiMagnify" size="64" color="grey" />
+					</template>
+					<template #text>{{ t("pages.help.search.noResultsHint") }}</template>
+				</EmptyState>
+				<div v-if="suggestions.length" class="d-flex justify-center align-center flex-wrap ga-2 mt-4">
+					<span class="text-body-2">{{ t("pages.help.search.didYouMean") }}</span>
+					<VChip v-for="s in suggestions" :key="s" size="small" data-testid="help-search-suggestion" @click="query = s">
+						{{ s }}
+					</VChip>
+				</div>
+			</section>
+
+			<!-- category overview -->
+			<section v-else data-testid="help-category-overview">
+				<VRow>
+					<VCol v-for="c in visibleCategories" :key="c.id" cols="12" md="6">
+						<VCard variant="outlined" class="h-100" :data-testid="`help-category-${c.id}`">
+							<VCardItem>
+								<template #prepend>
+									<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="28" />
+								</template>
+								<VCardTitle as="h2" class="text-h6">{{ c.title }}</VCardTitle>
+								<VCardSubtitle class="text-wrap">{{ c.description }}</VCardSubtitle>
+							</VCardItem>
+							<VList density="compact" class="pt-0">
+								<VListItem
+									v-for="a in articlesOf(c.id)"
+									:key="a.id"
+									:to="articleLink(a.id)"
+									:title="a.title"
+									:append-icon="mdiChevronRight"
+									:data-testid="`help-article-link-${a.id}`"
+								/>
+							</VList>
+						</VCard>
+					</VCol>
+				</VRow>
+			</section>
+		</SvsLoading>
+	</DefaultWireframe>
+</template>
+
+<script setup lang="ts">
+import { getCategoryIcon } from "./help-icons";
+import HighlightedText from "./HighlightedText.vue";
+import { buildPageTitle } from "@/utils/pageTitle";
+import { useHelpCenterStore } from "@data-help";
+import { mdiChevronRight, mdiMagnify } from "@icons/material";
+import { SvsLoading } from "@ui-containers";
+import { EmptyState } from "@ui-empty-state";
+import { DefaultWireframe } from "@ui-layout";
+import { refDebounced, useTitle } from "@vueuse/core";
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
+
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const store = useHelpCenterStore();
+
+const query = ref(typeof route.query.q === "string" ? route.query.q : "");
+const category = ref<string | undefined>(typeof route.query.category === "string" ? route.query.category : undefined);
+const onlyRelevant = ref(route.query.all !== "1");
+
+const debouncedQuery = refDebounced(query, 150);
+const trimmedQuery = computed(() => (debouncedQuery.value ?? "").trim());
+
+// keep the state in the URL, so searches can be shared and the back button works
+watch([debouncedQuery, category, onlyRelevant], () => {
+	router.replace({
+		query: {
+			...(trimmedQuery.value ? { q: trimmedQuery.value } : {}),
+			...(category.value ? { category: category.value } : {}),
+			...(onlyRelevant.value ? {} : { all: "1" }),
+		},
+	});
+});
+
+const hits = computed(() =>
+	trimmedQuery.value
+		? store.search(trimmedQuery.value, { onlyRelevant: onlyRelevant.value, category: category.value })
+		: []
+);
+const suggestions = computed(() =>
+	trimmedQuery.value && hits.value.length === 0 ? store.autoSuggest(trimmedQuery.value) : []
+);
+
+const articlesOf = (categoryId: string) => store.getArticlesByCategory(categoryId, onlyRelevant.value);
+const visibleCategories = computed(() =>
+	store.categories.filter((c) => (!category.value || c.id === category.value) && articlesOf(c.id).length > 0)
+);
+
+const articleLink = (id: string, sectionId?: string) => `/help/articles/${id}${sectionId ? `#${sectionId}` : ""}`;
+
+onMounted(() => store.ensureLoaded());
+useTitle(buildPageTitle(t("pages.help.title")));
+</script>

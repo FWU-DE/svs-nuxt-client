@@ -1,0 +1,16 @@
+export const DEFAULT_CONTENT_DIR: string;
+export const DEFAULT_LOCALE: string;
+export const ARTICLE_ROUTE_PREFIX: string;
+export function slugify(text: string): string;
+export function htmlToText(html: string): string;
+export function loadHelpContent(options?: { contentDir?: string; locale?: string }): {
+	locale: string;
+	localeDir: string;
+	categories: { id: string; title: string; description: string; icon: string; order: number }[];
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	articles: any[];
+};
+export function validateHelpContent(content: ReturnType<typeof loadHelpContent>): {
+	errors: string[];
+	warnings: string[];
+};

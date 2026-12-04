@@ -44,6 +44,8 @@ const vueRoutes = [
 	`^/h5p/editor/?$`,
 	`^/h5p/editor/${h5pId}/?$`,
 	`^/dashboard/?$`,
+	`^/help/?$`,
+	`^/help/articles/[a-z0-9/-]+/?$`,
 	`^/imprint/?$`,
 	`^/licenses/?$`,
 	`^/migration/?$`,
@@ -77,6 +79,8 @@ const vueRoutes = [
 	`^/@`,
 	`^/src/`,
 	`^/node_modules/`,
+	// help center images (bundled into /_nuxt/ in production, served from source in dev)
+	`^/content/help/`,
 ];
 
 export const isVueClient = (path: string) => vueRoutes.some((regex) => new RegExp(regex).exec(path));

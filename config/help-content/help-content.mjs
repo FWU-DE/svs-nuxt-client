@@ -1,0 +1,442 @@
+// @ts-check
+/**
+ * Core of the help content pipeline.
+ *
+ * Reads the Markdown files below `content/help/<locale>/` and turns them into
+ * structured, search- and AI-friendly data:
+ *
+ *   article = frontmatter (meta) + rendered HTML + sections (one per heading)
+ *
+ * The same code is used by
+ *   - the Vite plugin (`config/vite/help-content-plugin.ts`) that ships the content to the browser,
+ *   - `validate.mjs` (CI check for broken links, duplicate ids, …),
+ *   - `export-ai.mjs` (JSONL chunks for search engines / RAG / LLMs).
+ *
+ * Plain Node ESM on purpose, so it can run without the Vite toolchain.
+ */
+import { Marked } from "marked";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
+
+export const DEFAULT_CONTENT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../content/help");
+export const DEFAULT_LOCALE = "de";
+export const ARTICLE_ROUTE_PREFIX = "/help/articles/";
+
+const SNIPPET_DIR = "_snippets";
+const ASSET_DIR = "assets";
+const CATEGORIES_FILE = "_categories.yml";
+
+const CALLOUT_TYPES = /** @type {const} */ (["note", "tip", "important", "warning", "caution"]);
+
+/** callout headings per content locale (the content itself is localised, so are its labels) */
+const CALLOUT_LABELS = {
+	de: { note: "Hinweis", tip: "Tipp", important: "Wichtig", warning: "Achtung", caution: "Vorsicht" },
+	en: { note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution" },
+};
+
+const INCLUDE_PATTERN = /<!--\s*include:\s*([\w\-/]+)\s*-->/g;
+const HEADING_ID_PATTERN = /\s*\{#([\w-]+)\}\s*$/;
+
+/** @param {string} p */
+const toPosix = (p) => p.split(sep).join("/");
+
+/**
+ * German-friendly slug: "Räume & Boards" -> "raeume-boards"
+ * @param {string} text
+ */
+export const slugify = (text) =>
+	text
+		.toLowerCase()
+		.replace(/ä/g, "ae")
+		.replace(/ö/g, "oe")
+		.replace(/ü/g, "ue")
+		.replace(/ß/g, "ss")
+		.normalize("NFKD")
+		.replace(/[̀-ͯ]/g, "")
+		.replace(/<[^>]*>/g, "")
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+
+/** @param {string} html */
+export const htmlToText = (html) =>
+	html
+		.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+		.replace(/<\/(p|li|h[1-6]|tr|div|blockquote|pre)>/gi, "\n")
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<\/(td|th)>/gi, " ")
+		.replace(/<[^>]+>/g, "")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/[ \t]+/g, " ")
+		.replace(/ *\n */g, "\n")
+		.replace(/\n{2,}/g, "\n")
+		.trim();
+
+/**
+ * @param {string} dir
+ * @returns {string[]}
+ */
+const walk = (dir) => {
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir).flatMap((name) => {
+		const full = join(dir, name);
+		return statSync(full).isDirectory() ? walk(full) : [full];
+	});
+};
+
+/**
+ * Splits "---\nyaml\n---\nbody".
+ * @param {string} raw
+ * @returns {{ data: Record<string, any>, body: string }}
+ */
+export const parseFrontmatter = (raw) => {
+	const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+	if (!match) return { data: {}, body: raw };
+	return { data: parseYaml(match[1]) ?? {}, body: match[2] };
+};
+
+/**
+ * Normalises the `context` frontmatter field.
+ *
+ *   context:                       context:
+ *     - rooms.overview        or     rooms.overview: ~
+ *                                    room.members: mitglieder-verwalten   # -> section anchor
+ *
+ * @param {unknown} value
+ * @returns {Record<string, string | null>}
+ */
+const normaliseContext = (value) => {
+	if (!value) return {};
+	if (Array.isArray(value)) return Object.fromEntries(value.map((key) => [String(key), null]));
+	if (typeof value === "object") {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, anchor]) => [key, anchor ? String(anchor).replace(/^#/, "") : null])
+		);
+	}
+	return { [String(value)]: null };
+};
+
+/** @param {unknown} value */
+const toStringList = (value) => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
+
+/**
+ * Creates a Marked instance whose output is tailored to the help center:
+ * stable heading anchors, GitHub-style callouts, rewritten links and images.
+ *
+ * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, headings: {id: string, title: string, level: number}[] }} ctx
+ */
+const createMarked = (ctx) => {
+	const marked = new Marked({ gfm: true });
+	const usedIds = new Set();
+
+	/** @param {string} href */
+	const resolveHref = (href) => {
+		if (/^([a-z]+:|\/\/|#|\/)/i.test(href)) return href; // absolute, external, anchors
+		const [path, hash] = href.split("#");
+		const target = resolve(dirname(ctx.articleFile), decodeURI(path));
+		if (target.endsWith(".md")) {
+			const id = toPosix(relative(ctx.localeDir, target)).replace(/\.md$/, "");
+			return `${ARTICLE_ROUTE_PREFIX}${id}${hash ? `#${hash}` : ""}`;
+		}
+		if (existsSync(target)) return ctx.collectAsset(target);
+		return href;
+	};
+
+	marked.use({
+		renderer: {
+			heading({ tokens, depth, text }) {
+				let title = this.parser.parseInline(tokens);
+				let id;
+				const explicit = HEADING_ID_PATTERN.exec(text);
+				if (explicit) {
+					id = explicit[1];
+					title = title.replace(HEADING_ID_PATTERN, "");
+				} else {
+					id = slugify(text) || `abschnitt-${usedIds.size + 1}`;
+				}
+				let unique = id;
+				for (let i = 2; usedIds.has(unique); i++) unique = `${id}-${i}`;
+				usedIds.add(unique);
+				ctx.headings.push({ id: unique, title: htmlToText(title), level: depth });
+				return `<h${depth} id="${unique}">${title}</h${depth}>\n`;
+			},
+			blockquote({ tokens }) {
+				const first = tokens[0];
+				const marker = first?.type === "paragraph" ? /^\[!(\w+)\]\s*/.exec(first.raw) : null;
+				const type = marker?.[1].toLowerCase();
+				if (!marker || !CALLOUT_TYPES.includes(/** @type {any} */ (type))) {
+					return `<blockquote>${this.parser.parse(tokens)}</blockquote>\n`;
+				}
+				const stripped = first.raw.slice(marker[0].length);
+				const rest = tokens.slice(1);
+				const head = stripped.trim() ? marked.parse(stripped, { async: false }) : "";
+				const labels = CALLOUT_LABELS[/** @type {keyof typeof CALLOUT_LABELS} */ (ctx.locale)] ?? CALLOUT_LABELS.de;
+				const label = labels[/** @type {keyof typeof labels} */ (type)];
+				return `<div class="help-callout help-callout--${type}" data-callout="${type}"><p class="help-callout__title">${label}</p>${head}${this.parser.parse(rest)}</div>\n`;
+			},
+			link({ href, title, tokens }) {
+				const url = resolveHref(href);
+				const external = /^https?:\/\//.test(url);
+				const attrs = [
+					`href="${url}"`,
+					title ? `title="${title}"` : "",
+					external ? 'target="_blank" rel="noopener"' : "",
+				].filter(Boolean);
+				return `<a ${attrs.join(" ")}>${this.parser.parseInline(tokens)}</a>`;
+			},
+			image({ href, title, text }) {
+				const url = resolveHref(href);
+				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""} loading="lazy">`;
+			},
+			table(token) {
+				// wrap tables so they can scroll horizontally on small screens
+				const header = token.header.map((cell) => `<th>${this.parser.parseInline(cell.tokens)}</th>`).join("");
+				const rows = token.rows
+					.map((row) => `<tr>${row.map((cell) => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join("")}</tr>`)
+					.join("");
+				return `<div class="help-table"><table><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table></div>\n`;
+			},
+		},
+	});
+
+	return marked;
+};
+
+/**
+ * Replaces `<!-- include: name -->` with `content/help/<locale>/_snippets/name.md` (recursively).
+ * @param {string} body
+ * @param {string} localeDir
+ * @param {string[]} warnings
+ * @param {string[]} [stack]
+ */
+const resolveIncludes = (body, localeDir, warnings, stack = []) =>
+	body.replace(INCLUDE_PATTERN, (_, name) => {
+		const file = join(localeDir, SNIPPET_DIR, `${name}.md`);
+		if (stack.includes(name)) {
+			warnings.push(`Zirkuläres Include: ${[...stack, name].join(" -> ")}`);
+			return "";
+		}
+		if (!existsSync(file)) {
+			warnings.push(`Baustein nicht gefunden: ${SNIPPET_DIR}/${name}.md`);
+			return "";
+		}
+		const { body: snippet } = parseFrontmatter(readFileSync(file, "utf8"));
+		return resolveIncludes(snippet.trim(), localeDir, warnings, [...stack, name]);
+	});
+
+/**
+ * Splits rendered article HTML into one section per h2/h3 heading.
+ * The part before the first heading becomes the "intro" section (id "").
+ *
+ * @param {string} html
+ * @param {{id: string, title: string, level: number}[]} headings
+ */
+const splitSections = (html, headings) => {
+	const parts = html.split(/(?=<h[23] id=")/);
+	return parts
+		.map((part) => {
+			const match = /^<h([23]) id="([^"]+)">/.exec(part);
+			const heading = match ? headings.find((h) => h.id === match[2]) : undefined;
+			const contentHtml = match ? part.replace(/^<h[23][^>]*>[\s\S]*?<\/h[23]>\n?/, "") : part;
+			return {
+				id: heading?.id ?? "",
+				title: heading?.title ?? "",
+				level: heading?.level ?? 1,
+				html: contentHtml.trim(),
+				text: htmlToText(contentHtml),
+			};
+		})
+		.filter((section) => section.id || section.text);
+};
+
+/**
+ * @typedef {object} ParsedArticle
+ * @property {string} id                 path below the locale dir without extension, e.g. "raeume/raum-anlegen"
+ * @property {string} file               absolute file path
+ * @property {string} title
+ * @property {string} description
+ * @property {string} category
+ * @property {string[]} roles            RoleName values, empty = everybody
+ * @property {string[]} tags
+ * @property {Record<string, string|null>} context   context key -> section anchor (null = whole article)
+ * @property {number} order
+ * @property {string|null} updated
+ * @property {string|null} status       e.g. "entwurf", "importiert", "beispiel"
+ * @property {Record<string, any>|null} source   origin (Confluence page id, …)
+ * @property {string} html
+ * @property {string} text
+ * @property {{id: string, title: string, level: number, html: string, text: string}[]} sections
+ * @property {string[]} assets           absolute paths of referenced images/files
+ * @property {string[]} links            internal article links (ids incl. #anchor)
+ * @property {string[]} warnings
+ */
+
+/**
+ * @param {string} file
+ * @param {string} localeDir
+ * @returns {ParsedArticle}
+ */
+export const parseArticle = (file, localeDir) => {
+	const raw = readFileSync(file, "utf8");
+	const { data, body } = parseFrontmatter(raw);
+	const id = toPosix(relative(localeDir, file)).replace(/\.md$/, "");
+	/** @type {string[]} */
+	const warnings = [];
+	/** @type {string[]} */
+	const assets = [];
+	/** @type {{id: string, title: string, level: number}[]} */
+	const headings = [];
+
+	const collectAsset = (/** @type {string} */ absPath) => {
+		if (!assets.includes(absPath)) assets.push(absPath);
+		// placeholder that is replaced with the bundled asset URL by the Vite plugin
+		return `@help-asset:${toPosix(relative(localeDir, absPath))}`;
+	};
+
+	const locale = posix.basename(toPosix(localeDir));
+	const marked = createMarked({ articleFile: file, localeDir, locale, collectAsset, headings });
+	let markdown = resolveIncludes(body, localeDir, warnings);
+
+	// a leading "# Title" duplicates the frontmatter title -> use it as fallback and drop it
+	let title = data.title ? String(data.title) : "";
+	markdown = markdown.replace(/^\s*#\s+(.+)\n/, (_, h1) => {
+		title ||= h1.trim();
+		return "";
+	});
+	if (!title) warnings.push("Kein Titel (frontmatter `title` oder `# Überschrift`)");
+
+	const html = /** @type {string} */ (marked.parse(markdown, { async: false }));
+	const links = [...html.matchAll(new RegExp(`href="${ARTICLE_ROUTE_PREFIX}([^"]+)"`, "g"))].map((m) => m[1]);
+
+	return {
+		id,
+		file,
+		title,
+		description: data.description ? String(data.description) : "",
+		category: data.category ? String(data.category) : id.split("/")[0],
+		roles: toStringList(data.roles),
+		tags: toStringList(data.tags),
+		context: normaliseContext(data.context),
+		order: Number(data.order ?? 100),
+		updated: data.updated
+			? String(data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : data.updated)
+			: null,
+		status: data.status ? String(data.status) : null,
+		source: data.source ?? null,
+		html,
+		text: htmlToText(html),
+		sections: splitSections(html, headings),
+		assets,
+		links,
+		warnings,
+	};
+};
+
+/**
+ * @typedef {object} HelpCategoryDef
+ * @property {string} id
+ * @property {string} title
+ * @property {string} description
+ * @property {string} icon     key of an icon known to the frontend
+ * @property {number} order
+ */
+
+/**
+ * @param {string} localeDir
+ * @returns {HelpCategoryDef[]}
+ */
+export const readCategories = (localeDir) => {
+	const file = join(localeDir, CATEGORIES_FILE);
+	if (!existsSync(file)) return [];
+	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
+	return Object.entries(data).map(([id, value], index) => ({
+		id,
+		title: String(value?.title ?? id),
+		description: String(value?.description ?? ""),
+		icon: String(value?.icon ?? "help"),
+		order: Number(value?.order ?? index),
+	}));
+};
+
+/**
+ * Loads everything for one locale.
+ * @param {{ contentDir?: string, locale?: string }} [options]
+ */
+export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEFAULT_LOCALE } = {}) => {
+	const localeDir = join(contentDir, locale);
+	const files = walk(localeDir).filter((file) => {
+		const rel = toPosix(relative(localeDir, file));
+		return (
+			rel.endsWith(".md") &&
+			!rel.startsWith(`${SNIPPET_DIR}/`) &&
+			!rel.startsWith(`${ASSET_DIR}/`) &&
+			!posix.basename(rel).startsWith("_")
+		);
+	});
+	const articles = files
+		.map((file) => parseArticle(file, localeDir))
+		.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, locale));
+	const categories = readCategories(localeDir);
+
+	// categories that only exist implicitly (e.g. after a Confluence import)
+	for (const article of articles) {
+		if (!categories.some((c) => c.id === article.category)) {
+			categories.push({ id: article.category, title: article.category, description: "", icon: "help", order: 999 });
+		}
+	}
+	categories.sort((a, b) => a.order - b.order);
+
+	return { locale, localeDir, categories, articles };
+};
+
+/**
+ * Consistency checks; used by `npm run help:validate` and as dev-server warnings.
+ * @param {ReturnType<typeof loadHelpContent>} content
+ * @returns {{ errors: string[], warnings: string[] }}
+ */
+export const validateHelpContent = ({ articles, categories }) => {
+	/** @type {string[]} */
+	const errors = [];
+	/** @type {string[]} */
+	const warnings = [];
+	const byId = new Map(articles.map((a) => [a.id, a]));
+	const contextOwners = new Map();
+
+	for (const article of articles) {
+		const where = `${article.id}.md`;
+		article.warnings.forEach((w) => warnings.push(`${where}: ${w}`));
+
+		if (!categories.some((c) => c.id === article.category)) {
+			errors.push(`${where}: unbekannte Kategorie "${article.category}"`);
+		}
+
+		for (const link of article.links) {
+			const [targetId, anchor] = link.split("#");
+			const target = byId.get(targetId);
+			if (!target) errors.push(`${where}: Link auf nicht vorhandenen Artikel "${targetId}"`);
+			else if (anchor && !target.sections.some((s) => s.id === anchor)) {
+				errors.push(`${where}: Link auf nicht vorhandenen Abschnitt "${targetId}#${anchor}"`);
+			}
+		}
+
+		for (const [key, anchor] of Object.entries(article.context)) {
+			if (contextOwners.has(key)) {
+				errors.push(`${where}: Kontext-Schlüssel "${key}" ist bereits in ${contextOwners.get(key)}.md vergeben`);
+			}
+			contextOwners.set(key, article.id);
+			if (anchor && !article.sections.some((s) => s.id === anchor)) {
+				errors.push(`${where}: Kontext-Schlüssel "${key}" zeigt auf fehlenden Abschnitt "#${anchor}"`);
+			}
+		}
+
+		if (!article.description) warnings.push(`${where}: keine Kurzbeschreibung (frontmatter \`description\`)`);
+	}
+
+	return { errors, warnings };
+};

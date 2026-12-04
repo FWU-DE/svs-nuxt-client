@@ -1,0 +1,149 @@
+<template>
+	<div
+		ref="root"
+		v-dompurify-html:helpContent="html"
+		class="help-article-content"
+		data-testid="help-article-content"
+		@click="onClick"
+	/>
+</template>
+
+<script setup lang="ts">
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+
+defineProps<{ html: string }>();
+const emit = defineEmits<{ (e: "navigate", to: string): void }>();
+
+const root = ref<HTMLElement>();
+const router = useRouter();
+
+/** internal help links are plain <a href> in the HTML -> navigate with the router instead of a full page load */
+const onClick = (event: MouseEvent) => {
+	const link = (event.target as HTMLElement | null)?.closest("a");
+	const href = link?.getAttribute("href");
+	if (!link || !href || link.target === "_blank" || event.ctrlKey || event.metaKey) return;
+	if (href.startsWith("/help/")) {
+		event.preventDefault();
+		emit("navigate", href);
+		router.push(href);
+	} else if (href.startsWith("#")) {
+		event.preventDefault();
+		root.value?.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+		history.replaceState(history.state, "", href);
+	}
+};
+</script>
+
+<style lang="scss" scoped>
+.help-article-content {
+	line-height: 1.6;
+	max-width: 72ch;
+
+	:deep(h2) {
+		font-size: 1.375rem;
+		margin: 2rem 0 0.75rem;
+		scroll-margin-top: 80px;
+	}
+
+	:deep(h3) {
+		font-size: 1.125rem;
+		margin: 1.5rem 0 0.5rem;
+		scroll-margin-top: 80px;
+	}
+
+	:deep(p),
+	:deep(ul),
+	:deep(ol) {
+		margin-bottom: 0.875rem;
+	}
+
+	:deep(ul),
+	:deep(ol) {
+		padding-left: 1.5rem;
+	}
+
+	:deep(li) {
+		margin-bottom: 0.25rem;
+	}
+
+	:deep(img) {
+		max-width: 100%;
+		height: auto;
+		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+		border-radius: 8px;
+		margin: 0.5rem 0 1rem;
+	}
+
+	:deep(.help-table) {
+		overflow-x: auto;
+		margin-bottom: 1rem;
+	}
+
+	:deep(table) {
+		border-collapse: collapse;
+		width: 100%;
+	}
+
+	:deep(th),
+	:deep(td) {
+		border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+		padding: 0.5rem 0.75rem;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	:deep(th) {
+		font-weight: 600;
+		background: rgba(var(--v-theme-on-surface), 0.04);
+	}
+
+	:deep(code) {
+		background: rgba(var(--v-theme-on-surface), 0.06);
+		border-radius: 4px;
+		padding: 0.1em 0.35em;
+		font-size: 0.9em;
+	}
+
+	:deep(pre) {
+		background: rgba(var(--v-theme-on-surface), 0.06);
+		border-radius: 8px;
+		padding: 0.75rem 1rem;
+		overflow-x: auto;
+		margin-bottom: 1rem;
+	}
+
+	:deep(.help-callout) {
+		border-left: 4px solid rgb(var(--v-theme-info));
+		background: rgba(var(--v-theme-info), 0.08);
+		border-radius: 4px;
+		padding: 0.75rem 1rem;
+		margin: 1rem 0;
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	:deep(.help-callout__title) {
+		font-weight: 600;
+		margin-bottom: 0.25rem;
+	}
+
+	:deep(.help-callout--tip) {
+		border-color: rgb(var(--v-theme-success));
+		background: rgba(var(--v-theme-success), 0.08);
+	}
+
+	:deep(.help-callout--important) {
+		border-color: rgb(var(--v-theme-primary));
+		background: rgba(var(--v-theme-primary), 0.08);
+	}
+
+	:deep(.help-callout--warning),
+	:deep(.help-callout--caution) {
+		border-color: rgb(var(--v-theme-warning));
+		background: rgba(var(--v-theme-warning), 0.1);
+	}
+}
+</style>
