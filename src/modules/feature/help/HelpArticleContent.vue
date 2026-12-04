@@ -75,6 +75,50 @@ const onClick = (event: MouseEvent) => {
 		margin: 0.5rem 0 1rem;
 	}
 
+	// themeable illustrations (*.theme.svg): colours follow the active theme
+	:deep(.help-themed-svg) {
+		display: block;
+		max-width: min(100%, 640px);
+		height: auto;
+		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+		border-radius: 8px;
+		margin: 0.5rem 0 1rem;
+		font-family: inherit;
+	}
+
+	:deep(.help-svg-surface) {
+		fill: rgb(var(--v-theme-surface));
+	}
+
+	:deep(.help-svg-fg) {
+		fill: rgb(var(--v-theme-on-surface));
+	}
+
+	:deep(.help-svg-line) {
+		fill: rgba(var(--v-theme-on-surface), 0.12);
+	}
+
+	:deep(.help-svg-primary) {
+		fill: rgb(var(--v-theme-primary));
+	}
+
+	:deep(.help-svg-primary-tint) {
+		fill: rgba(var(--v-theme-primary), 0.08);
+	}
+
+	:deep(.help-svg-on-primary) {
+		fill: rgb(var(--v-theme-on-primary));
+	}
+
+	// markers that point at something (arrows, frames) stay the same in every theme
+	:deep(.help-svg-annotation) {
+		stroke: #ffc400;
+	}
+
+	:deep(.help-svg-annotation-fill) {
+		fill: #ffc400;
+	}
+
 	:deep(.help-table) {
 		overflow-x: auto;
 		margin-bottom: 1rem;

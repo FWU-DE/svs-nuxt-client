@@ -34,13 +34,13 @@ Unterrichtssequenzen und Wochenpläne lassen sich mit einspaltigen und mehrspalt
 
 1. Öffnen Sie einen vorhandenen Raum oder erstellen Sie einen neuen.
 
-   ![](../assets/270827606/Räume-erstellen-01-1.webp)
+   ![](../assets/270827606/Räume-erstellen-01-1.png)
 
 2.  Klicken Sie im Raum auf die Schaltfläche **+Erstellen**
 
    und dann auf **Neuer Bereich**.
 
-   ![](../assets/270827606/Räume-Bereich-erstellen.webp)
+   ![](../assets/270827606/Räume-Bereich-erstellen.png)
 
 ### In Kursen:
 
@@ -50,11 +50,11 @@ Unterrichtssequenzen und Wochenpläne lassen sich mit einspaltigen und mehrspalt
 
    Erstellen oder **öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/270827606/Thema erstellen 1.webp>)
+   ![](<../assets/270827606/Thema erstellen 1.png)
 
 2. Klicken Sie im Bereich **Lerninhalte** auf **+Erstellen** und dann auf **Neuer Bereich**.
 
-   ![](../assets/270827606/Bereich-erstellen-2.webp)
+   ![](../assets/270827606/Bereich-erstellen-2.gif)
 
    > \[!NOTE\]
    >
@@ -93,7 +93,7 @@ Sie können Office-Dateien direkt in den Dateiordnern anlegen, ohne sie vorher h
 > - **Sichtbarkeit:** Ihre Änderungen werden für andere erst sichtbar, sobald Sie den Bearbeitungsmodus der Karte verlassen.
 > - **Konflikte vermeiden:** Bitte arbeiten Sie **nicht gleichzeitig** mit anderen Personen an derselben Karte, um Speicherfehler zu verhindern.
 
-![](<../assets/270827606/Screenshot 2026-08-25 103223.webp>)
+![](<../assets/270827606/Screenshot 2026-08-25 103223.png)
 
 ## Karten in Bereichen verwalten
 
@@ -111,7 +111,7 @@ Wenn Sie Karten zwischen Bereichen austauschen, beachten Sie bitte folgende tech
 - **Aktualität:** Es wird immer die Version der Karte importiert, die **zum Zeitpunkt des Klicks** aktuell ist.
 - **Fehlervermeidung:** Sollte die Original-Karte kurz vor dem Import gelöscht worden sein, schlägt der Vorgang mit einer Fehlermeldung fehl.
 
-![](<../assets/270827606/Screenshot 2026-08-25 104014.webp>)
+![](<../assets/270827606/Screenshot 2026-08-25 104014.png)
 
 ---
 
@@ -123,7 +123,7 @@ Farbliche Anpassungen einzelner Karten können von allen Personen vorgenommen we
 
 > [!NOTE] ✅ Für gute Lesbarkeit und Barrierefreiheit empfiehlt es sich, vor hellen Hintergründen eine möglichst dunkle Textfarbe (z.B. schwarz) zu verwenden.
 
-![](<../assets/270827606/Screenshot 2026-08-25 104741.webp>)
+![](<../assets/270827606/Screenshot 2026-08-25 104741.png)
 
 ## Ansicht eines Bereiches ändern
 
@@ -137,7 +137,7 @@ Klicken Sie im Bereich oben auf die drei Punkte ![](../assets/270827606/image20
 
 und dann auf **Ansicht ändern**.
 
-![](../assets/270827606/Räume-Bereich-Ansicht-ändern.webp)
+![](../assets/270827606/Räume-Bereich-Ansicht-ändern.png)
 
 Einzelne Karten innerhalb von Bereichen können in einer Vollbildansicht geöffnet werden. Die Vollbildansicht ermöglicht eine fokussierte Darstellung von Lerninhalten und eignet sich besonders für den Einsatz an digitalen Tafeln oder in hybriden Unterrichtsformen.
 
@@ -145,7 +145,7 @@ Einzelne Karten innerhalb von Bereichen können in einer Vollbildansicht geöffn
 
 👉 Um eine Karte im Vollbild zu öffnen, Klicken Sie bei der gewünschten Karte auf das **Symbol** für die Vollbildansicht.
 
-![](<../assets/270827606/Screenshot 2026-08-25 105152.webp>)
+![](<../assets/270827606/Screenshot 2026-08-25 105152.png)
 
 ---
 
@@ -157,7 +157,7 @@ Mit Doppelklick auf den Titel eines Abschnitts, kann dieser direkt bearbeitet we
 
 Titel eines Abschnitts dürfen auch mehrere Zeilen haben und Sonderzeichen im Titel enthalten.
 
-![](../assets/270827606/spaltenboard1.webp)
+![](../assets/270827606/spaltenboard1.gif)
 
 ---
 
@@ -171,7 +171,7 @@ Neue Karten innerhalb eines Abschnitts werden mit Klick auf das **Plus-Symbol** 
 
 Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
 
-![](<../assets/270827606/abschnitt und karte hinzufügen.webp>)
+![](<../assets/270827606/abschnitt und karte hinzufügen.webp)
 
 ---
 
@@ -191,13 +191,13 @@ Klicken Sie auf einen Abschnitt oder eine Karte und halten Sie diese kurz gedrü
 
 Nun können Sie diese verschieben. Zum Platzieren des Abschnitts oder der Karte, lassen Sie diese einfach an der gewünschten Stelle los.
 
-![](../assets/270827606/spaltenboard2.webp)
+![](../assets/270827606/spaltenboard2.gif)
 
 Abschnitte in einem Bereich können alternativ auch über das erweiterte Menü im Spaltentitel verschoben werden.
 
 Dies ist besonders dann hilfreich, wenn ohne Maus oder andere Hilfsmittel in einem Bereich gearbeitet wird.
 
-![](../assets/270827606/Bereich-spalten-verschieben-menu.webp)
+![](../assets/270827606/Bereich-spalten-verschieben-menu.png)
 
 ---
 
@@ -257,7 +257,7 @@ Mit Klick auf die **drei Punkte** werden zusätzliche Optionen angezeigt.
 
 Hier können z.B. Listen erstellt, Links eingefügt oder Texte mit Hintergrundfarben versehen werden.
 
-![](../assets/270827606/image2023-6-30_12-3-10.webp)
+![](../assets/270827606/image2023-6-30_12-3-10.png)
 
 ---
 
@@ -267,11 +267,11 @@ Auf Karten können dynamische Links zu _**Themen**_, _**Aufgaben**_ oder anderen
 
 💡Mit dynamischen Links bleiben die Verbindungen zwischen den Inhalten auch in kopierten oder geteilten Versionen erhalten.
 
-![](../assets/270827606/Link-element_03.webp)
+![](../assets/270827606/Link-element_03.png)
 
 In einer kleinen Vorschau wird hier dann sichtbar, wohin der Link führt.
 
-![](../assets/270827606/Link-element_04.webp)
+![](../assets/270827606/Link-element_04.png)
 
 > [!NOTE] **Was sind eigentlich dynamische Links?**
 >
@@ -291,7 +291,7 @@ Der Link bringt Nutzerinnen und Nutzer direkt zur verlinkten Karte.
 
 Die Karte wird beim Aufrufen des Links visuell hervorgehoben.
 
-![](../assets/270827606/Deeplinks-highlight.webp)
+![](../assets/270827606/Deeplinks-highlight.png)
 
 > [!TIP] **Tipp: Lernpfade erstellen!**
 >
@@ -307,4 +307,4 @@ Die Karte wird beim Aufrufen des Links visuell hervorgehoben.
 
 Erstellen Sie in Bereichen Interaktive Selbstlernaufgaben und Übungen mithilfe von H5P.
 
-![](../assets/270827606/Bereich-H5P-einf-gen-1.webp)
+![](../assets/270827606/Bereich-H5P-einf-gen-1.png)

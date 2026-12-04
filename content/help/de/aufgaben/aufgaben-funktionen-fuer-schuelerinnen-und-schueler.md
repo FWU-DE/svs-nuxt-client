@@ -23,7 +23,7 @@ Als _Schülerin oder Schüler_ kannst Du die gestellten Aufgaben bearbeiten und 
 
    Klicke auf die gewünschte Aufgabe in der Liste.
 
-   ![](../assets/424706507/image2022-5-13_16-33-27.webp)
+   ![](../assets/424706507/image2022-5-13_16-33-27.png)
 
 2. Es öffnet sich die Aufgabenstellung.
 
@@ -51,13 +51,13 @@ Als _Schülerin oder Schüler_ kannst Du die gestellten Aufgaben bearbeiten und 
 
    Nach dem Bearbeiten der Aufgabe, klicke auf **Entwurf Speichern** und sobald die Abgabe an die Lehrkraft geschickt werden soll, klicke auf **Abgabe senden**.
 
-   ![](../assets/424706507/Aufgaben-Abgaben-speichen.webp)
+   ![](../assets/424706507/Aufgaben-Abgaben-speichen.png)
 
 3. Wenn Du die Aufgabe abgegeben hast, kannst Du nachschauen, ob Deine Lehrkraft dir eine Bewertung gegeben hat.
 
    Klicke dazu auf den Reiter **Kommentar/Bewertung.**
 
-   ![](<../assets/424706507/Aufgaben abgeben 3.webp>)
+   ![](<../assets/424706507/Aufgaben abgeben 3.png)
 
 ## Aufgaben drucken
 
@@ -69,12 +69,12 @@ Aufgaben und Abgaben können auch ausgedruckt werden.
 
    **Öffne** die gewünschte Aufgabe.
 
-   ![](../assets/424706507/image2022-5-13_16-21-36.webp)
+   ![](../assets/424706507/image2022-5-13_16-21-36.png)
 
 2. Die Aufgabe öffnet sich.
 
-   Klicke auf das **Druckersymbol![](<../assets/424706507/Aufgabe drucken 3.webp>)**rechts.
+   Klicke auf das **Druckersymbol![](<../assets/424706507/Aufgabe drucken 3.webp)**rechts.
 
    Das Druckformular des Browsers öffnet sich.
 
-   ![](<../assets/424706507/Aufgabe drucken 2.webp>)
+   ![](<../assets/424706507/Aufgabe drucken 2.png)

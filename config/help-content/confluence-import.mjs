@@ -19,18 +19,9 @@
  * Existing files are not overwritten unless --overwrite is given, so curated articles stay safe.
  */
 import { slugify } from "./help-content.mjs";
+import { optimizeImage } from "./images.mjs";
 import { JSDOM } from "jsdom";
-import { execFileSync } from "node:child_process";
-import {
-	copyFileSync,
-	existsSync,
-	mkdirSync,
-	readdirSync,
-	readFileSync,
-	rmSync,
-	statSync,
-	writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import TurndownService from "turndown";
@@ -78,55 +69,15 @@ export const decodeTinyLink = (code) => {
 	return id > 0n ? id.toString() : undefined;
 };
 
-/** @param {string} cmd */
-const hasCommand = (cmd) => {
-	try {
-		execFileSync(cmd, ["-version"], { stdio: "ignore" });
-		return true;
-	} catch {
-		return false;
-	}
-};
-
 /**
- * Copies an image into the content folder. With `optimize`, screenshots become WebP (max. 1200 px wide)
- * and animated GIFs animated WebP – typically 50–80 % smaller. Needs ImageMagick (`convert`) / ffmpeg.
+ * Copies an image into the content folder, optionally optimised (see images.mjs).
  * @returns {string} the file name actually written
  */
 const copyImage = (/** @type {string} */ from, /** @type {string} */ toDir, /** @type {boolean} */ optimize) => {
-	const name = basename(from);
 	mkdirSync(toDir, { recursive: true });
-	const ext = name.split(".").pop()?.toLowerCase() ?? "";
-	const webp = name.replace(/\.[^.]+$/, ".webp");
-	try {
-		if (optimize && ["png", "jpg", "jpeg"].includes(ext) && hasCommand("convert")) {
-			execFileSync("convert", [from, "-resize", "1200x>", "-quality", "80", join(toDir, webp)]);
-		} else if (optimize && ext === "gif" && hasCommand("ffmpeg")) {
-			execFileSync("ffmpeg", [
-				"-loglevel",
-				"error",
-				"-y",
-				"-i",
-				from,
-				"-vf",
-				"scale='min(1200,iw)':-2",
-				"-c:v",
-				"libwebp",
-				"-q:v",
-				"70",
-				"-loop",
-				"0",
-				join(toDir, webp),
-			]);
-		}
-		// screen recordings with few colours can get bigger as WebP -> keep whatever is smaller
-		if (existsSync(join(toDir, webp)) && statSync(join(toDir, webp)).size < statSync(from).size) return webp;
-		if (existsSync(join(toDir, webp)) && webp !== name) rmSync(join(toDir, webp));
-	} catch {
-		// fall back to the original file
-	}
-	copyFileSync(from, join(toDir, name));
-	return name;
+	if (optimize) return optimizeImage(from, toDir).name;
+	copyFileSync(from, join(toDir, basename(from)));
+	return basename(from);
 };
 
 /**
@@ -360,7 +311,16 @@ export const convertConfluenceExport = ({
 		let missingAlt = 0;
 		main.querySelectorAll("img").forEach((img) => {
 			const src = img.getAttribute("src") ?? "";
-			if (/^https?:/.test(src)) return;
+			if (/^https?:/.test(src)) {
+				if (baseUrl && src.startsWith(baseUrl)) {
+					// the fetch step could not download it -> broken in Confluence as well
+					report.push(`- **${page.title}**: Bild in Confluence nicht abrufbar, entfernt: \`${src}\``);
+					img.remove();
+				} else {
+					report.push(`- **${page.title}**: externes Bild (wird von fremdem Server geladen): \`${src}\``);
+				}
+				return;
+			}
 			const file = join(exportDir, decodeURIComponent(src.split("?")[0]));
 			if (!existsSync(file)) {
 				report.push(`- **${page.title}**: Bild fehlt im Export: \`${src}\``);

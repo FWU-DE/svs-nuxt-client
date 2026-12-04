@@ -28,7 +28,7 @@ source:
 
    Klicken Sie hier auf **+Erstellen**.
 
-   ![](../assets/381583517/Räume-erstellen-01.webp)
+   ![Seitenleiste mit dem Menüpunkt Räume, auf der Seite Räume unten rechts die Schaltfläche Erstellen](../assets/381583517/raeume-erstellen.theme.svg)
 
 2. Geben Sie dem Raum einen Namen und legen Sie einen Zeitraum fest.
 
@@ -36,7 +36,7 @@ source:
 
    Anschließend öffnet sich dann direkt der erstellte Raum.
 
-   ![](../assets/381583517/Räume-erstellen-02.webp)
+   ![](../assets/381583517/Räume-erstellen-02.png)
 
 ---
 
@@ -46,13 +46,13 @@ source:
 
    Klicken Sie dazu auf der rechten Seite auf **+Erstellen** und dann auf **Neuer Bereich**.
 
-   ![](../assets/381583517/Räume-Bereich-erstellen.webp)
+   ![](../assets/381583517/Räume-Bereich-erstellen.png)
 
 2. Bereiche können **einspaltig** oder **mehrspaltig** angelegt werden.
 
    ℹ️  Einspaltige Bereiche ordnen Inhalte eher vertikal untereinander an, während mehrspaltige Bereiche die Inhalte besser horizontal nebeneinander darstellen.
 
-   ![](../assets/381583517/Bereich-auswahl-ein-mehrspaltig.webp)
+   ![](../assets/381583517/Bereich-auswahl-ein-mehrspaltig.png)
 
 > [!NOTE] **Welche Funktionen gibt es in Bereichen?**
 >
@@ -68,7 +68,7 @@ source:
 
    und dann auf **Mitglieder verwalten**.
 
-   ![](../assets/381583517/Räume-Mitglieder-verwalten.webp)
+   ![](../assets/381583517/Räume-Mitglieder-verwalten.png)
 
 2. Klicken Sie auf die Schaltfläche +Mitglieder hinzufügen
 
@@ -82,7 +82,7 @@ source:
    >
    > Einladungslinks sind besonders für Lernende und Lernbegleitungen geeignet.
 
-   ![](../assets/381583517/Räume-Mitglieder-hinzufügen.webp)
+   ![](../assets/381583517/Räume-Mitglieder-hinzufügen.png)
 
 ---
 
@@ -92,13 +92,13 @@ source:
 
    und dann auf **Mitglieder verwalten**.
 
-   ![](../assets/381583517/Räume-Mitglieder-verwalten.webp)
+   ![](../assets/381583517/Räume-Mitglieder-verwalten.png)
 
 2. Im Tab **Einladungslinks** klicken Sie auf **+Einladungslink erstellen**.
 
    Es öffnet sich nun ein Fenster zur Konfiguration des Links.
 
-   ![](../assets/381583517/Räume-Mitglieder-Einladungslink.webp)
+   ![](../assets/381583517/Räume-Mitglieder-Einladungslink.png)
 
 3. Der Einladungslink kann nun nach Belieben angepasst werden.
 
@@ -127,7 +127,7 @@ source:
 
    und dann auf **Raum-Mitglieder**.
 
-   ![](../assets/381583517/Räume-Mitglieder.webp)
+   ![](../assets/381583517/Räume-Mitglieder.png)
 
 2. ### Nun haben Sie zwei Möglichkeiten, Berechtigungen anzupassen:
 
@@ -137,7 +137,7 @@ source:
 
    und anschließend auf **Raumberechtigungen ändern**.
 
-   ![](../assets/381583517/Räume-Berechtigungen-ändern.webp)
+   ![](../assets/381583517/Räume-Berechtigungen-ändern.png)
 
    #### Möglichkeit 2 (besser für Mehrfach-Änderungen):
 
@@ -147,7 +147,7 @@ source:
 
    Klicken Sie nun über der Liste der Personen auf die Schaltfläche **Aktionen** und wählen Sie anschließend die Option **Raumberechtigungen ändern**.
 
-   ![](../assets/381583517/Räume-Berechtigungen-ändern-3.webp)
+   ![](../assets/381583517/Räume-Berechtigungen-ändern-3.png)
 
 3. Jetzt haben Sie die Möglichkeit, die Berechtigung der ausgewählten Personen zu ändern.
 
@@ -167,7 +167,7 @@ source:
    >
    > Mit der Berechtigung **Verwalten** können sie zusätzlich andere Raum-Mitglieder hinzufügen, entfernen und deren Rollen anpassen.
 
-   ![](../assets/381583517/Räume-Berechtigungen-ändern-2.webp)
+   ![](../assets/381583517/Räume-Berechtigungen-ändern-2.png)
 
 ---
 
@@ -179,7 +179,7 @@ source:
 
    Klicken Sie dort auf **Einstellungen.**
 
-   ![](../assets/381583517/Allgemein-Einstellungen.webp)
+   ![](../assets/381583517/Allgemein-Einstellungen.png)
 
 2. Es öffnen sich die Accounteinstellungen.
 
@@ -191,7 +191,7 @@ source:
 
    ℹ️  Um die Einstellung zu speichern, müssen Sie Ihr aktuelles Passwort noch einmal bestätigen.
 
-   ![](../assets/381583517/Allgemein-Einstellungen-Einladungen.webp)
+   ![](../assets/381583517/Allgemein-Einstellungen-Einladungen.png)
 
 ---
 
@@ -201,13 +201,13 @@ source:
 
    und dann auf **Duplizieren**.
 
-   ![](../assets/381583517/image-2025-7-2_17-52-46.webp)
+   ![](../assets/381583517/image-2025-7-2_17-52-46.png)
 
 2. Sie erhalten nun den Hinweis, dass bestimmte Inhalte nicht kopiert werden.
 
    Klicken Sie Duplizieren und sofort wird eine Kopie des Raumes angelegt und direkt geöffnet.
 
-   ![](../assets/381583517/image-2025-7-2_17-56-52.webp)
+   ![](../assets/381583517/image-2025-7-2_17-56-52.png)
 
 ---
 
@@ -217,7 +217,7 @@ source:
 
    und dann auf **Kopie teilen**.
 
-   ![](../assets/381583517/image-2025-7-2_18-1-2.webp)
+   ![](../assets/381583517/image-2025-7-2_18-1-2.png)
 
 2. Sie erhalten nun den Hinweis, dass bestimmte Inhalte nicht kopiert bzw. geteilt werden.
 
@@ -225,7 +225,7 @@ source:
 
    Klicken Sie auf **Weiter**.
 
-   ![](../assets/381583517/image-2025-7-2_18-2-14.webp)
+   ![](../assets/381583517/image-2025-7-2_18-2-14.png)
 
 3. Es wurde nun ein Link erstellt, mit dem der Raum geteilt werden kann.
 
@@ -233,4 +233,4 @@ source:
 
    Es kann auch ein QR-Code erstellt werden, der dann z.B. über ein Smartboard direkt von anderen via Mobilgerät eingelesen werden kann.
 
-   ![](../assets/381583517/image-2025-7-2_18-18-21.webp)
+   ![](../assets/381583517/image-2025-7-2_18-18-21.png)

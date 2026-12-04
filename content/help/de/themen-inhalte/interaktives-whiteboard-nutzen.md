@@ -25,7 +25,7 @@ Das Whiteboard ist aktuell in jedem **Bereich** eines Kurses und auch in Videoko
 
 Bereiche sind automatisch in jedem Kurs zu finden.
 
-![](<../assets/424706131/Bereich erstellen.webp>)
+![](<../assets/424706131/Bereich erstellen.webp)
 
 In einem Bereichd kann zu jeder Karte mit Klick auf das **Plus-Zeichen** auch ein weiteres Element hinzugefügt werden.
 
@@ -119,7 +119,7 @@ Nachdem mehrere Elemente auf dem Whiteboard markiert wurden, können diese im Ko
 
 Die Gruppierungsfunktion erleichtert das Zusammenfassen von mehreren Objekten. Dies erleichtert das Verschieben, Skalieren und Bearbeiten von zusammengehörigen Elementen.
 
-![](../assets/424706131/Objekte_gruppieren.webp)
+![](../assets/424706131/Objekte_gruppieren.gif)
 
 ### Inhalte exportieren, speichern und teilen
 

@@ -1,6 +1,6 @@
 import { convertConfluenceExport } from "./confluence-import.mjs";
 import { loadHelpContent, slugify, validateHelpContent } from "./help-content.mjs";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -50,6 +50,40 @@ describe("help content pipeline", () => {
 			const raum = article("raeume/raum-anlegen");
 			expect(raum.assets).toHaveLength(1);
 			expect(raum.html).toContain('src="@help-asset:assets/raum-erstellen.svg"');
+		});
+	});
+
+	describe("images", () => {
+		let dir: string;
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-images-"));
+			mkdirSync(join(dir, "de/demo"), { recursive: true });
+			mkdirSync(join(dir, "de/assets"));
+			writeFileSync(join(dir, "de/_categories.yml"), "demo:\n  title: Demo\n");
+			writeFileSync(
+				join(dir, "de/assets/knopf.theme.svg"),
+				'<?xml version="1.0"?>\n<!-- Quelle -->\n<svg viewBox="0 0 10 10"><rect class="help-svg-primary" width="10" height="10"/></svg>'
+			);
+			writeFileSync(
+				join(dir, "de/demo/bilder.md"),
+				'---\ntitle: Bilder\n---\n\n![Schaltfläche "Erstellen"](../assets/knopf.theme.svg)\n\n![Fehlt](../assets/fehlt.png)\n'
+			);
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+		it("should inline themeable SVGs with an accessible name", () => {
+			const [article] = loadHelpContent({ contentDir: dir }).articles;
+			expect(article.html).toContain(
+				'<svg class="help-themed-svg" role="img" aria-label="Schaltfläche &quot;Erstellen&quot;" viewBox="0 0 10 10">'
+			);
+			expect(article.html).not.toContain("<?xml");
+			expect(article.html).not.toContain("Quelle");
+			expect(article.assets).toHaveLength(0);
+		});
+
+		it("should report referenced images that do not exist", () => {
+			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
+			expect(errors).toEqual([expect.stringContaining("Datei nicht gefunden: ../assets/fehlt.png")]);
 		});
 	});
 

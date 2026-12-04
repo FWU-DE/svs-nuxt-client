@@ -23,7 +23,7 @@ Sie können das Entwicklerteam direkt über Probleme informieren oder Wünsche m
 
    Klicken Sie dort auf **Wunsch oder Problem senden.**
 
-   ![](<../assets/13828795/Problem senden 1.webp>)
+   ![](<../assets/13828795/Problem senden 1.png)
 
 2. Das Kontaktformular öffnet sich.
 
@@ -31,14 +31,14 @@ Sie können das Entwicklerteam direkt über Probleme informieren oder Wünsche m
 
    Wählen Sie aus, welchem **Bereich** Wunsch oder Problem angehören.
 
-   ![](<../assets/13828795/Problem senden 3.webp>)
+   ![](<../assets/13828795/Problem senden 3.png)
 
 3. Handelt es sich um ein _Problem_, bitten wir Sie als nächstes zu überprüfen, ob dieses **Problem** bereits **bekannt** ist.
 
-   ![](<../assets/13828795/Problem senden 4.webp>)
+   ![](<../assets/13828795/Problem senden 4.png)
 
 4. Tragen Sie alle relevanten Informationen in die folgende Maske ein.
 
    Klicken Sie auf **Absenden.**
 
-   ![](<../assets/13828795/Problem senden 5.png>)
+   ![](<../assets/13828795/Problem senden 5.png)

@@ -26,6 +26,7 @@
 		"generate-client": "openapi-generator-cli generate -c ./openapitools.json",
 		"help:fetch": "node config/help-content/confluence-fetch.mjs",
 		"help:import": "node config/help-content/confluence-import.mjs",
+		"help:optimize-images": "node config/help-content/optimize-images.mjs",
 		"help:validate": "node config/help-content/validate.mjs",
 		"help:export-ai": "node config/help-content/export-ai.mjs"
 	},

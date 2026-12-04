@@ -126,10 +126,23 @@ const normaliseContext = (value) => {
 const toStringList = (value) => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
 
 /**
+ * Prepares a themeable SVG for inlining: no XML prolog, accessible name from the alt text.
+ * Colours come from CSS classes (help-svg-*) defined in the frontend, not from the file.
+ * @param {string} svg
+ * @param {string} alt
+ */
+const inlineThemedSvg = (svg, alt) =>
+	svg
+		.replace(/<\?xml[^>]*>\s*/, "")
+		.replace(/<!--[\s\S]*?-->/g, "")
+		.replace(/<svg\b/, `<svg class="help-themed-svg" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"`)
+		.trim();
+
+/**
  * Creates a Marked instance whose output is tailored to the help center:
  * stable heading anchors, GitHub-style callouts, rewritten links and images.
  *
- * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, headings: {id: string, title: string, level: number}[] }} ctx
+ * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, missing: string[], headings: {id: string, title: string, level: number}[] }} ctx
  */
 const createMarked = (ctx) => {
 	const marked = new Marked({ gfm: true });
@@ -145,6 +158,7 @@ const createMarked = (ctx) => {
 			return `${ARTICLE_ROUTE_PREFIX}${id}${hash ? `#${hash}` : ""}`;
 		}
 		if (existsSync(target)) return ctx.collectAsset(target);
+		ctx.missing.push(href);
 		return href;
 	};
 
@@ -191,6 +205,12 @@ const createMarked = (ctx) => {
 				return `<a ${attrs.join(" ")}>${this.parser.parseInline(tokens)}</a>`;
 			},
 			image({ href, title, text }) {
+				// "*.theme.svg" is inlined, so it picks up the theme colours of the page (see README)
+				if (href.endsWith(".theme.svg") && !/^([a-z]+:|\/)/i.test(href)) {
+					const file = resolve(dirname(ctx.articleFile), decodeURI(href));
+					if (existsSync(file)) return inlineThemedSvg(readFileSync(file, "utf8"), text);
+					ctx.missing.push(href);
+				}
 				const url = resolveHref(href);
 				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""} loading="lazy">`;
 			},
@@ -274,6 +294,7 @@ const splitSections = (html, headings) => {
  * @property {{id: string, title: string, level: number, html: string, text: string}[]} sections
  * @property {string[]} assets           absolute paths of referenced images/files
  * @property {string[]} links            internal article links (ids incl. #anchor)
+ * @property {string[]} missing          referenced local files that do not exist
  * @property {string[]} warnings
  */
 
@@ -300,7 +321,9 @@ export const parseArticle = (file, localeDir) => {
 	};
 
 	const locale = posix.basename(toPosix(localeDir));
-	const marked = createMarked({ articleFile: file, localeDir, locale, collectAsset, headings });
+	/** @type {string[]} */
+	const missing = [];
+	const marked = createMarked({ articleFile: file, localeDir, locale, collectAsset, missing, headings });
 	let markdown = resolveIncludes(body, localeDir, warnings);
 
 	// a leading "# Title" duplicates the frontmatter title -> use it as fallback and drop it
@@ -334,6 +357,7 @@ export const parseArticle = (file, localeDir) => {
 		sections: splitSections(html, headings),
 		assets,
 		links,
+		missing,
 		warnings,
 	};
 };
@@ -424,6 +448,8 @@ export const validateHelpContent = ({ articles, categories }) => {
 				errors.push(`${where}: Link auf nicht vorhandenen Abschnitt "${targetId}#${anchor}"`);
 			}
 		}
+
+		for (const file of article.missing) errors.push(`${where}: Datei nicht gefunden: ${file}`);
 
 		for (const [key, anchor] of Object.entries(article.context)) {
 			if (contextOwners.has(key)) {

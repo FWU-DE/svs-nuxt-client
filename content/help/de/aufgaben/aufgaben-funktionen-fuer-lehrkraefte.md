@@ -25,7 +25,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    **Öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/424706478/Aufgabe erstellen 1.webp>)
+   ![](<../assets/424706478/Aufgabe erstellen 1.png)
 
 2. Die Kursübersicht öffnet sich.
 
@@ -39,8 +39,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    Klicken Sie in der rechten oberen Ecke auf **Aufgabe hinzufügen.**
 
-   ![Thema erstellen 2\_new.png](https://docs.dbildungscloud.de/download/attachments/13828870/Thema%20erstellen%202_new.png?version=2&modificationDate=1651845156446&api=v2)
-
+   
 3. Tragen Sie alle relevanten Informationen in die Maske ein.
 
    Klicken Sie auf **Erstellen**.
@@ -87,7 +86,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
    >
    > Nach dem Speichern bzw. Anlegen der Aufgabe wird auch der Anhang gemeinsam mit der Aufgabe gespeichert.
 
-   ![](../assets/424706478/image2022-5-13_15-58-38.webp)
+   ![](../assets/424706478/image2022-5-13_15-58-38.png)
 
    > \[!NOTE\]
    >
@@ -105,7 +104,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Wählen Sie die Aufgabe aus, die Sie bewerten möchten, und klicken Sie sie an.
 
-   ![](<../assets/424706478/Aufgaben bewerten 1.webp>)
+   ![](<../assets/424706478/Aufgaben bewerten 1.webp)
 
 2. Klicken Sie auf den Reiter **Abgaben**.
 
@@ -113,7 +112,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Klicken Sie auf eine:n Schüler:in, um die abgegebene Antwort anzusehen.
 
-   ![](<../assets/424706478/Aufgaben bewerten 2.webp>)
+   ![](<../assets/424706478/Aufgaben bewerten 2.png)
 
 3. > \[!CAUTION\]
    >
@@ -149,7 +148,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Klicken Sie auf **Speichern und Abschicken.**
 
-   ![](<../assets/424706478/Aufgaben bewerten 3.webp>)
+   ![](<../assets/424706478/Aufgaben bewerten 3.webp)
 
 ## Aufgaben drucken
 
@@ -161,15 +160,15 @@ Als _Lehrkraft_ können Sie Aufgaben und Abgaben drucken.
 
    **Öffnen** Sie die gewünschte Aufgabe.
 
-   ![](../assets/424706478/image2022-5-13_16-21-36.webp)
+   ![](../assets/424706478/image2022-5-13_16-21-36.png)
 
 2. Die Aufgabe öffnet sich.
 
-   Klicken sie auf das **Druckersymbol![](<../assets/424706478/Aufgabe drucken 3.webp>)**rechts.
+   Klicken sie auf das **Druckersymbol![](<../assets/424706478/Aufgabe drucken 3.webp)**rechts.
 
    Das Druckformular Ihres Browsers öffnet sich.
 
-   ![](<../assets/424706478/Aufgabe drucken 2.webp>)
+   ![](<../assets/424706478/Aufgabe drucken 2.png)
 
 ## Aufgaben archivieren
 
@@ -185,7 +184,7 @@ Abgeschlossene Aufgaben können archiviert werden.
 
    Die Aufgabe ist nun archiviert.
 
-   ![](../assets/424706478/image2022-5-13_16-25-5.webp)
+   ![](../assets/424706478/image2022-5-13_16-25-5.png)
 
    > \[!NOTE\]
    >
@@ -197,11 +196,11 @@ Abgeschlossene Aufgaben können archiviert werden.
 
    Sie können den Vorgang wieder rückgängig machen.
 
-   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen![](<../assets/424706478/Aufgabe archivieren 4.webp>)**.
+   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen![](<../assets/424706478/Aufgabe archivieren 4.webp)**.
 
-   ![](../assets/424706478/image2022-5-13_16-29-19.webp)
+   ![](../assets/424706478/image2022-5-13_16-29-19.png)
 
-   ![](../assets/424706478/image2022-5-13_16-31-42.webp)
+   ![](../assets/424706478/image2022-5-13_16-31-42.png)
 
 ## Aufgaben kopieren
 
@@ -211,15 +210,15 @@ Als _Lehrerin oder Lehrer_ können Sie Aufgaben kopieren und anschließend wie g
 
    Suchen Sie die Aufgabe, welche Sie kopieren wollen. Sie können sowohl Aufgaben bei **Aktuell**, **Entwürfe** oder **Abgeschlossen** kopieren.
 
-   ![](../assets/424706478/img1_2bearbeitet.webp)
+   ![](../assets/424706478/img1_2bearbeitet.png)
 
 2. Klicken Sie auf die **drei Punkte** und anschließend auf **kopieren.**
 
-   ![](../assets/424706478/img2_2bearbeitet.webp)
+   ![](../assets/424706478/img2_2bearbeitet.png)
 
 3. Unter Entwürfe sehen Sie die kopierte Aufgabe und nun können Sie diese wie gewohnt bearbeiten.
 
-   ![](../assets/424706478/img3_2bearbeitet.webp)
+   ![](../assets/424706478/img3_2bearbeitet.png)
 
    > \[!WARNING\]
    >
@@ -233,7 +232,7 @@ Als _Lehrerin oder Lehrer_ können Sie Aufgaben teilen und an Kolleg:innen weite
 
    Suchen Sie die Aufgabe, welche Sie teilen wollen. Sie können sowohl Aufgaben bei **Aktuell**, **Entwürfe** oder **Abgeschlossen** kopieren.
 
-   ![](../assets/424706478/img1_2bearbeitet.webp)
+   ![](../assets/424706478/img1_2bearbeitet.png)
 
 2. Klicken Sie auf die **drei Punkte** und anschließend auf **Aufgabekopie teilen.**
 

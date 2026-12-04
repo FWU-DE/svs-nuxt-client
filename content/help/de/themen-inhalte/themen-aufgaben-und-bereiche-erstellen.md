@@ -25,7 +25,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    **Öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/424706075/Thema erstellen 1.webp>)
+   ![](<../assets/424706075/Thema erstellen 1.png)
 
 2. Im Arbeitsbereich öffnet sich Ihr Kurs.
 
@@ -33,7 +33,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    Klicken Sie dann je nach gewünschten Inhalt  auf **Neue** **Aufgabe, Neues Thema** oder **Neuer Bereich.**
 
-   ![](<../assets/424706075/Lerninhalte erstellen.webp>)
+   ![](<../assets/424706075/Lerninhalte erstellen.webp)
 
 3. Neue Aufgaben, Themen, Bereiche
 
@@ -93,7 +93,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
    >
    > Eine genaue Anleitung zum Erstellen der Inhalte sowie weitere nützliche Tipps finden Sie [hier](themen-einfuegen-teilen-importieren-und-kopieren.md).
 
-   ![](../assets/424706075/image2022-5-13_15-58-38.webp)
+   ![](../assets/424706075/image2022-5-13_15-58-38.png)
 
    Neues Thema
 
@@ -105,7 +105,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    Klicken Sie auf **Thema erstellen**.
 
-   ![](<../assets/424706075/Inhalt in Themen hinzufügen.webp>)
+   ![](<../assets/424706075/Inhalt in Themen hinzufügen.webp)
 
    > \[!NOTE\]
    >
@@ -113,7 +113,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
    >
    > Genauere Informationen dazu, wie Sie Ihrem Thema Inhalte hinzufügen können, erhalten Sie unter [Inhalte in Themen einfügen](themen-einfuegen-teilen-importieren-und-kopieren.md).
    >
-   > ![](<../assets/424706075/Inhalte in Thema einfügen 1.webp>)
+   > ![](<../assets/424706075/Inhalte in Thema einfügen 1.webp)
 
    Neuer Bereich
 
@@ -123,7 +123,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    Im ersten Schritt sollten Sie den angelegten Bereich umbenennen und weitere Abschnitte hinzufügen.
 
-   ![](../assets/424706075/Bereich-erstellen-2.webp)
+   ![](../assets/424706075/Bereich-erstellen-2.gif)
 
    > \[!NOTE\]
    >

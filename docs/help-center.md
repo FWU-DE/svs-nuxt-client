@@ -1,5 +1,7 @@
 # Hilfebereich ohne Confluence – Architektur (Prototyp)
 
+> Entscheidung und Begründung: [ADR 0001](adr/0001-hilfebereich-markdown-statt-confluence.md).
+
 ## Ziel
 
 Die bisher per iframe eingebundene Confluence-Hilfe wird durch einen eigenen Hilfebereich im Frontend ersetzt: modular gepflegt, durchsuchbar, als Kontexthilfe wiederverwendbar und als Grundlage für KI nutzbar.
@@ -57,7 +59,7 @@ Gemessen mit `vite build` auf derselben Maschine:
 | 11 Artikel, Bilder optimiert (8,4 MB)    | 26,4 s     | 21 MB         |
 | alle 53 Artikel, Bilder original (20 MB) | 27,2 s     | 32 MB         |
 
-Das Parsen aller 53 Artikel dauert ca. 150 ms. **Die Build-Zeit ist also kein Problem**; die Bilder werden von Vite nur kopiert (mit Hash im Dateinamen). Was wächst, sind Repository (jede Bildänderung bleibt in der Git-Historie), Docker-Image und `dist/`. Optimierung beim Import: PNG → WebP spart ca. 55 %, GIF-Animationen sind der größte Posten (5 GIFs ≈ 6 MB) – als MP4 wären sie ca. 80 % kleiner.
+Das Parsen aller 53 Artikel dauert ca. 150 ms. **Die Build-Zeit ist also kein Problem**; die Bilder werden von Vite nur kopiert (mit Hash im Dateinamen). Was wächst, sind Repository (jede Bildänderung bleibt in der Git-Historie), Docker-Image und `dist/`. Bildoptimierung (`config/help-content/images.mjs`): Metadaten zu entfernen bringt fast nichts (≈ 0 %), die Screenshots enthalten kaum welche. Pro Bild werden mehrere Varianten erzeugt (max. 1200 px breit, pngquant, WebP q80) und die kleinste behalten: −71 % bei PNG-Screenshots. GIF-Animationen werden mit gifsicle lossy um ca. 49 % kleiner, als MP4 wären es −88 % (bräuchte `<video>` im Renderer). Die 11 importierten Artikel brauchen damit 5,6 MB statt 8,4 MB.
 
 ## Inhalte im Frontend-Repo oder getrennt?
 
@@ -81,7 +83,7 @@ Für den Übergang reicht Variante A; der Wechsel zu C ist dank der Loader-Abstr
 1. **Restliche Kategorien importieren** (Kurse, Videokonferenzen, Registrierung, Hinweise für Admins, …), Import-Bericht abarbeiten, Inhalte redaktionell prüfen (teils veraltete Screenshots, z. B. mit „Teams“), Alternativtexte, Rollen, Tags und Kontext-Schlüssel ergänzen.
 2. **Theme-/Instanz-Varianten** (dBildungscloud, BRB, THR, NBC): gemeinsame Basis + Overrides je Theme, z. B. `content/help/de/_themes/brb/…`, oder Bedingungen im Frontmatter.
 3. **Mehrsprachigkeit**: weitere Ordner `en/`, `uk/`; Plugin lädt passend zur Nutzersprache mit Fallback `de`.
-4. **Bilder**: große Screenshots → WebP, ggf. Auslagerung in einen Static-Bucket.
+4. **Bilder**: GIF-Animationen als MP4/`<video>`; häufig gezeigte, einfache Screenshots als themebares SVG (`*.theme.svg`, siehe ADR 0001) nachbauen; ggf. Auslagerung in einen Static-Bucket.
 5. **Verweise ersetzen**: restliche Links auf `docs.dbildungscloud.de` (Admin-Tabellenlegende, Schuljahreswechsel, Migration-iframe …) auf Kontext-Schlüssel umstellen.
 6. **KI**: `help-chunks.jsonl` in einen Vektorindex laden; Chatbot/Assistent antwortet mit Quellenlinks auf `/help/articles/…`. Optional MCP-Server, der die Chunks bereitstellt.
 7. **Feedback** („War dieser Artikel hilfreich?“) und Suchbegriffe ohne Treffer auswerten, um Lücken zu finden.

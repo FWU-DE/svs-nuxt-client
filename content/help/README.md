@@ -62,10 +62,16 @@ Entwicklerinnen und Entwickler verwenden nur den Schlüssel, nicht den Artikelpf
 
 Welcher Artikel/Abschnitt angezeigt wird, entscheidet die Redaktion über `context:` im Artikel – Inhalte können also umgezogen werden, ohne Code anzufassen.
 
+## Bilder
+
+- Bilder liegen unter `assets/` und brauchen immer einen Alternativtext: `![Was zu sehen ist](../assets/…/bild.webp)`.
+- Vor dem Einchecken optimieren: `npm run help:optimize-images` (verkleinert alle Bilder unter `content/help/<sprache>/assets` und passt die Verweise in den Artikeln an; braucht ImageMagick, pngquant und gifsicle, fehlende Werkzeuge werden übersprungen).
+- **Themebare SVGs**: Einfache Screenshots (Navigation, Schaltflächen) können als `name.theme.svg` nachgebaut werden. Sie werden inline eingesetzt und folgen Theme und Dark Mode. Farben nur über die Klassen `help-svg-surface`, `-fg`, `-line`, `-primary`, `-primary-tint`, `-on-primary`, `-annotation`, `-annotation-fill`, keine festen Farbwerte, keine Skripte, keine `style`-Attribute. Beispiel: `de/assets/381583517/raeume-erstellen.theme.svg`. Details im [ADR 0001](../../docs/adr/0001-hilfebereich-markdown-statt-confluence.md).
+
 ## Prüfen
 
 ```bash
-npm run help:validate        # kaputte Links/Anker, doppelte Kontext-Schlüssel, unbekannte Kategorien
+npm run help:validate        # kaputte Links/Anker, fehlende Bilder, doppelte Kontext-Schlüssel, unbekannte Kategorien
 ```
 
 Die Prüfung läuft auch in den Unit-Tests, ein kaputter Link lässt also die CI fehlschlagen. Im Dev-Server (`npm run serve`) werden Änderungen sofort angezeigt und Probleme im Terminal gemeldet.
@@ -80,7 +86,7 @@ NODE_USE_ENV_PROXY=1 npm run help:fetch -- --tutorials ../schulcloud-client/help
   --only "Räume,Aufgaben" --out .confluence-cache
 #    alternativ einzelne Seiten: --ids 381583517,270827606 --category Räume
 
-# 2. in Markdown umwandeln (Bilder als WebP, falls kleiner; braucht ImageMagick/ffmpeg)
+# 2. in Markdown umwandeln (Bilder in der jeweils kleinsten Variante; braucht ImageMagick/pngquant/gifsicle)
 npm run help:import -- --export .confluence-cache --out content/help/de \
   --base-url https://docs.dbildungscloud.de --optimize-images
 ```

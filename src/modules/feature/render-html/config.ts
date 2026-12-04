@@ -44,15 +44,17 @@ export default {
 	},
 	/** Help center articles (generated from content/help/**): headings with anchors, images, callouts, code */
 	helpContent: {
-		ALLOWED_TAGS: [...RICH_TEXT_TAGS, "h2", "h3", "h6", "div", "img", "pre", "details", "summary", "dl", "dt", "dd"],
+		ALLOWED_TAGS: [
+			...RICH_TEXT_TAGS,
+			...["h2", "h3", "h6", "div", "img", "pre", "details", "summary", "dl", "dt", "dd"],
+			// themeable illustrations (*.theme.svg), colours via CSS classes only
+			...["svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title"],
+		],
 		ALLOWED_ATTR: [
 			...RICH_TEXT_ATTRS.filter((a) => a !== "style"),
-			"id",
-			"src",
-			"alt",
-			"title",
-			"loading",
-			"data-callout",
+			...["id", "src", "alt", "title", "loading", "data-callout", "role", "aria-label"],
+			...["viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry"],
+			...["d", "points", "transform", "fill", "stroke", "stroke-width", "font-size", "font-weight", "text-anchor"],
 		],
 	},
 };
