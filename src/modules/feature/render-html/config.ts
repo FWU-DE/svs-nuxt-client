@@ -52,7 +52,7 @@ export default {
 		],
 		ALLOWED_ATTR: [
 			...RICH_TEXT_ATTRS.filter((a) => a !== "style"),
-			...["id", "src", "alt", "title", "loading", "data-callout", "role", "aria-label"],
+			...["id", "src", "alt", "title", "loading", "decoding", "data-callout", "role", "aria-label"],
 			...["viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry"],
 			...["d", "points", "transform", "fill", "stroke", "stroke-width", "font-size", "font-weight", "text-anchor"],
 		],

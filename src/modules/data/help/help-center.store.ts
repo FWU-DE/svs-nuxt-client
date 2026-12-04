@@ -1,36 +1,99 @@
 import { loadHelpContentModule } from "./help-content.loader";
 import { createHelpSearch, type HelpSearch } from "./help-search";
-import type { HelpArticle, HelpCategory, HelpContent, HelpContextEntry, HelpSearchHit } from "./types";
+import { extractSectionHtml } from "./help-section";
+import type { HelpArticle, HelpCategory, HelpContentSource, HelpContextEntry, HelpSearchHit } from "./types";
 import { useAppStore } from "@data-app";
 import { defineStore } from "pinia";
-import { computed, ref, shallowRef } from "vue";
+import { computed, reactive, ref, shallowRef } from "vue";
 
 export const useHelpCenterStore = defineStore("helpCenterStore", () => {
-	const content = shallowRef<HelpContent | null>(null);
+	/** index of the current language: categories, article metadata, sections, context keys */
+	const content = shallowRef<HelpContentSource | null>(null);
 	const isLoading = ref(false);
 	const error = ref<unknown>(null);
-	let searchEngine: HelpSearch | null = null;
+	const searchEngine = shallowRef<HelpSearch | null>(null);
+	/** article id -> HTML, filled on demand */
+	const articleHtml = reactive<Record<string, string>>({});
 	let pending: Promise<void> | null = null;
+	let pendingSearch: Promise<void> | null = null;
+	const pendingArticles = new Map<string, Promise<void>>();
 
+	const userLocale = () => (useAppStore().userLocale as string | undefined) ?? "de";
+
+	/** loads the index of the user's language (or the default language); cheap to call repeatedly */
+	let loadedFor: string | null = null;
+	let pendingFor: string | null = null;
 	const ensureLoaded = async (): Promise<void> => {
-		if (content.value) return;
-		pending ??= (async () => {
+		const locale = userLocale();
+		if (content.value && loadedFor === locale) return;
+		if (pending && pendingFor === locale) return pending;
+		pendingFor = locale;
+		pending = (async () => {
 			isLoading.value = true;
 			try {
-				content.value = await loadHelpContentModule();
-				searchEngine = createHelpSearch(content.value.articles);
+				const source = await loadHelpContentModule(locale);
+				if (pendingFor !== locale) return; // language changed meanwhile
+				// a different language: drop what was loaded for the previous one
+				searchEngine.value = null;
+				pendingSearch = null;
+				Object.keys(articleHtml).forEach((id) => delete articleHtml[id]);
+				content.value = source;
+				loadedFor = locale;
+				error.value = null;
 			} catch (e) {
 				error.value = e;
-				pending = null;
 			} finally {
-				isLoading.value = false;
+				if (pendingFor === locale) {
+					isLoading.value = false;
+					pending = null;
+				}
 			}
 		})();
 		return pending;
 	};
 
+	/** loads the search texts and builds the index – only once somebody searches */
+	const ensureSearch = async (): Promise<void> => {
+		await ensureLoaded();
+		const source = content.value;
+		if (!source || searchEngine.value) return;
+		pendingSearch ??= source
+			.loadSearchTexts()
+			.then((texts) => {
+				searchEngine.value = createHelpSearch(source.articles, texts);
+			})
+			.catch((e) => {
+				error.value = e;
+				pendingSearch = null;
+			});
+		return pendingSearch;
+	};
+
+	/** loads the HTML (and thereby the images) of one article */
+	const loadArticle = async (id: string): Promise<void> => {
+		await ensureLoaded();
+		const source = content.value;
+		if (!source || id in articleHtml || !getArticle(id)) return;
+		if (!pendingArticles.has(id)) {
+			pendingArticles.set(
+				id,
+				source
+					.loadArticleHtml(id)
+					.then((html) => {
+						articleHtml[id] = html ?? "";
+					})
+					.catch((e) => {
+						error.value = e;
+					})
+					.finally(() => pendingArticles.delete(id))
+			);
+		}
+		return pendingArticles.get(id);
+	};
+
 	const articles = computed<HelpArticle[]>(() => content.value?.articles ?? []);
 	const categories = computed<HelpCategory[]>(() => content.value?.categories ?? []);
+	const isSearchReady = computed(() => searchEngine.value !== null);
 
 	const userRoles = computed<string[]>(() => useAppStore().userRoles as string[]);
 
@@ -42,6 +105,16 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		article.roles.some((role) => userRoles.value.includes(role));
 
 	const getArticle = (id: string): HelpArticle | undefined => articles.value.find((a) => a.id === id);
+
+	/** undefined until loadArticle(id) has finished */
+	const getArticleHtml = (id: string): string | undefined => articleHtml[id];
+
+	/** whole article (no section) or one section; undefined until the article is loaded */
+	const getEntryHtml = (entry: HelpContextEntry): string | undefined => {
+		const html = articleHtml[entry.article.id];
+		if (html === undefined) return undefined;
+		return entry.section ? extractSectionHtml(html, entry.section.id) : html;
+	};
 
 	const getCategory = (id: string): HelpCategory | undefined => categories.value.find((c) => c.id === id);
 
@@ -66,13 +139,14 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return { key: ref, article, section: anchor ? article.sections.find((s) => s.id === anchor) : undefined };
 	};
 
+	/** empty until ensureSearch() has finished */
 	const search = (query: string, options: { onlyRelevant?: boolean; category?: string } = {}): HelpSearchHit[] =>
-		searchEngine?.search(
+		searchEngine.value?.search(
 			query,
 			(a) => (!options.onlyRelevant || isRelevantForUser(a)) && (!options.category || a.category === options.category)
 		) ?? [];
 
-	const autoSuggest = (query: string): string[] => searchEngine?.autoSuggest(query) ?? [];
+	const autoSuggest = (query: string): string[] => searchEngine.value?.autoSuggest(query) ?? [];
 
 	const relatedArticles = (article: HelpArticle, limit = 4): HelpArticle[] => {
 		const tags = new Set(article.tags);
@@ -91,12 +165,17 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	return {
 		content,
 		isLoading,
+		isSearchReady,
 		error,
 		articles,
 		categories,
 		ensureLoaded,
+		ensureSearch,
+		loadArticle,
 		isRelevantForUser,
 		getArticle,
+		getArticleHtml,
+		getEntryHtml,
 		getCategory,
 		getArticlesByCategory,
 		resolve,

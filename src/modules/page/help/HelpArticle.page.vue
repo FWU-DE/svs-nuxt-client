@@ -35,7 +35,8 @@
 					</ul>
 				</nav>
 				<article class="help-article-main">
-					<HelpArticleContent :html="article.html" />
+					<HelpArticleContent v-if="html !== undefined" :html="html" />
+					<VProgressLinear v-else indeterminate color="primary" data-testid="help-article-loading" />
 
 					<VDivider class="my-8" />
 					<section v-if="related.length" data-testid="help-article-related">
@@ -94,6 +95,8 @@ const route = useRoute();
 const store = useHelpCenterStore();
 
 const article = computed(() => store.getArticle(props.articleId));
+/** the text is a separate chunk per article; undefined while loading */
+const html = computed(() => store.getArticleHtml(props.articleId));
 const category = computed(() => (article.value ? store.getCategory(article.value.category) : undefined));
 const toc = computed(() => article.value?.sections.filter((s) => s.id && s.level <= 3) ?? []);
 const related = computed(() => (article.value ? store.relatedArticles(article.value) : []));
@@ -112,9 +115,9 @@ const scrollTo = (id: string) => {
 
 // deep links (e.g. from search results or context help) point to a section
 watch(
-	[article, () => route.hash],
-	async ([a, hash]) => {
-		if (!a || !hash) return;
+	[html, () => route.hash],
+	async ([h, hash]) => {
+		if (h === undefined || !hash) return;
 		await nextTick();
 		document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
 	},
@@ -124,6 +127,13 @@ watch(
 watch(article, (a) => useTitle(buildPageTitle(a?.title ?? t("pages.help.title"))), { immediate: true });
 
 onMounted(() => store.ensureLoaded());
+watch(
+	() => [props.articleId, store.content] as const,
+	([id, content]) => {
+		if (content) store.loadArticle(id);
+	},
+	{ immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>

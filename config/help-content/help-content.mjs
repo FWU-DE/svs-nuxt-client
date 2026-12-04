@@ -14,6 +14,7 @@
  *
  * Plain Node ESM on purpose, so it can run without the Vite toolchain.
  */
+import { readImageSize } from "./image-size.mjs";
 import { Marked } from "marked";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
@@ -212,7 +213,10 @@ const createMarked = (ctx) => {
 					ctx.missing.push(href);
 				}
 				const url = resolveHref(href);
-				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""} loading="lazy">`;
+				const local = url.startsWith("@help-asset:") ? resolve(dirname(ctx.articleFile), decodeURI(href)) : undefined;
+				const size = local ? readImageSize(local) : undefined;
+				const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
+				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions} loading="lazy" decoding="async">`;
 			},
 			table(token) {
 				// wrap tables so they can scroll horizontally on small screens
@@ -274,6 +278,19 @@ const splitSections = (html, headings) => {
 		})
 		.filter((section) => section.id || section.text);
 };
+
+/**
+ * Languages = folders below the content dir that have a _categories.yml (e.g. "de", "en").
+ * @param {string} [contentDir]
+ * @returns {string[]}
+ */
+export const findLocales = (contentDir = DEFAULT_CONTENT_DIR) =>
+	existsSync(contentDir)
+		? readdirSync(contentDir, { withFileTypes: true })
+				.filter((d) => d.isDirectory() && existsSync(join(contentDir, d.name, "_categories.yml")))
+				.map((d) => d.name)
+				.sort()
+		: [];
 
 /**
  * @typedef {object} ParsedArticle

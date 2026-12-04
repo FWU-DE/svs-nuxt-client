@@ -41,7 +41,7 @@ Beispielhaft angebunden: Kontexthilfe auf der Räume-Übersicht und der Mitglied
 
 ## Suche
 
-Clientseitig mit MiniSearch über alle Abschnitte: Präfix- und Tippfehlertoleranz, Umlaut-Normalisierung („Raume“ findet „Räume“), Gewichtung Titel > Abschnittstitel > Tags > Text, Treffer verlinken direkt auf den passenden Abschnitt. Bei einigen hundert Artikeln unkritisch (Inhalte werden erst beim Öffnen der Hilfe geladen). Bei deutlich größerem Umfang: Index zur Build-Zeit vorberechnen (`MiniSearch.toJSON`) oder serverseitige Suche.
+Clientseitig mit MiniSearch über alle Abschnitte: Präfix- und Tippfehlertoleranz, Umlaut-Normalisierung („Raume“ findet „Räume“), Gewichtung Titel > Abschnittstitel > Tags > Text, Treffer verlinken direkt auf den passenden Abschnitt. Die Suchtexte sind ein eigener Chunk pro Sprache und werden erst mit der ersten Suche geladen; Liste, Artikel und Kontexthilfe brauchen sie nicht (siehe ADR 0001, „Inkrementelles Laden“). Bei einigen hundert Artikeln unkritisch. Bei deutlich größerem Umfang: Index zur Build-Zeit vorberechnen (`MiniSearch.toJSON`) oder serverseitige Suche.
 
 ## Herkunft der bisherigen Hilfe
 
@@ -82,7 +82,7 @@ Für den Übergang reicht Variante A; der Wechsel zu C ist dank der Loader-Abstr
 
 1. **Restliche Kategorien importieren** (Kurse, Videokonferenzen, Registrierung, Hinweise für Admins, …), Import-Bericht abarbeiten, Inhalte redaktionell prüfen (teils veraltete Screenshots, z. B. mit „Teams“), Alternativtexte, Rollen, Tags und Kontext-Schlüssel ergänzen.
 2. **Theme-/Instanz-Varianten** (dBildungscloud, BRB, THR, NBC): gemeinsame Basis + Overrides je Theme, z. B. `content/help/de/_themes/brb/…`, oder Bedingungen im Frontmatter.
-3. **Mehrsprachigkeit**: weitere Ordner `en/`, `uk/`; Plugin lädt passend zur Nutzersprache mit Fallback `de`.
+3. **Mehrsprachigkeit**: technisch fertig – ein weiterer Ordner `en/` (mit `_categories.yml`) wird automatisch als Sprache erkannt und passend zur Nutzersprache geladen, Fallback `de`. Offen: Übersetzungen, und ob fehlende Einzelartikel auf die deutsche Fassung zurückfallen sollen.
 4. **Bilder**: GIF-Animationen als MP4/`<video>`; häufig gezeigte, einfache Screenshots als themebares SVG (`*.theme.svg`, siehe ADR 0001) nachbauen; ggf. Auslagerung in einen Static-Bucket.
 5. **Verweise ersetzen**: restliche Links auf `docs.dbildungscloud.de` (Admin-Tabellenlegende, Schuljahreswechsel, Migration-iframe …) auf Kontext-Schlüssel umstellen.
 6. **KI**: `help-chunks.jsonl` in einen Vektorindex laden; Chatbot/Assistent antwortet mit Quellenlinks auf `/help/articles/…`. Optional MCP-Server, der die Chunks bereitstellt.

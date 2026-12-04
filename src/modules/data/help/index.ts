@@ -1,3 +1,12 @@
 export { useHelpCenterStore } from "./help-center.store";
 export { createExcerpt, createHelpSearch, normalizeTerm } from "./help-search";
-export type { HelpArticle, HelpCategory, HelpContent, HelpContextEntry, HelpSearchHit, HelpSection } from "./types";
+export { extractSectionHtml } from "./help-section";
+export type {
+	HelpArticle,
+	HelpCategory,
+	HelpContentSource,
+	HelpContextEntry,
+	HelpSearchHit,
+	HelpSearchTexts,
+	HelpSection,
+} from "./types";

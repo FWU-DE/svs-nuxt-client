@@ -2,15 +2,19 @@
 /* eslint-disable no-console -- CLI script */
 // Checks the help content for broken links, missing sections, duplicate context keys, …
 // Usage: npm run help:validate [-- --strict]   (--strict: warnings fail too)
-import { loadHelpContent, validateHelpContent } from "./help-content.mjs";
+import { findLocales, loadHelpContent, validateHelpContent } from "./help-content.mjs";
 
 const strict = process.argv.includes("--strict");
-const content = loadHelpContent();
-const { errors, warnings } = validateHelpContent(content);
+let failed = false;
+for (const locale of findLocales()) {
+	const content = loadHelpContent({ locale });
+	const { errors, warnings } = validateHelpContent(content);
 
-warnings.forEach((w) => console.warn(`⚠  ${w}`));
-errors.forEach((e) => console.error(`✖  ${e}`));
-console.log(
-	`\n${content.articles.length} Artikel in ${content.categories.length} Kategorien geprüft: ${errors.length} Fehler, ${warnings.length} Warnungen`
-);
-process.exit(errors.length || (strict && warnings.length) ? 1 : 0);
+	warnings.forEach((w) => console.warn(`⚠  ${locale}: ${w}`));
+	errors.forEach((e) => console.error(`✖  ${locale}: ${e}`));
+	console.log(
+		`${locale}: ${content.articles.length} Artikel in ${content.categories.length} Kategorien geprüft: ${errors.length} Fehler, ${warnings.length} Warnungen`
+	);
+	failed ||= errors.length > 0 || (strict && warnings.length > 0);
+}
+process.exit(failed ? 1 : 0);

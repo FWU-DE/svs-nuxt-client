@@ -1,5 +1,5 @@
 import { createExcerpt, createHelpSearch, normalizeTerm } from "./help-search";
-import { helpArticle, helpTestContent } from "@@/tests/test-utils";
+import { helpTestArticles, helpTestTexts } from "@@/tests/test-utils";
 
 describe("help-search", () => {
 	describe("normalizeTerm", () => {
@@ -10,7 +10,7 @@ describe("help-search", () => {
 	});
 
 	describe("search", () => {
-		const { search } = createHelpSearch(helpTestContent().articles);
+		const { search } = createHelpSearch(helpTestArticles(), helpTestTexts());
 
 		it("should find articles by title, umlaut-insensitive", () => {
 			const hits = search("raum");
@@ -58,7 +58,7 @@ describe("help-search", () => {
 		});
 
 		it("should start at the beginning without match", () => {
-			expect(createExcerpt(helpArticle().sections[1].text, [])).toBe("Klicke auf Plus.");
+			expect(createExcerpt(helpTestTexts()["raeume/raum-anlegen"]["raum-erstellen"], [])).toBe("Klicke auf Plus.");
 		});
 	});
 });

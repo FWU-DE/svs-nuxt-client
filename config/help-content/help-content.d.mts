@@ -14,3 +14,4 @@ export function validateHelpContent(content: ReturnType<typeof loadHelpContent>)
 	errors: string[];
 	warnings: string[];
 };
+export function findLocales(contentDir?: string): string[];

@@ -1,4 +1,4 @@
-import type { HelpArticle, HelpSearchHit, HelpSection } from "./types";
+import type { HelpArticle, HelpSearchHit, HelpSearchTexts, HelpSection } from "./types";
 import MiniSearch, { type SearchResult } from "minisearch";
 
 type SectionDocument = {
@@ -23,7 +23,7 @@ export const normalizeTerm = (term: string): string =>
 		.normalize("NFKD")
 		.replace(/[̀-ͯ]/g, "");
 
-const toDocuments = (articles: HelpArticle[]): SectionDocument[] =>
+const toDocuments = (articles: HelpArticle[], texts: HelpSearchTexts): SectionDocument[] =>
 	articles.flatMap((article) =>
 		article.sections.map((section, index) => ({
 			id: `${article.id}#${section.id}`,
@@ -34,7 +34,7 @@ const toDocuments = (articles: HelpArticle[]): SectionDocument[] =>
 			// metadata only on the first section, so it does not boost every section
 			tags: index === 0 ? article.tags.join(" ") : "",
 			description: index === 0 ? article.description : "",
-			text: section.text,
+			text: texts[article.id]?.[section.id] ?? "",
 		}))
 	);
 
@@ -54,7 +54,7 @@ export const createExcerpt = (text: string, terms: string[], length = 180): stri
  * Full-text search over all article sections (client side, no backend needed).
  * One hit per article; the best matching section is used for the excerpt and deep link.
  */
-export const createHelpSearch = (articles: HelpArticle[]) => {
+export const createHelpSearch = (articles: HelpArticle[], texts: HelpSearchTexts) => {
 	const index = new MiniSearch<SectionDocument>({
 		fields: ["articleTitle", "sectionTitle", "tags", "description", "text"],
 		storeFields: ["articleId", "sectionId"],
@@ -66,7 +66,7 @@ export const createHelpSearch = (articles: HelpArticle[]) => {
 			combineWith: "AND",
 		},
 	});
-	index.addAll(toDocuments(articles));
+	index.addAll(toDocuments(articles, texts));
 
 	const byId = new Map(articles.map((a) => [a.id, a]));
 
@@ -91,7 +91,7 @@ export const createHelpSearch = (articles: HelpArticle[]) => {
 				section,
 				score: result.score,
 				terms: result.terms,
-				excerpt: createExcerpt(section.text || article.description, result.terms),
+				excerpt: createExcerpt(texts[article.id]?.[section.id] || article.description, result.terms),
 			});
 		}
 		return [...hits.values()].sort((a, b) => b.score - a.score);

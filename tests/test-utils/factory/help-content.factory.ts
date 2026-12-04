@@ -1,4 +1,4 @@
-import type { HelpArticle, HelpContent } from "@data-help";
+import type { HelpArticle, HelpContentSource, HelpSearchTexts } from "@data-help";
 
 export const helpArticle = (overrides: Partial<HelpArticle> = {}): HelpArticle => ({
 	id: "raeume/raum-anlegen",
@@ -12,46 +12,55 @@ export const helpArticle = (overrides: Partial<HelpArticle> = {}): HelpArticle =
 	updated: "2026-12-01",
 	status: null,
 	source: null,
-	html: '<p>Intro</p><h2 id="raum-erstellen">Raum erstellen</h2><p>Klicke auf Plus.</p>',
 	sections: [
-		{ id: "", title: "", level: 1, html: "<p>Intro</p>", text: "Intro" },
-		{
-			id: "raum-erstellen",
-			title: "Raum erstellen",
-			level: 2,
-			html: "<p>Klicke auf Plus.</p>",
-			text: "Klicke auf Plus.",
-		},
+		{ id: "", title: "", level: 1 },
+		{ id: "raum-erstellen", title: "Raum erstellen", level: 2 },
 	],
 	...overrides,
 });
 
-export const helpTestContent = (): HelpContent => ({
-	locale: "de",
+export const helpTestArticles = (): HelpArticle[] => [
+	helpArticle(),
+	helpArticle({
+		id: "verwaltung/nutzer",
+		title: "Nutzer verwalten",
+		category: "verwaltung",
+		roles: ["administrator"],
+		tags: ["nutzer", "passwort"],
+		context: { "administration.students": null },
+		sections: [{ id: "", title: "", level: 1 }],
+	}),
+	helpArticle({
+		id: "erste-schritte/anmelden",
+		title: "Anmelden",
+		category: "raeume",
+		roles: [],
+		tags: ["login", "passwort"],
+		context: {},
+		sections: [{ id: "", title: "", level: 1 }],
+	}),
+];
+
+export const helpTestTexts = (): HelpSearchTexts => ({
+	"raeume/raum-anlegen": { "": "Intro", "raum-erstellen": "Klicke auf Plus." },
+	"verwaltung/nutzer": { "": "Passwort zurücksetzen für Schüler" },
+	"erste-schritte/anmelden": { "": "Mit Passwort anmelden" },
+});
+
+export const helpTestHtml: Record<string, string> = {
+	"raeume/raum-anlegen": '<p>Intro</p>\n<h2 id="raum-erstellen">Raum erstellen</h2>\n<p>Klicke auf Plus.</p>',
+	"verwaltung/nutzer": "<p>Passwort zurücksetzen für Schüler</p>",
+	"erste-schritte/anmelden": "<p>Mit Passwort anmelden</p>",
+};
+
+/** what the loader returns for one language; texts and HTML are loaded lazily like in the app */
+export const helpTestContent = (locale = "de"): HelpContentSource => ({
+	locale,
 	categories: [
 		{ id: "raeume", title: "Räume", description: "", icon: "room", order: 0 },
 		{ id: "verwaltung", title: "Verwaltung", description: "", icon: "admin", order: 1 },
 	],
-	articles: [
-		helpArticle(),
-		helpArticle({
-			id: "verwaltung/nutzer",
-			title: "Nutzer verwalten",
-			category: "verwaltung",
-			roles: ["administrator"],
-			tags: ["nutzer", "passwort"],
-			context: { "administration.students": null },
-			html: "<p>Passwort zurücksetzen für Schüler</p>",
-			sections: [{ id: "", title: "", level: 1, html: "<p>Passwort</p>", text: "Passwort zurücksetzen für Schüler" }],
-		}),
-		helpArticle({
-			id: "erste-schritte/anmelden",
-			title: "Anmelden",
-			category: "raeume",
-			roles: [],
-			tags: ["login", "passwort"],
-			context: {},
-			sections: [{ id: "", title: "", level: 1, html: "<p>Login</p>", text: "Mit Passwort anmelden" }],
-		}),
-	],
+	articles: helpTestArticles(),
+	loadSearchTexts: vi.fn(async () => helpTestTexts()),
+	loadArticleHtml: vi.fn(async (id: string) => helpTestHtml[id]),
 });

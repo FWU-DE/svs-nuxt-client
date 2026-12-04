@@ -1,5 +1,5 @@
 <template>
-	<div v-if="entry" class="help-snippet" data-testid="help-snippet">
+	<div v-if="entry && html !== undefined" class="help-snippet" data-testid="help-snippet">
 		<component :is="`h${headingLevel}`" v-if="showTitle" class="text-subtitle-1 font-weight-bold mb-2">
 			{{ title }}
 		</component>
@@ -22,5 +22,5 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
-const { entry, title, html, articleLink } = useHelpContext(() => props.helpRef);
+const { entry, title, html, articleLink } = useHelpContext(() => props.helpRef, { immediate: true });
 </script>

@@ -23,7 +23,17 @@ Anforderungen: modular und gut pflegbar, durchsuchbar, Teile als Kontexthilfe wi
    - Frontmatter: `title`, `description`, `category`, `roles` (`teacher`/`student`/`administrator`), `tags`, `context`, `order`, `updated`, `status`, `source`.
    - Artikel werden an `##`/`###` in **Abschnitte mit stabilen Ankern** zerlegt (deutsche Slugs, `ä` → `ae`; explizit mit `{#id}`). Abschnitte sind die Einheit für Suche, Kontexthilfe und KI-Chunks.
    - Hinweisboxen als GitHub-Callouts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`).
-2. **Verarbeitung zur Build-Zeit durch ein Vite-Plugin** (`config/vite/help-content-plugin.ts`, Kern in `config/help-content/help-content.mjs`). Es liefert das virtuelle Modul `virtual:help-content` als eigenen, lazy geladenen Chunk. Bilder laufen über Vites Asset-Pipeline (Hash im Dateinamen). Ein Validator prüft Links, Anker, Kontext-Schlüssel, Kategorien und fehlende Dateien. Er läuft im Dev-Server, per `npm run help:validate` und in den Unit-Tests.
+2. **Verarbeitung zur Build-Zeit durch ein Vite-Plugin** (`config/vite/help-content-plugin.ts`, Kern in `config/help-content/help-content.mjs`). Bilder laufen über Vites Asset-Pipeline (Hash im Dateinamen) und bekommen `width`/`height` aus dem Dateikopf, damit `loading="lazy"` greift und nichts springt. Ein Validator prüft Links, Anker, Kontext-Schlüssel, Kategorien und fehlende Dateien. Er läuft im Dev-Server, per `npm run help:validate` (alle Sprachen) und in den Unit-Tests.
+   - **Inkrementelles Laden**, damit mehrere Sprachen und viele Artikel die Ladezeit nicht belasten. Jede Stufe ist ein eigener Chunk und wird erst bei Bedarf geladen:
+
+     | Modul | Inhalt | geladen, wenn … |
+     | --- | --- | --- |
+     | `virtual:help-content` | Liste der Sprachen | Hilfe oder Kontexthilfe gebraucht wird |
+     | `virtual:help-content/<sprache>` | Kategorien, Titel, Abschnitte, Kontext-Schlüssel | Hilfe geöffnet wird oder ein Kontexthilfe-Knopf erscheint (nur die Sprache des Nutzers, Fallback `de`) |
+     | `virtual:help-content/<sprache>/search` | Klartext aller Abschnitte | jemand sucht (oder das Suchfeld fokussiert) |
+     | `virtual:help-content/<sprache>/article/<id>` | HTML eines Artikels, importiert nur dessen Bilder | der Artikel oder die Kontexthilfe angezeigt wird |
+
+     Abschnitte für die Kontexthilfe werden im Browser aus dem Artikel-HTML geschnitten (`extractSectionHtml`), damit der Text nicht doppelt ausgeliefert wird.
 3. **Clientseitige Volltextsuche mit MiniSearch** pro Abschnitt, mit Umlaut-Normalisierung, Präfix- und Tippfehlersuche (`src/modules/data/help/help-search.ts`).
 4. **Kontexthilfe über Kontext-Schlüssel**: Der Code verweist auf fachliche Schlüssel (z. B. `rooms.overview`, `room.members.roles`), das Frontmatter ordnet sie einem Abschnitt zu. Komponenten: `HelpContextButton` (Dialog), `HelpSnippet` (inline), `useHelpContext`. So können Inhalte umziehen, ohne dass Code angepasst wird.
 5. **Rendering sicher über DOMPurify** mit eigener Konfiguration `helpContent` (`src/modules/feature/render-html/config.ts`), auch wenn die Inhalte aus dem eigenen Repo kommen.
@@ -77,6 +87,7 @@ Die Inhalte liegen im Prototyp im Frontend-Repo (Variante A unten). **Zielbild i
 
   Animierte GIFs (7,7 MB): gifsicle lossy −49 % (bleibt GIF, keine Frontend-Änderung nötig); als MP4 wären es −88 %, das bräuchte aber `<video>`-Unterstützung im Renderer. Animiertes WebP war größer als das GIF. Die 11 importierten Artikel brauchen nach Optimierung 5,6 MB statt 8,4 MB.
 
+- **Ladegrößen** (11 Artikel, gzip): Index 3,7 KB, Suchtexte 15 KB, ein Artikel 0,6–9 KB. Vorher wurden beim Öffnen der Hilfe alle Texte auf einmal geladen (29 KB, hochgerechnet auf 53 Artikel ca. 140 KB pro Sprache). Bilder eines Artikels werden erst beim Scrollen geladen.
 - **Themebares SVG:** Der Screenshot „Räume erstellen“ als SVG ist 3 KB groß (PNG original 12 KB, optimiert 4,8 KB). Der Gewinn liegt nicht in der Größe, sondern darin, dass sich das Bild Primärfarbe, Dark Mode und Zoom anpasst und Texte darin übersetzbar sind.
 
 ## Konventionen für themebare SVGs

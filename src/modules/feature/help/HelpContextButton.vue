@@ -7,7 +7,7 @@
 		:aria-label="t('feature.help.contextButton.ariaLabel', { title: title || t('global.sidebar.item.helpArea') })"
 		:title="t('feature.help.contextButton.ariaLabel', { title: title || t('global.sidebar.item.helpArea') })"
 		data-testid="help-context-button"
-		@click="isOpen = true"
+		@click="open"
 	/>
 	<VDialog v-model="isOpen" max-width="640" scrollable data-testid="help-context-dialog">
 		<VCard>
@@ -17,7 +17,8 @@
 			</VCardTitle>
 			<VCardSubtitle v-if="entry?.section" class="px-6">{{ entry.article.title }}</VCardSubtitle>
 			<VCardText class="px-6">
-				<HelpArticleContent :html="html" @navigate="isOpen = false" />
+				<HelpArticleContent v-if="html !== undefined" :html="html" @navigate="isOpen = false" />
+				<VProgressLinear v-else indeterminate color="primary" data-testid="help-context-loading" />
 			</VCardText>
 			<VCardActions class="px-6 pb-4">
 				<VBtn
@@ -58,5 +59,10 @@ const props = withDefaults(
 
 const { t } = useI18n();
 const isOpen = ref(false);
-const { entry, title, html, articleLink, isLoading } = useHelpContext(() => props.helpRef);
+const { entry, title, html, articleLink, isLoading, load } = useHelpContext(() => props.helpRef);
+
+const open = () => {
+	isOpen.value = true;
+	load();
+};
 </script>

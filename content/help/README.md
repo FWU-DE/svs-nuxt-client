@@ -16,6 +16,10 @@ content/help/
       raum-anlegen.md          ein Artikel; Dateipfad = Artikel-ID = URL (/help/articles/raeume/raum-anlegen)
 ```
 
+## Sprachen
+
+Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Die Artikel-IDs (Pfade) und Kontext-Schlüssel sollten in allen Sprachen gleich sein, damit Links und Kontexthilfe überall funktionieren.
+
 ## Ein Artikel
 
 ```markdown

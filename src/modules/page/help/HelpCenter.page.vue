@@ -13,6 +13,7 @@
 				hide-details
 				role="searchbox"
 				data-testid="help-search-input"
+				@focus="store.ensureSearch()"
 				@click:clear="query = ''"
 			/>
 			<div class="d-flex flex-wrap align-center ga-2 mt-3">
@@ -38,7 +39,13 @@
 		</VAlert>
 		<SvsLoading :loading-state="store.content || store.error ? 'loaded' : 'loading'">
 			<!-- search results -->
-			<section v-if="trimmedQuery" aria-live="polite" data-testid="help-search-results">
+			<VProgressLinear
+				v-if="trimmedQuery && !store.isSearchReady && !store.error"
+				indeterminate
+				color="primary"
+				data-testid="help-search-loading"
+			/>
+			<section v-else-if="trimmedQuery" aria-live="polite" data-testid="help-search-results">
 				<p class="text-body-2 text-medium-emphasis mb-4">
 					{{ t("pages.help.search.resultCount", { count: hits.length, query: trimmedQuery }, hits.length) }}
 				</p>
@@ -162,5 +169,13 @@ const visibleCategories = computed(() =>
 const articleLink = (id: string, sectionId?: string) => `/help/articles/${id}${sectionId ? `#${sectionId}` : ""}`;
 
 onMounted(() => store.ensureLoaded());
+// the search texts are a separate chunk: load them with the first query (or when the field gets focus)
+watch(
+	trimmedQuery,
+	(q) => {
+		if (q) store.ensureSearch();
+	},
+	{ immediate: true }
+);
 useTitle(buildPageTitle(t("pages.help.title")));
 </script>

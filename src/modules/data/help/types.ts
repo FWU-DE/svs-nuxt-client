@@ -1,14 +1,12 @@
+/** Heading of an article; the content is cut out of the article HTML on demand (see extractSectionHtml). */
 export type HelpSection = {
 	/** anchor within the article, "" for the intro before the first heading */
 	id: string;
 	title: string;
 	level: number;
-	/** sanitized on render via v-dompurify-html */
-	html: string;
-	/** plain text, used for search and AI export */
-	text: string;
 };
 
+/** Article metadata, part of the (small) per-language index. The text is loaded separately. */
 export type HelpArticle = {
 	/** path below content/help/<locale>/ without ".md", e.g. "raeume/raum-anlegen" */
 	id: string;
@@ -24,7 +22,6 @@ export type HelpArticle = {
 	updated: string | null;
 	status: string | null;
 	source: Record<string, unknown> | null;
-	html: string;
 	sections: HelpSection[];
 };
 
@@ -36,10 +33,22 @@ export type HelpCategory = {
 	order: number;
 };
 
-export type HelpContent = {
+/** Plain text per article and section, only loaded when somebody searches: articleId -> sectionId -> text */
+export type HelpSearchTexts = Record<string, Record<string, string>>;
+
+/**
+ * Help content of one language. Loaded in three steps, each only when needed:
+ *   1. this index (categories, titles, sections, context keys) – help center or context help opened
+ *   2. the search texts – first search
+ *   3. the HTML of one article (with its images) – article or context help shown
+ */
+export type HelpContentSource = {
 	locale: string;
 	categories: HelpCategory[];
 	articles: HelpArticle[];
+	loadSearchTexts: () => Promise<HelpSearchTexts>;
+	/** sanitized on render via v-dompurify-html; undefined for unknown ids */
+	loadArticleHtml: (id: string) => Promise<string | undefined>;
 };
 
 export type HelpSearchHit = {
