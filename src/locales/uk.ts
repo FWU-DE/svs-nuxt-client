@@ -1684,6 +1684,7 @@ export default {
 	"pages.files.overview.sharedFiles": "Файли, якими я поділився",
 	"pages.h5p.api.success.save": "Вміст успішно збережено.",
 	"pages.help.article.backToOverview": "Back to the help area",
+	"pages.help.article.fallback": "Ця стаття ще не доступна вашою мовою, тому показана німецькою.",
 	"pages.help.article.notFound": "This help article could not be found",
 	"pages.help.article.notHelpful": "Question not answered?",
 	"pages.help.article.related": "Пов'язані статті",

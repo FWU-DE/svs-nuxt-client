@@ -23,6 +23,8 @@ export type HelpArticle = {
 	status: string | null;
 	source: Record<string, unknown> | null;
 	sections: HelpSection[];
+	/** set when the article is not translated and shown in this language instead (e.g. "de") */
+	fallbackLocale?: string;
 };
 
 export type HelpCategory = {
@@ -31,6 +33,8 @@ export type HelpCategory = {
 	description: string;
 	icon: string;
 	order: number;
+	/** set when the category only exists in this language (e.g. "de") */
+	fallbackLocale?: string;
 };
 
 /** Plain text per article and section, only loaded when somebody searches: articleId -> sectionId -> text */

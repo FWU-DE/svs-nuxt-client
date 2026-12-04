@@ -11,7 +11,7 @@ import type { Plugin } from "vite";
 const PREFIX = "virtual:help-content";
 const RESOLVED_PREFIX = `\0${PREFIX}`;
 
-type ParsedArticle = {
+type ParsedArticleBase = {
 	id: string;
 	file: string;
 	html: string;
@@ -19,7 +19,8 @@ type ParsedArticle = {
 	sections: { id: string; title: string; level: number; text: string }[];
 	[key: string]: unknown;
 };
-type ParsedContent = { categories: unknown[]; articles: ParsedArticle[] };
+type ParsedArticle = ParsedArticleBase & { fallbackLocale?: string };
+type ParsedContent = { categories: { id: string }[]; articles: ParsedArticle[] };
 
 export { findLocales };
 
@@ -29,7 +30,8 @@ const toPosix = (path: string) => path.split("\\").join("/");
  * Generates the code of the virtual modules. Exported for tests.
  *
  *   virtual:help-content                      languages, each as lazy import of its index
- *   virtual:help-content/<locale>             index: categories, article metadata, sections, context keys
+ *   virtual:help-content/<locale>             index: categories, article metadata, sections, context keys;
+ *                                             articles missing in <locale> come from the default language
  *   virtual:help-content/<locale>/search      plain texts for the search
  *   virtual:help-content/<locale>/article/<id> HTML of one article plus imports of its images
  *
@@ -43,6 +45,34 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		return cache.get(locale) as ParsedContent;
 	};
 
+	/**
+	 * Content of a language plus the articles that only exist in the default language ("fallbackLocale"),
+	 * so a missing translation shows the German article instead of nothing. Context keys defined by the
+	 * language itself win over those of a fallback article.
+	 */
+	const withFallback = (locale: string): ParsedContent => {
+		const own = get(locale);
+		if (locale === defaultLocale || !findLocales(contentDir).includes(defaultLocale)) return own;
+		const base = get(defaultLocale);
+		const ownIds = new Set(own.articles.map((a) => a.id));
+		const ownKeys = new Set(own.articles.flatMap((a) => Object.keys(a.context as object)));
+		const fallbacks = base.articles
+			.filter((a) => !ownIds.has(a.id))
+			.map((a) => ({
+				...a,
+				fallbackLocale: defaultLocale,
+				context: Object.fromEntries(Object.entries(a.context as object).filter(([key]) => !ownKeys.has(key))),
+			}));
+		const ownCategories = new Set(own.categories.map((c) => c.id));
+		const categories = [
+			...own.categories,
+			...base.categories
+				.filter((c) => !ownCategories.has(c.id) && fallbacks.some((a) => a.category === c.id))
+				.map((c) => ({ ...c, fallbackLocale: defaultLocale })),
+		];
+		return { categories, articles: [...own.articles, ...fallbacks] };
+	};
+
 	const root = () => {
 		const locales = findLocales(contentDir);
 		const entries = locales.map((l) => `${JSON.stringify(l)}: () => import(${JSON.stringify(`${PREFIX}/${l}`)})`);
@@ -53,7 +83,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 	};
 
 	const index = (locale: string) => {
-		const content = get(locale);
+		const content = withFallback(locale);
 		const articles = content.articles.map((a) => ({
 			// only what the browser needs (no file paths, no build diagnostics, no text)
 			id: a.id,
@@ -68,9 +98,12 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			status: a.status,
 			source: a.source,
 			sections: a.sections.map(({ id, title, level }) => ({ id, title, level })),
+			...(a.fallbackLocale ? { fallbackLocale: a.fallbackLocale } : {}),
 		}));
+		// fallback articles reuse the chunk of the default language
 		const loaders = content.articles.map(
-			(a) => `${JSON.stringify(a.id)}: () => import(${JSON.stringify(`${PREFIX}/${locale}/article/${a.id}`)})`
+			(a) =>
+				`${JSON.stringify(a.id)}: () => import(${JSON.stringify(`${PREFIX}/${a.fallbackLocale ?? locale}/article/${a.id}`)})`
 		);
 		return [
 			`const articleLoaders = {${loaders.join(",")}};`,
@@ -86,7 +119,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 
 	const search = (locale: string) => {
 		const texts = Object.fromEntries(
-			get(locale).articles.map((a) => [a.id, Object.fromEntries(a.sections.map((s) => [s.id, s.text]))])
+			withFallback(locale).articles.map((a) => [a.id, Object.fromEntries(a.sections.map((s) => [s.id, s.text]))])
 		);
 		return `export default ${JSON.stringify(texts)};`;
 	};
@@ -130,7 +163,8 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
  */
 export const HelpContent = (options: { contentDir?: string; defaultLocale?: string } = {}): Plugin => {
 	const contentDir: string = options.contentDir ?? DEFAULT_CONTENT_DIR;
-	const modules = createHelpContentModules(contentDir, options.defaultLocale);
+	const defaultLocale = options.defaultLocale ?? "de";
+	const modules = createHelpContentModules(contentDir, defaultLocale);
 	let isServe = false;
 
 	return {
@@ -156,7 +190,8 @@ export const HelpContent = (options: { contentDir?: string; defaultLocale?: stri
 		configureServer(server) {
 			const report = () => {
 				for (const locale of findLocales(contentDir)) {
-					const { errors, warnings } = validateHelpContent(modules.get(locale));
+					const fallback = locale === defaultLocale ? undefined : modules.get(defaultLocale);
+					const { errors, warnings } = validateHelpContent(modules.get(locale), fallback);
 					[...errors, ...warnings].forEach((msg: string) =>
 						server.config.logger.warn(`[help-content] ${locale}: ${msg}`)
 					);

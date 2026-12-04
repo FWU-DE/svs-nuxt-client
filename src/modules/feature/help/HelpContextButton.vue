@@ -13,10 +13,15 @@
 		<VCard>
 			<VCardTitle class="d-flex align-center ga-2 pt-4 px-6">
 				<VIcon :icon="mdiHelpCircleOutline" color="primary" />
-				<span class="text-wrap">{{ title }}</span>
+				<span class="text-wrap" :lang="entry?.article.fallbackLocale">{{ title }}</span>
 			</VCardTitle>
-			<VCardSubtitle v-if="entry?.section" class="px-6">{{ entry.article.title }}</VCardSubtitle>
-			<VCardText class="px-6">
+			<VCardSubtitle v-if="entry?.section" class="px-6" :lang="entry.article.fallbackLocale">{{
+				entry.article.title
+			}}</VCardSubtitle>
+			<VCardText class="px-6" :lang="entry?.article.fallbackLocale">
+				<p v-if="entry?.article.fallbackLocale" class="text-caption text-medium-emphasis mb-2" :lang="locale">
+					{{ t("pages.help.article.fallback") }}
+				</p>
 				<HelpArticleContent v-if="html !== undefined" :html="html" @navigate="isOpen = false" />
 				<VProgressLinear v-else indeterminate color="primary" data-testid="help-context-loading" />
 			</VCardText>
@@ -57,7 +62,7 @@ const props = withDefaults(
 	{ size: "small" }
 );
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const isOpen = ref(false);
 const { entry, title, html, articleLink, isLoading, load } = useHelpContext(() => props.helpRef);
 

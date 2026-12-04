@@ -2,8 +2,10 @@
 	<DefaultWireframe max-width="native" :breadcrumbs="breadcrumbs" data-testid="help-article-page">
 		<template #header>
 			<template v-if="article">
-				<h1 data-testid="help-article-title">{{ article.title }}</h1>
-				<p v-if="article.description" class="text-body-1 text-medium-emphasis mb-2">{{ article.description }}</p>
+				<h1 :lang="article.fallbackLocale" data-testid="help-article-title">{{ article.title }}</h1>
+				<p v-if="article.description" :lang="article.fallbackLocale" class="text-body-1 text-medium-emphasis mb-2">
+					{{ article.description }}
+				</p>
 				<div class="d-flex flex-wrap align-center ga-2 mb-2 text-caption text-medium-emphasis">
 					<VChip v-for="role in article.roles" :key="role" size="x-small" variant="tonal">
 						{{ t(`pages.help.roles.${role}`, role) }}
@@ -20,7 +22,17 @@
 			{{ t("error.load") }}
 		</VAlert>
 		<SvsLoading :loading-state="store.content || store.error ? 'loaded' : 'loading'">
-			<div v-if="article" class="help-article-layout">
+			<VAlert
+				v-if="article?.fallbackLocale"
+				type="info"
+				variant="tonal"
+				density="compact"
+				class="mb-4"
+				data-testid="help-article-fallback"
+			>
+				{{ t("pages.help.article.fallback") }}
+			</VAlert>
+			<div v-if="article" class="help-article-layout" :lang="article.fallbackLocale">
 				<nav
 					v-if="toc.length > 1"
 					class="help-toc"

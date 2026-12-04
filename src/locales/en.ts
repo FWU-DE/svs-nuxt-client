@@ -1668,6 +1668,7 @@ export default {
 	"pages.files.overview.sharedFiles": "Files shared with me",
 	"pages.h5p.api.success.save": "Content was successfully saved.",
 	"pages.help.article.backToOverview": "Back to the help area",
+	"pages.help.article.fallback": "This article is not yet available in your language and is shown in German.",
 	"pages.help.article.notFound": "This help article could not be found",
 	"pages.help.article.notHelpful": "Question not answered?",
 	"pages.help.article.related": "Related articles",

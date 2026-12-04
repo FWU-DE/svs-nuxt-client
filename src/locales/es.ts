@@ -1706,6 +1706,7 @@ export default {
 	"pages.files.overview.sharedFiles": "Archivos compartidos",
 	"pages.h5p.api.success.save": "El contenido se ha guardado correctamente.",
 	"pages.help.article.backToOverview": "Back to the help area",
+	"pages.help.article.fallback": "Este artículo aún no está disponible en tu idioma y se muestra en alemán.",
 	"pages.help.article.notFound": "This help article could not be found",
 	"pages.help.article.notHelpful": "Question not answered?",
 	"pages.help.article.related": "Artículos relacionados",

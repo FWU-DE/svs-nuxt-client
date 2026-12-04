@@ -87,6 +87,46 @@ describe("help content pipeline", () => {
 		});
 	});
 
+	describe("validation with fallback language", () => {
+		let dir: string;
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-fallback-"));
+			for (const locale of ["de", "en"]) {
+				mkdirSync(join(dir, locale, "demo"), { recursive: true });
+				writeFileSync(join(dir, locale, "_categories.yml"), "demo:\n  title: Demo\n");
+			}
+			writeFileSync(join(dir, "de/demo/a.md"), "---\ntitle: A\n---\n\n## Schritt eins\n\nText\n");
+			writeFileSync(join(dir, "de/demo/b.md"), "---\ntitle: B\n---\n\n[A](a.md#schritt-eins)\n");
+			// a is translated with a different heading, b is not translated
+			writeFileSync(join(dir, "en/demo/a.md"), "---\ntitle: A\n---\n\n## Step one\n\n[B](b.md)\n");
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+		const validate = () =>
+			validateHelpContent(
+				loadHelpContent({ contentDir: dir, locale: "en" }),
+				loadHelpContent({ contentDir: dir, locale: "de" })
+			);
+
+		it("should accept links to articles that are only available in the default language", () => {
+			expect(validate().errors).toEqual([]);
+		});
+
+		it("should warn when an untranslated article links to an anchor the translation lacks", () => {
+			expect(validate().warnings).toEqual(
+				expect.arrayContaining([
+					expect.stringContaining('demo/a.md: Abschnitt "#schritt-eins" fehlt in der Übersetzung'),
+				])
+			);
+		});
+
+		it("should report the link without fallback", () => {
+			expect(validateHelpContent(loadHelpContent({ contentDir: dir, locale: "en" })).errors).toEqual([
+				expect.stringContaining('Link auf nicht vorhandenen Artikel "demo/b"'),
+			]);
+		});
+	});
+
 	describe("Confluence import", () => {
 		let dir: string;
 		beforeEach(() => {

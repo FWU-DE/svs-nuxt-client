@@ -18,7 +18,15 @@
 			/>
 			<div class="d-flex flex-wrap align-center ga-2 mt-3">
 				<VChipGroup v-model="category" selected-class="text-primary" data-testid="help-category-filter">
-					<VChip v-for="c in store.categories" :key="c.id" :value="c.id" filter variant="outlined" size="small">
+					<VChip
+						v-for="c in store.categories"
+						:key="c.id"
+						:value="c.id"
+						:lang="c.fallbackLocale"
+						filter
+						variant="outlined"
+						size="small"
+					>
 						{{ c.title }}
 					</VChip>
 				</VChipGroup>
@@ -55,6 +63,7 @@
 						:key="hit.article.id"
 						:to="articleLink(hit.article.id, hit.section.id)"
 						class="px-0 mb-2"
+						:lang="hit.article.fallbackLocale"
 						data-testid="help-search-hit"
 					>
 						<VListItemTitle class="text-wrap font-weight-bold">
@@ -94,8 +103,8 @@
 								<template #prepend>
 									<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="28" />
 								</template>
-								<VCardTitle as="h2" class="text-h6">{{ c.title }}</VCardTitle>
-								<VCardSubtitle class="text-wrap">{{ c.description }}</VCardSubtitle>
+								<VCardTitle as="h2" class="text-h6" :lang="c.fallbackLocale">{{ c.title }}</VCardTitle>
+								<VCardSubtitle class="text-wrap" :lang="c.fallbackLocale">{{ c.description }}</VCardSubtitle>
 							</VCardItem>
 							<VList density="compact" class="pt-0">
 								<VListItem
@@ -104,6 +113,7 @@
 									:to="articleLink(a.id)"
 									:title="a.title"
 									:append-icon="mdiChevronRight"
+									:lang="a.fallbackLocale"
 									:data-testid="`help-article-link-${a.id}`"
 								/>
 							</VList>

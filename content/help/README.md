@@ -18,7 +18,13 @@ content/help/
 
 ## Sprachen
 
-Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Die Artikel-IDs (Pfade) und Kontext-Schlüssel sollten in allen Sprachen gleich sein, damit Links und Kontexthilfe überall funktionieren.
+Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Übersetzungen müssen nicht vollständig sein: Fehlt ein Artikel, sehen Nutzer die deutsche Fassung mit dem Hinweis „noch nicht in deiner Sprache verfügbar“. `npm run help:validate` zeigt pro Sprache, wie viele Artikel noch fehlen.
+
+Regeln für Übersetzungen:
+
+- gleicher Dateipfad wie im Deutschen (`en/raeume/raeume-und-ihre-funktionen.md`), dann stimmen Links und Artikel-IDs
+- gleiche Kontext-Schlüssel im Frontmatter
+- Überschriften mit festen Ankern versehen, die sich beim Übersetzen nicht ändern: `## Create a room {#wie-erstelle-ich-einen-raum}`. Sonst zeigen Links und Kontexthilfe auf Abschnitte, die es in der Übersetzung nicht gibt; der Validator warnt dann.
 
 ## Ein Artikel
 

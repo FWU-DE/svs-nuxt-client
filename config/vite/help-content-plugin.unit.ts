@@ -61,6 +61,50 @@ describe("help content plugin", () => {
 		expect(b).toContain("Text B");
 	});
 
+	describe("fallback to the default language", () => {
+		beforeEach(() => {
+			rmSync(join(dir, "en/raeume/b.md")); // not translated
+			write("de/raeume/b.md", "---\ntitle: B\ncontext:\n  room.members: ~\n  room.settings: ~\n---\n\nText B\n");
+			write(
+				"en/raeume/a.md",
+				"---\ntitle: A (en)\ncontext:\n  rooms.overview: ~\n  room.members: ~\n---\n\nIntro en\n\n## Step\n"
+			);
+			write("de/_categories.yml", "raeume:\n  title: Räume\nverwaltung:\n  title: Verwaltung\n");
+			write("de/verwaltung/v.md", "---\ntitle: V\n---\n\nNur deutsch\n");
+		});
+
+		const index = () => createHelpContentModules(dir).load("\0virtual:help-content/en")!;
+
+		it("should add untranslated articles from the default language, marked as fallback", () => {
+			expect(index()).toContain('"title":"A (en)"');
+			expect(index()).toMatch(/"id":"raeume\/b".*"fallbackLocale":"de"/);
+			expect(index()).not.toMatch(/"id":"raeume\/a"[^}]*"fallbackLocale"/);
+		});
+
+		it("should reuse the article chunk of the default language", () => {
+			expect(index()).toContain('"raeume/b": () => import("virtual:help-content/de/article/raeume/b")');
+			expect(index()).toContain('"raeume/a": () => import("virtual:help-content/en/article/raeume/a")');
+		});
+
+		it("should prefer context keys of the translated articles", () => {
+			expect(index()).toMatch(/"id":"raeume\/b".*"context":\{"room.settings":null\}/);
+			expect(index()).toMatch(/"id":"raeume\/a".*"room.members":null/);
+		});
+
+		it("should add categories that only exist in the default language", () => {
+			expect(index()).toContain('{"id":"verwaltung","title":"Verwaltung"');
+			expect(index()).toMatch(/"id":"verwaltung"[^}]*"fallbackLocale":"de"/);
+		});
+
+		it("should make fallback articles searchable", () => {
+			expect(createHelpContentModules(dir).load("\0virtual:help-content/en/search")).toContain("Nur deutsch");
+		});
+
+		it("should not change the default language", () => {
+			expect(createHelpContentModules(dir).load("\0virtual:help-content/de")).not.toContain("fallbackLocale");
+		});
+	});
+
 	it("should ignore other modules", () => {
 		expect(createHelpContentModules(dir).load("/src/main.ts")).toBeUndefined();
 	});

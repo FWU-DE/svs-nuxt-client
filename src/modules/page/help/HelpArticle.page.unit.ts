@@ -38,6 +38,23 @@ describe("HelpArticlePage", () => {
 		expect(wrapper.find("[data-testid='help-article-related']").text()).toContain("Anmelden");
 	});
 
+	it("should mark untranslated articles shown in the default language", async () => {
+		const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+		const content = helpTestContent("en");
+		content.articles[0].fallbackLocale = "de";
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+
+		const wrapper = await setup("raeume/raum-anlegen");
+		expect(wrapper.find("[data-testid='help-article-fallback']").exists()).toBe(true);
+		expect(wrapper.find("[data-testid='help-article-title']").attributes("lang")).toBe("de");
+	});
+
+	it("should not show the fallback hint for translated articles", async () => {
+		const wrapper = await setup("raeume/raum-anlegen");
+		expect(wrapper.find("[data-testid='help-article-fallback']").exists()).toBe(false);
+		expect(wrapper.find("[data-testid='help-article-title']").attributes("lang")).toBeUndefined();
+	});
+
 	it("should show a not-found state for unknown ids", async () => {
 		const wrapper = await setup("gibt/es-nicht");
 		expect(wrapper.find("[data-testid='help-article-not-found']").exists()).toBe(true);

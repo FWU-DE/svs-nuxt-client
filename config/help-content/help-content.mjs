@@ -439,27 +439,31 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
 /**
  * Consistency checks; used by `npm run help:validate` and as dev-server warnings.
  * @param {ReturnType<typeof loadHelpContent>} content
+ * @param {ReturnType<typeof loadHelpContent>} [fallback] content of the default language: articles missing in
+ *        `content` are shown from there, so links to them are valid
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export const validateHelpContent = ({ articles, categories }) => {
+export const validateHelpContent = ({ articles, categories }, fallback) => {
 	/** @type {string[]} */
 	const errors = [];
 	/** @type {string[]} */
 	const warnings = [];
 	const byId = new Map(articles.map((a) => [a.id, a]));
+	const fallbackById = new Map((fallback?.articles ?? []).map((a) => [a.id, a]));
+	const allCategories = [...categories, ...(fallback?.categories ?? [])];
 	const contextOwners = new Map();
 
 	for (const article of articles) {
 		const where = `${article.id}.md`;
 		article.warnings.forEach((w) => warnings.push(`${where}: ${w}`));
 
-		if (!categories.some((c) => c.id === article.category)) {
+		if (!allCategories.some((c) => c.id === article.category)) {
 			errors.push(`${where}: unbekannte Kategorie "${article.category}"`);
 		}
 
 		for (const link of article.links) {
 			const [targetId, anchor] = link.split("#");
-			const target = byId.get(targetId);
+			const target = byId.get(targetId) ?? fallbackById.get(targetId);
 			if (!target) errors.push(`${where}: Link auf nicht vorhandenen Artikel "${targetId}"`);
 			else if (anchor && !target.sections.some((s) => s.id === anchor)) {
 				errors.push(`${where}: Link auf nicht vorhandenen Abschnitt "${targetId}#${anchor}"`);
@@ -479,6 +483,21 @@ export const validateHelpContent = ({ articles, categories }) => {
 		}
 
 		if (!article.description) warnings.push(`${where}: keine Kurzbeschreibung (frontmatter \`description\`)`);
+	}
+
+	// untranslated articles are shown from the fallback language; their links into translated articles
+	// need the same anchors there (give headings explicit ids: "## Heading {#id}")
+	for (const article of fallback?.articles ?? []) {
+		if (byId.has(article.id)) continue;
+		for (const link of article.links) {
+			const [targetId, anchor] = link.split("#");
+			const target = byId.get(targetId);
+			if (target && anchor && !target.sections.some((s) => s.id === anchor)) {
+				warnings.push(
+					`${targetId}.md: Abschnitt "#${anchor}" fehlt in der Übersetzung, verlinkt aus ${article.id}.md (nicht übersetzt) – gleichen Anker per {#${anchor}} vergeben`
+				);
+			}
+		}
 	}
 
 	return { errors, warnings };

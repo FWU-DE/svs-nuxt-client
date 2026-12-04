@@ -1,5 +1,10 @@
 <template>
-	<div v-if="entry && html !== undefined" class="help-snippet" data-testid="help-snippet">
+	<div
+		v-if="entry && html !== undefined"
+		class="help-snippet"
+		:lang="entry.article.fallbackLocale"
+		data-testid="help-snippet"
+	>
 		<component :is="`h${headingLevel}`" v-if="showTitle" class="text-subtitle-1 font-weight-bold mb-2">
 			{{ title }}
 		</component>

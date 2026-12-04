@@ -33,6 +33,8 @@ Anforderungen: modular und gut pflegbar, durchsuchbar, Teile als Kontexthilfe wi
      | `virtual:help-content/<sprache>/search` | Klartext aller Abschnitte | jemand sucht (oder das Suchfeld fokussiert) |
      | `virtual:help-content/<sprache>/article/<id>` | HTML eines Artikels, importiert nur dessen Bilder | der Artikel oder die Kontexthilfe angezeigt wird |
 
+     **Fallback pro Artikel:** Fehlt ein Artikel (oder eine Kategorie) in einer Sprache, enthält deren Index die deutsche Fassung mit `fallbackLocale: "de"`; geladen wird dabei der Chunk der deutschen Fassung, nichts wird doppelt gebaut. Die Oberfläche zeigt einen Hinweis und setzt `lang="de"` für Screenreader. Kontext-Schlüssel der Übersetzung haben Vorrang. Der Validator akzeptiert Links auf nur deutsch vorhandene Artikel und warnt, wenn ein deutscher Artikel auf einen Anker verlinkt, den die Übersetzung nicht hat.
+
      Abschnitte für die Kontexthilfe werden im Browser aus dem Artikel-HTML geschnitten (`extractSectionHtml`), damit der Text nicht doppelt ausgeliefert wird.
 3. **Clientseitige Volltextsuche mit MiniSearch** pro Abschnitt, mit Umlaut-Normalisierung, Präfix- und Tippfehlersuche (`src/modules/data/help/help-search.ts`).
 4. **Kontexthilfe über Kontext-Schlüssel**: Der Code verweist auf fachliche Schlüssel (z. B. `rooms.overview`, `room.members.roles`), das Frontmatter ordnet sie einem Abschnitt zu. Komponenten: `HelpContextButton` (Dialog), `HelpSnippet` (inline), `useHelpContext`. So können Inhalte umziehen, ohne dass Code angepasst wird.

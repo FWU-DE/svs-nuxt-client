@@ -10,7 +10,10 @@ export function loadHelpContent(options?: { contentDir?: string; locale?: string
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	articles: any[];
 };
-export function validateHelpContent(content: ReturnType<typeof loadHelpContent>): {
+export function validateHelpContent(
+	content: ReturnType<typeof loadHelpContent>,
+	fallback?: ReturnType<typeof loadHelpContent>
+): {
 	errors: string[];
 	warnings: string[];
 };
