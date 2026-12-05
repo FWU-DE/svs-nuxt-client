@@ -28,6 +28,7 @@ export const ARTICLE_ROUTE_PREFIX = "/help/articles/";
 const SNIPPET_DIR = "_snippets";
 const ASSET_DIR = "assets";
 const CATEGORIES_FILE = "_categories.yml";
+const SYNONYMS_FILE = "_synonyms.yml";
 
 const CALLOUT_TYPES = /** @type {const} */ (["note", "tip", "important", "warning", "caution"]);
 
@@ -412,6 +413,30 @@ export const readCategories = (localeDir) => {
 };
 
 /**
+ * Search synonyms of a locale (`_synonyms.yml`): a word somebody types -> words that are searched as well,
+ * e.g. `bbb: [BigBlueButton, Videokonferenz]`. Invalid entries are reported via `problems`.
+ * @param {string} localeDir
+ * @param {string[]} [problems]
+ * @returns {Record<string, string[]>}
+ */
+export const readSynonyms = (localeDir, problems = []) => {
+	const file = join(localeDir, SYNONYMS_FILE);
+	if (!existsSync(file)) return {};
+	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
+	/** @type {Record<string, string[]>} */
+	const synonyms = {};
+	for (const [word, value] of Object.entries(data)) {
+		const list = Array.isArray(value) ? value : [value];
+		if (!list.length || list.some((v) => typeof v !== "string" || !v.trim())) {
+			problems.push(`${SYNONYMS_FILE}: "${word}" braucht eine Liste von Wörtern`);
+			continue;
+		}
+		synonyms[word] = list.map((v) => v.trim());
+	}
+	return synonyms;
+};
+
+/**
  * Loads everything for one locale.
  * @param {{ contentDir?: string, locale?: string }} [options]
  */
@@ -439,7 +464,11 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
 	}
 	categories.sort((a, b) => a.order - b.order);
 
-	return { locale, localeDir, categories, articles };
+	/** @type {string[]} */
+	const synonymProblems = [];
+	const synonyms = readSynonyms(localeDir, synonymProblems);
+
+	return { locale, localeDir, categories, articles, synonyms, synonymProblems };
 };
 
 /**
@@ -449,9 +478,9 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
  *        `content` are shown from there, so links to them are valid
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export const validateHelpContent = ({ articles, categories }, fallback) => {
+export const validateHelpContent = ({ articles, categories, synonymProblems = [] }, fallback) => {
 	/** @type {string[]} */
-	const errors = [];
+	const errors = [...synonymProblems];
 	/** @type {string[]} */
 	const warnings = [];
 	const byId = new Map(articles.map((a) => [a.id, a]));

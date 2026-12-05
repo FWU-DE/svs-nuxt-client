@@ -60,7 +60,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		pendingSearch ??= source
 			.loadSearchTexts()
 			.then((texts) => {
-				searchEngine.value = createHelpSearch(source.articles, texts);
+				searchEngine.value = createHelpSearch(source.articles, texts, source.synonyms);
 			})
 			.catch((e) => {
 				error.value = e;

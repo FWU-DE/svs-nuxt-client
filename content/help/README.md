@@ -10,6 +10,7 @@ Alle Hilfeartikel liegen als Markdown-Dateien in diesem Ordner. Sie werden beim 
 content/help/
   de/                          Sprache (weitere Sprachen später als en/, uk/, …)
     _categories.yml            Kategorien: Titel, Beschreibung, Icon, Reihenfolge
+    _synonyms.yml              Suchsynonyme: „bbb“ sucht auch „BigBlueButton“ (siehe Suche)
     _snippets/                 wiederverwendbare Bausteine (werden in Artikel eingebunden)
     assets/                    Bilder und Dateien
     raeume/                    eine Kategorie = ein Ordner
@@ -76,9 +77,14 @@ Welcher Artikel/Abschnitt angezeigt wird, entscheidet die Redaktion über `conte
 
 ## Bilder
 
-- Bilder liegen unter `assets/` und brauchen immer einen Alternativtext: `![Was zu sehen ist](../assets/…/bild.webp)`.
+- Bilder liegen unter `assets/` und brauchen immer einen Alternativtext: `![Was zu sehen ist](../assets/…/bild.webp)`. Pfade mit Leerzeichen in spitze Klammern: `![…](<../assets/…/mein bild.png>)`.
+- Angezeigt werden Bilder mit höchstens 520 × 480 px; größere lassen sich per Klick vergrößern.
 - Vor dem Einchecken optimieren: `npm run help:optimize-images` (verkleinert alle Bilder unter `content/help/<sprache>/assets` und passt die Verweise in den Artikeln an; braucht ImageMagick, pngquant und gifsicle, fehlende Werkzeuge werden übersprungen).
 - **Themebare SVGs**: Einfache Screenshots (Navigation, Schaltflächen) können als `name.theme.svg` nachgebaut werden. Sie werden inline eingesetzt und folgen Theme und Dark Mode. Farben nur über die Klassen `help-svg-surface`, `-fg`, `-line`, `-primary`, `-primary-tint`, `-on-primary`, `-annotation`, `-annotation-fill`, keine festen Farbwerte, keine Skripte, keine `style`-Attribute. Beispiel: `de/assets/381583517/raeume-erstellen.theme.svg`. Details im [ADR 0001](../../docs/adr/0001-hilfebereich-markdown-statt-confluence.md).
+
+## Suche
+
+Die Suche verzeiht Tippfehler und findet Wortanfänge. Abkürzungen und andere Wörter für dasselbe stehen in `_synonyms.yml`, in eine Richtung: `bbb: [BigBlueButton, Videokonferenz]` heißt, wer „bbb“ tippt, findet auch Artikel mit „BigBlueButton“. Groß-/Kleinschreibung und Umlaute spielen keine Rolle. Fehlt ein Begriff, den Leute suchen, hier eintragen statt in den Artikeltext.
 
 ## Prüfen
 

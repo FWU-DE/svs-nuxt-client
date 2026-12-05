@@ -45,6 +45,12 @@ describe("help content plugin", () => {
 		expect(index).toContain('"raeume/a": () => import("virtual:help-content/de/article/raeume/a")');
 	});
 
+	it("should put the synonyms into the index", () => {
+		write("de/_synonyms.yml", "bbb: [BigBlueButton]\n");
+		const index = createHelpContentModules(dir).load("\0virtual:help-content/de")!;
+		expect(index).toContain('synonyms: {"bbb":["BigBlueButton"]}');
+	});
+
 	it("should put the plain texts into the search module", () => {
 		const search = createHelpContentModules(dir).load("\0virtual:help-content/de/search")!;
 		expect(search).toContain('"raeume/b":{"":"Text B"}');

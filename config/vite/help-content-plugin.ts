@@ -20,7 +20,7 @@ type ParsedArticleBase = {
 	[key: string]: unknown;
 };
 type ParsedArticle = ParsedArticleBase & { fallbackLocale?: string };
-type ParsedContent = { categories: { id: string }[]; articles: ParsedArticle[] };
+type ParsedContent = { categories: { id: string }[]; articles: ParsedArticle[]; synonyms: Record<string, string[]> };
 
 export { findLocales };
 
@@ -70,7 +70,9 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 				.filter((c) => !ownCategories.has(c.id) && fallbacks.some((a) => a.category === c.id))
 				.map((c) => ({ ...c, fallbackLocale: defaultLocale })),
 		];
-		return { categories, articles: [...own.articles, ...fallbacks] };
+		// the fallback articles are German, so the German synonyms help there; own entries win
+		const synonyms = { ...base.synonyms, ...own.synonyms };
+		return { categories, articles: [...own.articles, ...fallbacks], synonyms };
 	};
 
 	const root = () => {
@@ -112,6 +114,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			`  locale: ${JSON.stringify(locale)},`,
 			`  categories: ${JSON.stringify(content.categories)},`,
 			`  articles: ${JSON.stringify(articles)},`,
+			`  synonyms: ${JSON.stringify(content.synonyms ?? {})},`,
 			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => m.default),`,
 			`  loadArticleHtml: (id) => articleLoaders[id]?.().then((m) => m.default),`,
 			`};`,

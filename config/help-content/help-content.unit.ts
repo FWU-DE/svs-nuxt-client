@@ -91,6 +91,30 @@ describe("help content pipeline", () => {
 		});
 	});
 
+	describe("synonyms", () => {
+		let dir: string;
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-synonyms-"));
+			mkdirSync(join(dir, "de"), { recursive: true });
+			writeFileSync(join(dir, "de/_categories.yml"), "demo:\n  title: Demo\n");
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+		it("should read word lists and accept a single word", () => {
+			writeFileSync(join(dir, "de/_synonyms.yml"), "bbb: [BigBlueButton, Videokonferenz]\npw: Passwort\n");
+			expect(loadHelpContent({ contentDir: dir }).synonyms).toEqual({
+				bbb: ["BigBlueButton", "Videokonferenz"],
+				pw: ["Passwort"],
+			});
+		});
+
+		it("should report entries without words", () => {
+			writeFileSync(join(dir, "de/_synonyms.yml"), "leer: []\nzahl: [1]\n");
+			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
+			expect(errors).toEqual([expect.stringContaining('"leer"'), expect.stringContaining('"zahl"')]);
+		});
+	});
+
 	describe("validation with fallback language", () => {
 		let dir: string;
 		beforeEach(() => {

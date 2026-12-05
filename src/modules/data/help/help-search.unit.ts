@@ -59,6 +59,24 @@ describe("help-search", () => {
 		});
 	});
 
+	describe("synonyms", () => {
+		const { search } = createHelpSearch(helpTestArticles(), helpTestTexts(), { kennwort: ["Passwort"] });
+
+		it("should also search the synonyms of a word", () => {
+			expect(search("Kennwort").map((h) => h.article.id)).toEqual(
+				expect.arrayContaining(["verwaltung/nutzer", "erste-schritte/anmelden"])
+			);
+		});
+
+		it("should combine a synonym with other words", () => {
+			expect(search("kennwort zuruecksetzen")[0]).toBeDefined();
+		});
+
+		it("should not change queries without synonyms", () => {
+			expect(search("raum")[0].article.id).toBe("raeume/raum-anlegen");
+		});
+	});
+
 	describe("createExcerpt", () => {
 		it("should cut around the first match", () => {
 			const text = `${"a ".repeat(200)}Treffer ${"b ".repeat(200)}`;

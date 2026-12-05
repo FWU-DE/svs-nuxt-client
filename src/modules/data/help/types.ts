@@ -52,6 +52,8 @@ export type HelpContentSource = {
 	locale: string;
 	categories: HelpCategory[];
 	articles: HelpArticle[];
+	/** word somebody types -> words searched as well (`_synonyms.yml`), e.g. "bbb" -> ["BigBlueButton"] */
+	synonyms?: Record<string, string[]>;
 	loadSearchTexts: () => Promise<HelpSearchTexts>;
 	/** sanitized on render via v-dompurify-html; undefined for unknown ids */
 	loadArticleHtml: (id: string) => Promise<string | undefined>;

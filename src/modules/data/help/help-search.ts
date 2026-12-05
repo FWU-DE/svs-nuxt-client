@@ -1,5 +1,5 @@
 import type { HelpArticle, HelpSearchHit, HelpSearchTexts, HelpSection } from "./types";
-import MiniSearch, { type SearchResult } from "minisearch";
+import MiniSearch, { type Query, type SearchResult } from "minisearch";
 
 type SectionDocument = {
 	id: string;
@@ -57,7 +57,28 @@ export const createExcerpt = (text: string, terms: string[], length = 180): stri
 /** about two edits for words of six letters and more, one for four or five */
 const tolerantFuzzy = (term: string): number | false => (term.length >= 4 ? 0.34 : false);
 
-export const createHelpSearch = (articles: HelpArticle[], texts: HelpSearchTexts) => {
+/**
+ * "bbb raum" -> bbb OR BigBlueButton OR Videokonferenz, AND raum. Synonym keys are compared like search
+ * terms, so "Kennwort" finds the entry "kennwort".
+ */
+const expandSynonyms = (query: string, synonyms: Map<string, string[]>, combineWith: "AND" | "OR"): Query => {
+	const words = query.split(/\s+/).filter(Boolean);
+	if (!words.some((w) => synonyms.has(normalizeTerm(w)))) return query;
+	return {
+		combineWith,
+		queries: words.map((word) => {
+			const extra = synonyms.get(normalizeTerm(word));
+			return extra ? { combineWith: "OR", queries: [word, ...extra] } : word;
+		}),
+	};
+};
+
+export const createHelpSearch = (
+	articles: HelpArticle[],
+	texts: HelpSearchTexts,
+	synonymList: Record<string, string[]> = {}
+) => {
+	const synonyms = new Map(Object.entries(synonymList).map(([word, list]) => [normalizeTerm(word), list]));
 	const index = new MiniSearch<SectionDocument>({
 		fields: ["articleTitle", "sectionTitle", "tags", "description", "text"],
 		storeFields: ["articleId", "sectionId"],
@@ -75,12 +96,14 @@ export const createHelpSearch = (articles: HelpArticle[], texts: HelpSearchTexts
 
 	const search = (query: string, filter?: (article: HelpArticle) => boolean): HelpSearchHit[] => {
 		if (!query.trim()) return [];
-		let results: SearchResult[] = index.search(query);
+		const and = expandSynonyms(query, synonyms, "AND");
+		const or = expandSynonyms(query, synonyms, "OR");
+		let results: SearchResult[] = index.search(and);
 		// fall back to OR if nothing matches all words
-		if (results.length === 0) results = index.search(query, { combineWith: "OR" });
+		if (results.length === 0) results = index.search(or, { combineWith: "OR" });
 		// still nothing: allow more typos ("pasword" → "passwort"), as a last resort so
 		// that tolerant matching never pushes exact hits down
-		if (results.length === 0) results = index.search(query, { combineWith: "OR", fuzzy: tolerantFuzzy });
+		if (results.length === 0) results = index.search(or, { combineWith: "OR", fuzzy: tolerantFuzzy });
 
 		const hits = new Map<string, HelpSearchHit>();
 		for (const result of results) {
