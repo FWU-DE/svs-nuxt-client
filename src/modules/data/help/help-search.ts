@@ -54,6 +54,9 @@ export const createExcerpt = (text: string, terms: string[], length = 180): stri
  * Full-text search over all article sections (client side, no backend needed).
  * One hit per article; the best matching section is used for the excerpt and deep link.
  */
+/** about two edits for words of six letters and more, one for four or five */
+const tolerantFuzzy = (term: string): number | false => (term.length >= 4 ? 0.34 : false);
+
 export const createHelpSearch = (articles: HelpArticle[], texts: HelpSearchTexts) => {
 	const index = new MiniSearch<SectionDocument>({
 		fields: ["articleTitle", "sectionTitle", "tags", "description", "text"],
@@ -75,6 +78,9 @@ export const createHelpSearch = (articles: HelpArticle[], texts: HelpSearchTexts
 		let results: SearchResult[] = index.search(query);
 		// fall back to OR if nothing matches all words
 		if (results.length === 0) results = index.search(query, { combineWith: "OR" });
+		// still nothing: allow more typos ("pasword" → "passwort"), as a last resort so
+		// that tolerant matching never pushes exact hits down
+		if (results.length === 0) results = index.search(query, { combineWith: "OR", fuzzy: tolerantFuzzy });
 
 		const hits = new Map<string, HelpSearchHit>();
 		for (const result of results) {

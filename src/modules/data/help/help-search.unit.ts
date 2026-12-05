@@ -34,6 +34,17 @@ describe("help-search", () => {
 			expect(search("passwrt")[0]).toBeDefined();
 		});
 
+		it("should tolerate two typos when nothing else matches", () => {
+			expect(search("pasword")[0]?.article.id).toBeDefined();
+			expect(search("pasword").map((h) => h.article.id)).toEqual(expect.arrayContaining(["erste-schritte/anmelden"]));
+		});
+
+		it("should not use the tolerant search when there are exact hits", () => {
+			// exact matches exist, so no hit may come from a loosely matched term
+			const hits = search("Plus");
+			expect(hits.every((h) => h.terms.every((t) => t.startsWith("plus")))).toBe(true);
+		});
+
 		it("should apply the filter", () => {
 			const hits = search("passwort", (a) => a.roles.length === 0);
 			expect(hits.map((h) => h.article.id)).toEqual(["erste-schritte/anmelden"]);
