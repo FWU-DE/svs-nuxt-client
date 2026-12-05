@@ -166,6 +166,13 @@ describe("help content pipeline", () => {
 			});
 		});
 
+		it("should warn about skipped heading levels", () => {
+			mkdirSync(join(dir, "de/demo"), { recursive: true });
+			writeFileSync(join(dir, "de/demo/a.md"), "---\ntitle: A\ndescription: D\n---\n\n### Zu tief\n");
+			const { warnings } = validateHelpContent(loadHelpContent({ contentDir: dir }));
+			expect(warnings).toEqual([expect.stringContaining("springt von Ebene 1 auf 3")]);
+		});
+
 		it("should report entries without words", () => {
 			writeFileSync(join(dir, "de/_synonyms.yml"), "leer: []\nzahl: [1]\n");
 			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));

@@ -629,6 +629,18 @@ export const validateHelpContent = ({ articles, categories, synonymProblems = []
 		}
 
 		for (const file of article.missing) errors.push(`${where}: Datei nicht gefunden: ${file}`);
+		// screen readers navigate by heading level: h1 (title) -> h2 -> h3, no gaps
+		let previousLevel = 1;
+		for (const section of article.sections) {
+			if (!section.id) continue;
+			if (section.level > previousLevel + 1) {
+				warnings.push(
+					`${where}: Überschrift „${section.title}“ springt von Ebene ${previousLevel} auf ${section.level}`
+				);
+				break;
+			}
+			previousLevel = section.level;
+		}
 		// e.g. an escaped "\\[!NOTE\\]" from an import shows up as text instead of a callout
 		const marker = /\[!(note|tip|important|warning|caution)\]/i.exec(article.html);
 		if (marker) errors.push(`${where}: Hinweis-Markierung ${marker[0]} wird als Text angezeigt (kein Hinweiskasten)`);
