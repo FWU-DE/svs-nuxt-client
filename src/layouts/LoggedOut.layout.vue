@@ -23,7 +23,7 @@ import { useDisplay } from "vuetify";
 const { xs } = useDisplay();
 const { applicationError } = useAppStoreRefs();
 const router = useRouter();
-// pages built on DefaultWireframe (e.g. the help center) use the full width, aligned with the logo
+// pages built on DefaultWireframe (e.g. the help center) use the container of logo and footer
 const fullWidth = computed(() => router.currentRoute.value.meta.fullWidth === true);
 
 const logo = computed(() => imgLogoMonoAssets[useEnvConfig().value.SC_THEME]?.logo);
@@ -83,11 +83,23 @@ watch(
 	margin: 24px auto;
 }
 
-// DefaultWireframe adds 24px, so the content starts below the logo (56px)
+// Pages built on DefaultWireframe (24px padding) in the same centered container as the logo and
+// footer: NavigationBar uses 960px / 1140px containers with 5px padding, so 24 - 5 = 19px extra per side
+// lets the text start exactly below the logo. Below 992px the logo is centered and the page uses the width.
 .wrapper--full-width {
 	width: 100%;
-	margin: 0;
-	padding: 0 32px;
+	margin: 24px 0 0;
+	padding: 0 16px;
+
+	@media (min-width: 992px) {
+		max-width: calc(960px + 38px);
+		margin: 24px auto 0;
+		padding: 0;
+	}
+
+	@media (min-width: 1200px) {
+		max-width: calc(1140px + 38px);
+	}
 }
 
 .small-wrapper.wrapper--full-width {

@@ -92,7 +92,7 @@ const onClick = (event: MouseEvent) => {
 <style lang="scss" scoped>
 .help-article-content {
 	line-height: 1.6;
-	max-width: 72ch;
+	max-width: 85ch;
 
 	:deep(h2) {
 		font-size: 1.375rem;

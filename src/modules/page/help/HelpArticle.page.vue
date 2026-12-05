@@ -3,7 +3,12 @@
 		<template #header>
 			<template v-if="article">
 				<h1 :lang="article.fallbackLocale" data-testid="help-article-title">{{ article.title }}</h1>
-				<p v-if="article.description" :lang="article.fallbackLocale" class="text-body-1 text-medium-emphasis mb-2">
+				<p
+					v-if="showDescription"
+					:lang="article.fallbackLocale"
+					class="text-body-1 text-medium-emphasis mb-2"
+					data-testid="help-article-description"
+				>
 					{{ article.description }}
 				</p>
 				<div class="d-flex flex-wrap align-center ga-2 mb-2 text-caption text-medium-emphasis">
@@ -116,6 +121,18 @@ const store = useHelpCenterStore();
 const article = computed(() => store.getArticle(props.articleId));
 /** the text is a separate chunk per article; undefined while loading */
 const html = computed(() => store.getArticleHtml(props.articleId));
+/** imported articles often start with their description; then the header would repeat it */
+const showDescription = computed(() => {
+	const description = article.value?.description?.trim();
+	if (!description) return false;
+	if (html.value === undefined) return true;
+	const intro = html.value
+		.replace(/<\/?(p|h\d|li|ul|ol|div|br|blockquote)\b[^>]*>/g, " ")
+		.replace(/<[^>]+>/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+	return !intro.startsWith(description.replace(/\s+/g, " ").slice(0, 80));
+});
 const category = computed(() => (article.value ? store.getCategory(article.value.category) : undefined));
 const toc = computed(() => article.value?.sections.filter((s) => s.id && s.level <= 3) ?? []);
 const related = computed(() => (article.value ? store.relatedArticles(article.value) : []));

@@ -33,6 +33,19 @@ describe("HelpArticlePage", () => {
 		expect(wrapper.find("[data-testid='help-article-toc']").exists()).toBe(false); // only one heading
 	});
 
+	it("should show the description unless the article starts with it", async () => {
+		const shown = await setup("raeume/raum-anlegen");
+		expect(shown.find("[data-testid='help-article-description']").text()).toBe("So erstellst du einen Raum.");
+
+		const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+		const content = helpTestContent();
+		content.loadArticleHtml = vi.fn(async () => "<p>So erstellst du einen <em>Raum</em>.</p>");
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+		const repeated = await setup("raeume/raum-anlegen");
+		await vi.waitFor(() => expect(repeated.find("[data-testid='content']").text()).toContain("So erstellst"));
+		expect(repeated.find("[data-testid='help-article-description']").exists()).toBe(false);
+	});
+
 	it("should show related articles", async () => {
 		const wrapper = await setup("verwaltung/nutzer");
 		expect(wrapper.find("[data-testid='help-article-related']").text()).toContain("Anmelden");
