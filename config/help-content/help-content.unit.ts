@@ -174,6 +174,19 @@ describe("help content pipeline", () => {
 			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
 			expect(errors).toEqual([]);
 		});
+
+		it("should leave an existing article and its images alone without --overwrite", () => {
+			const outDir = join(dir, "de");
+			const options = { exportDir: join(__dirname, "__fixtures__/confluence-export"), outDir, date: "2026-01-01" };
+			convertConfluenceExport(options);
+			const image = join(outDir, "assets/1002/screenshot.png");
+			writeFileSync(image, "curated");
+
+			const result = convertConfluenceExport(options);
+
+			expect(result.written).toBe(0);
+			expect(readFileSync(image, "utf8")).toBe("curated");
+		});
 	});
 });
 

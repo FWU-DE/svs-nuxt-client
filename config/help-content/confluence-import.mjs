@@ -200,6 +200,11 @@ export const convertConfluenceExport = ({
 		const target = join(outDir, `${id}.md`);
 		const main = page.doc.querySelector("#main-content");
 		categories[page.category] = page.categoryTitle;
+		// decide before converting: a skipped article must not have its images rewritten either
+		if (existsSync(target) && !overwrite) {
+			report.push(`- **${page.title}**: \`${id}.md\` existiert bereits – nicht überschrieben (\`--overwrite\`)`);
+			continue;
+		}
 		if (!main) {
 			report.push(`- **${page.title}** (${page.file}): kein \`#main-content\` gefunden – übersprungen`);
 			continue;
@@ -420,10 +425,6 @@ export const convertConfluenceExport = ({
 		};
 		const output = `---\n${toYaml(frontmatter, { flowCollectionPadding: false }).trim()}\n---\n\n${markdown}\n`;
 
-		if (existsSync(target) && !overwrite) {
-			report.push(`- **${page.title}**: \`${id}.md\` existiert bereits – nicht überschrieben (\`--overwrite\`)`);
-			continue;
-		}
 		if (!dryRun) {
 			mkdirSync(dirname(target), { recursive: true });
 			writeFileSync(target, output);

@@ -190,12 +190,19 @@ export const HelpContent = (options: { contentDir?: string; defaultLocale?: stri
 		},
 		configureServer(server) {
 			const report = () => {
-				for (const locale of findLocales(contentDir)) {
-					const fallback = locale === defaultLocale ? undefined : modules.get(defaultLocale);
-					const { errors, warnings } = validateHelpContent(modules.get(locale), fallback);
-					[...errors, ...warnings].forEach((msg: string) =>
-						server.config.logger.warn(`[help-content] ${locale}: ${msg}`)
-					);
+				try {
+					for (const locale of findLocales(contentDir)) {
+						const fallback = locale === defaultLocale ? undefined : modules.get(defaultLocale);
+						const { errors, warnings } = validateHelpContent(modules.get(locale), fallback);
+						[...errors, ...warnings].forEach((msg: string) =>
+							server.config.logger.warn(`[help-content] ${locale}: ${msg}`)
+						);
+					}
+				} catch (error) {
+					// Files can vanish between listing and reading (git checkout, a bulk delete). An uncaught
+					// error here would end the dev server; the next change event reports again.
+					modules.clear();
+					server.config.logger.warn(`[help-content] could not read the help content: ${String(error)}`);
 				}
 			};
 			report();

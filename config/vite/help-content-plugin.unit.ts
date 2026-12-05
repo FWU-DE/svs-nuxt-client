@@ -1,5 +1,5 @@
-import { createHelpContentModules, findLocales } from "./help-content-plugin";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createHelpContentModules, findLocales, HelpContent } from "./help-content-plugin";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -112,5 +112,25 @@ describe("help content plugin", () => {
 
 	it("should ignore other modules", () => {
 		expect(createHelpContentModules(dir).load("/src/main.ts")).toBeUndefined();
+	});
+
+	it("should keep the dev server running when a file vanishes while it is being read", () => {
+		const handlers: Record<string, (file: string) => void> = {};
+		const warn = vi.fn();
+		const server = {
+			config: { logger: { warn } },
+			watcher: { add: vi.fn(), on: (event: string, handler: (file: string) => void) => (handlers[event] = handler) },
+			moduleGraph: { idToModuleMap: new Map() },
+			ws: { send: vi.fn() },
+		};
+		const plugin = HelpContent({ contentDir: dir });
+		(plugin.configureServer as (s: unknown) => void)(server);
+
+		// listed by the directory scan, gone when it is read: what a bulk delete looks like to the watcher
+		symlinkSync(join(dir, "does-not-exist.md"), join(dir, "de/raeume/c.md"));
+
+		expect(() => handlers.unlink(join(dir, "de/raeume/c.md"))).not.toThrow();
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining("could not read the help content"));
+		expect(server.ws.send).toHaveBeenCalledWith({ type: "full-reload" });
 	});
 });
