@@ -6,20 +6,74 @@
 		data-testid="help-article-content"
 		@click="onClick"
 	/>
+	<VDialog v-model="zoomOpen" max-width="min(1400px, 95vw)" data-testid="help-image-dialog">
+		<VCard>
+			<div class="d-flex justify-end pa-1">
+				<VBtn
+					:icon="mdiClose"
+					:aria-label="t('common.labels.close')"
+					variant="text"
+					size="small"
+					data-testid="help-image-dialog-close"
+					@click="zoomOpen = false"
+				/>
+			</div>
+			<img v-if="zoomed" :src="zoomed.src" :alt="zoomed.alt" class="help-image-zoomed" />
+		</VCard>
+	</VDialog>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { mdiClose } from "@icons/material";
+import { nextTick, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 
-defineProps<{ html: string }>();
+const props = defineProps<{ html: string }>();
+const { t } = useI18n();
 const emit = defineEmits<{ (e: "navigate", to: string): void }>();
 
 const root = ref<HTMLElement>();
 const router = useRouter();
 
+/** images are shown at most at ZOOM_FROM px; larger ones can be opened in full size */
+const ZOOM_FROM = 520;
+const zoomOpen = ref(false);
+const zoomed = ref<{ src: string; alt: string }>();
+
+/** wraps large images in a button, so they can be enlarged with mouse and keyboard */
+const addZoomButtons = () => {
+	for (const img of root.value?.querySelectorAll<HTMLImageElement>("img") ?? []) {
+		if (img.closest("a, button") || Number(img.getAttribute("width")) <= ZOOM_FROM) continue;
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "help-image-zoom";
+		button.setAttribute(
+			"aria-label",
+			img.alt ? t("pages.help.article.zoomImage", { alt: img.alt }) : t("pages.help.article.zoomImageNoAlt")
+		);
+		img.replaceWith(button);
+		button.append(img);
+	}
+};
+watch(
+	() => props.html,
+	async () => {
+		await nextTick();
+		addZoomButtons();
+	},
+	{ immediate: true, flush: "post" }
+);
+
 /** internal help links are plain <a href> in the HTML -> navigate with the router instead of a full page load */
 const onClick = (event: MouseEvent) => {
+	const zoom = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("button.help-image-zoom");
+	const img = zoom?.querySelector("img");
+	if (img) {
+		zoomed.value = { src: img.currentSrc || img.src, alt: img.alt };
+		zoomOpen.value = true;
+		return;
+	}
 	const link = (event.target as HTMLElement | null)?.closest("a");
 	const href = link?.getAttribute("href");
 	if (!link || !href || link.target === "_blank" || event.ctrlKey || event.metaKey) return;
@@ -68,11 +122,33 @@ const onClick = (event: MouseEvent) => {
 	}
 
 	:deep(img) {
-		max-width: min(100%, 640px);
+		max-width: min(100%, 520px);
+		max-height: 480px;
+		width: auto;
 		height: auto;
+		object-fit: contain;
 		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 		border-radius: 8px;
 		margin: 0.5rem 0 1rem;
+	}
+
+	:deep(.help-image-zoom) {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+		max-width: 100%;
+
+		img {
+			display: block;
+		}
+
+		&:focus-visible {
+			outline: 2px solid rgb(var(--v-theme-primary));
+			outline-offset: 2px;
+			border-radius: 8px;
+		}
 	}
 
 	// themeable illustrations (*.theme.svg): colours follow the active theme
@@ -189,5 +265,13 @@ const onClick = (event: MouseEvent) => {
 		border-color: rgb(var(--v-theme-warning));
 		background: rgba(var(--v-theme-warning), 0.1);
 	}
+}
+
+.help-image-zoomed {
+	display: block;
+	max-width: 100%;
+	max-height: 85vh;
+	margin: 0 auto 1rem;
+	object-fit: contain;
 }
 </style>

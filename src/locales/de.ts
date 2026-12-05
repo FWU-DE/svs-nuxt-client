@@ -1718,6 +1718,8 @@ export default {
 	"pages.help.article.related": "Verwandte Artikel",
 	"pages.help.article.toc": "Inhalt",
 	"pages.help.article.updated": "Zuletzt aktualisiert: {date}",
+	"pages.help.article.zoomImage": "Bild vergrößern: {alt}",
+	"pages.help.article.zoomImageNoAlt": "Bild vergrößern",
 	"pages.help.filter.onlyRelevant": "Nur für meine Rolle",
 	"pages.help.roles.administrator": "Administration",
 	"pages.help.roles.student": "Lernende",

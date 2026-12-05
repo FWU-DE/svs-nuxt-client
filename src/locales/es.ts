@@ -1713,6 +1713,8 @@ export default {
 	"pages.help.article.related": "Artículos relacionados",
 	"pages.help.article.toc": "Contenido",
 	"pages.help.article.updated": "Last updated: {date}",
+	"pages.help.article.zoomImage": "Ampliar imagen: {alt}",
+	"pages.help.article.zoomImageNoAlt": "Ampliar imagen",
 	"pages.help.filter.onlyRelevant": "Solo para mi rol",
 	"pages.help.roles.administrator": "Administration",
 	"pages.help.roles.student": "Students",

@@ -1,5 +1,5 @@
 <template>
-	<DefaultWireframe max-width="native" :breadcrumbs="breadcrumbs" data-testid="help-article-page">
+	<DefaultWireframe max-width="full" :breadcrumbs="breadcrumbs" data-testid="help-article-page">
 		<template #header>
 			<template v-if="article">
 				<h1 :lang="article.fallbackLocale" data-testid="help-article-title">{{ article.title }}</h1>
@@ -42,20 +42,16 @@
 			>
 				{{ t("pages.help.article.machineTranslated") }}
 			</VAlert>
-			<div v-if="article" class="help-article-layout" :lang="article.fallbackLocale">
-				<nav
-					v-if="toc.length > 1"
-					class="help-toc"
-					:aria-label="t('pages.help.article.toc')"
-					data-testid="help-article-toc"
-				>
-					<p class="text-overline">{{ t("pages.help.article.toc") }}</p>
-					<ul>
-						<li v-for="s in toc" :key="s.id" :class="`level-${s.level}`">
-							<a :href="`#${s.id}`" @click.prevent="scrollTo(s.id)">{{ s.title }}</a>
-						</li>
-					</ul>
-				</nav>
+			<div v-if="article" ref="layout" class="help-article-layout" :class="{ wide }" :lang="article.fallbackLocale">
+				<aside v-if="toc.length > 1" class="help-article-aside">
+					<HelpArticleToc
+						:items="toc"
+						:active-id="activeId"
+						:label="t('pages.help.article.toc')"
+						:collapsible="!wide"
+						@select="scrollTo"
+					/>
+				</aside>
 				<article class="help-article-main">
 					<HelpArticleContent v-if="html !== undefined" :html="html" />
 					<VProgressLinear v-else indeterminate color="primary" data-testid="help-article-loading" />
@@ -97,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import HelpArticleToc from "./HelpArticleToc.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { useHelpCenterStore } from "@data-help";
 import { HelpArticleContent } from "@feature-help";
@@ -104,9 +101,9 @@ import { mdiFileQuestionOutline } from "@icons/material";
 import { SvsLoading } from "@ui-containers";
 import { EmptyState } from "@ui-empty-state";
 import { type Breadcrumb, DefaultWireframe } from "@ui-layout";
-import { useTitle } from "@vueuse/core";
+import { useElementSize, useEventListener, useTitle } from "@vueuse/core";
 import dayjs from "dayjs";
-import { computed, nextTick, onMounted, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
@@ -130,18 +127,56 @@ const breadcrumbs = computed<Breadcrumb[]>(() => [
 	{ title: article.value?.title ?? "", disabled: true },
 ]);
 
+// the table of contents moves next to the article when the article area (not the window) is wide enough,
+// so it also works with the sidebar open
+const layout = useTemplateRef<HTMLElement>("layout");
+const { width: layoutWidth } = useElementSize(layout);
+const wide = computed(() => layoutWidth.value >= 960);
+
+/** heading the reader is at: the last one that has passed the top bar */
+const activeId = ref<string>();
+const SPY_OFFSET = 120;
+let lockedUntil = 0;
+const updateActive = () => {
+	if (Date.now() < lockedUntil) return;
+	let current: string | undefined;
+	for (const item of toc.value) {
+		const el = document.getElementById(item.id);
+		if (!el) continue;
+		if (el.getBoundingClientRect().top - SPY_OFFSET <= 0) current = item.id;
+		else break;
+	}
+	activeId.value = current ?? toc.value[0]?.id;
+};
+let frame = 0;
+// capture: the page may scroll in an inner container instead of the window
+useEventListener(
+	document,
+	"scroll",
+	() => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(updateActive);
+	},
+	{ capture: true, passive: true }
+);
+
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const scrollTo = (id: string) => {
-	document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+	document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
 	history.replaceState(history.state, "", `#${id}`);
+	// keep the clicked entry highlighted while smooth scrolling passes other headings
+	activeId.value = id;
+	lockedUntil = Date.now() + 800;
 };
 
 // deep links (e.g. from search results or context help) point to a section
 watch(
 	[html, () => route.hash],
 	async ([h, hash]) => {
-		if (h === undefined || !hash) return;
+		if (h === undefined) return;
 		await nextTick();
-		document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+		if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+		updateActive();
 	},
 	{ immediate: true }
 );
@@ -162,41 +197,26 @@ watch(
 .help-article-layout {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 2rem;
+	gap: 1.5rem;
+	max-width: 1400px;
 
-	@media (min-width: 1280px) {
-		grid-template-columns: minmax(0, 1fr) 240px;
+	&.wide {
+		grid-template-columns: minmax(0, 1fr) 260px;
+		gap: 3rem;
 
-		.help-toc {
+		.help-article-aside {
 			order: 2;
 			position: sticky;
-			top: 80px;
+			top: calc(var(--topbar-height) + 24px);
 			align-self: start;
+			max-height: calc(100vh - var(--topbar-height) - 48px);
+			overflow-y: auto;
+			overscroll-behavior: contain;
 		}
 	}
 }
 
-.help-toc ul {
-	list-style: none;
-	padding: 0;
-	border-left: 2px solid rgba(var(--v-theme-on-surface), 0.12);
-
-	li {
-		padding: 0.2rem 0 0.2rem 0.75rem;
-		font-size: 0.875rem;
-
-		&.level-3 {
-			padding-left: 1.5rem;
-		}
-	}
-
-	a {
-		color: inherit;
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
-	}
+.help-article-main {
+	min-width: 0;
 }
 </style>

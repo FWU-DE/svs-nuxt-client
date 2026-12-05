@@ -1691,6 +1691,8 @@ export default {
 	"pages.help.article.related": "Пов'язані статті",
 	"pages.help.article.toc": "Зміст",
 	"pages.help.article.updated": "Last updated: {date}",
+	"pages.help.article.zoomImage": "Збільшити зображення: {alt}",
+	"pages.help.article.zoomImageNoAlt": "Збільшити зображення",
 	"pages.help.filter.onlyRelevant": "Лише для моєї ролі",
 	"pages.help.roles.administrator": "Administration",
 	"pages.help.roles.student": "Students",

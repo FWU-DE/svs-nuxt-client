@@ -3,7 +3,7 @@
 		<div class="topbar" data-testid="logged-out-top-bar">
 			<NavigationBar :img="logo" />
 		</div>
-		<div :class="isMobile ? 'small-wrapper' : 'wrapper'">
+		<div :class="[isMobile ? 'small-wrapper' : 'wrapper', { 'wrapper--full-width': fullWidth }]">
 			<slot />
 		</div>
 		<TheFooter />
@@ -23,6 +23,8 @@ import { useDisplay } from "vuetify";
 const { xs } = useDisplay();
 const { applicationError } = useAppStoreRefs();
 const router = useRouter();
+// pages built on DefaultWireframe (e.g. the help center) use the full width, aligned with the logo
+const fullWidth = computed(() => router.currentRoute.value.meta.fullWidth === true);
 
 const logo = computed(() => imgLogoMonoAssets[useEnvConfig().value.SC_THEME]?.logo);
 
@@ -57,6 +59,11 @@ watch(
 
 .topbar {
 	grid-area: top;
+	// stays on top like the logged-in top bar; DefaultWireframe pins its divider right below it
+	position: sticky;
+	top: 0;
+	z-index: var(--z-floating);
+	background-color: rgb(var(--v-theme-surface));
 }
 
 .footer {
@@ -74,5 +81,16 @@ watch(
 	padding-right: 15px;
 	padding-left: 15px;
 	margin: 24px auto;
+}
+
+// DefaultWireframe adds 24px, so the content starts below the logo (56px)
+.wrapper--full-width {
+	width: 100%;
+	margin: 0;
+	padding: 0 32px;
+}
+
+.small-wrapper.wrapper--full-width {
+	padding: 0;
 }
 </style>

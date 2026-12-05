@@ -1675,6 +1675,8 @@ export default {
 	"pages.help.article.related": "Related articles",
 	"pages.help.article.toc": "Contents",
 	"pages.help.article.updated": "Last updated: {date}",
+	"pages.help.article.zoomImage": "Enlarge image: {alt}",
+	"pages.help.article.zoomImageNoAlt": "Enlarge image",
 	"pages.help.filter.onlyRelevant": "Only for my role",
 	"pages.help.roles.administrator": "Administration",
 	"pages.help.roles.student": "Students",

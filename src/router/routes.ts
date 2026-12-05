@@ -266,6 +266,7 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		name: "help",
 		meta: {
 			isPublic: true,
+			fullWidth: true,
 		},
 	},
 	{
@@ -275,6 +276,7 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		props: (to: RouteLocationNormalized) => ({ articleId: to.params.articleId }),
 		meta: {
 			isPublic: true,
+			fullWidth: true,
 		},
 	},
 	{
