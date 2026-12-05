@@ -83,7 +83,8 @@ const props = withDefaults(defineProps<Props>(), {});
 	.nav-container {
 		display: block;
 		width: 720px;
-		max-width: 100%;
+		// below 992px the container also has 56px margin on each side: keep it inside the window
+		max-width: calc(100% - 2 * 3.5 * 16px);
 	}
 }
 

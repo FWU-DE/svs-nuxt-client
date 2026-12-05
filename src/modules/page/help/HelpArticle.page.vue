@@ -15,7 +15,7 @@
 					<VChip v-for="role in article.roles" :key="role" size="x-small" variant="tonal">
 						{{ t(`pages.help.roles.${role}`, role) }}
 					</VChip>
-					<VChip v-if="article.status" size="x-small" color="warning" variant="tonal" data-testid="help-article-status">
+					<VChip v-if="article.status" size="small" color="warning" variant="tonal" data-testid="help-article-status">
 						{{ t(`pages.help.status.${article.status}`, article.status) }}
 					</VChip>
 					<span v-if="article.updated">{{ t("pages.help.article.updated", { date: formattedDate }) }}</span>
@@ -225,6 +225,8 @@ watch(
 
 <style lang="scss" scoped>
 .help-article-layout {
+	// DefaultWireframe drops its top margin for max-width="full"
+	margin-top: 24px;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 1.5rem;
@@ -241,6 +243,7 @@ watch(
 			align-self: start;
 			max-height: calc(100vh - var(--topbar-height) - 48px);
 			overflow-y: auto;
+			padding-bottom: 24px;
 			overscroll-behavior: contain;
 		}
 	}

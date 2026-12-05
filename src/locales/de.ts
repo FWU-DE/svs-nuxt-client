@@ -1720,7 +1720,7 @@ export default {
 	"pages.help.article.toc": "Inhalt",
 	"pages.help.article.updated": "Zuletzt aktualisiert: {date}",
 	"pages.help.article.zoomImage": "Bild vergrößern: {alt}",
-	"pages.help.article.zoomImageNoAlt": "Bild vergrößern",
+	"pages.help.article.zoomImageNoAlt": "Bild {n} vergrößern",
 	"pages.help.filter.category": "Nach Kategorie filtern",
 	"pages.help.filter.onlyRelevant": "Nur für meine Rolle",
 	"pages.help.roles.administrator": "Administration",

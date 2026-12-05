@@ -1693,7 +1693,7 @@ export default {
 	"pages.help.article.toc": "Зміст",
 	"pages.help.article.updated": "Last updated: {date}",
 	"pages.help.article.zoomImage": "Збільшити зображення: {alt}",
-	"pages.help.article.zoomImageNoAlt": "Збільшити зображення",
+	"pages.help.article.zoomImageNoAlt": "Збільшити зображення {n}",
 	"pages.help.filter.category": "Фільтр за категорією",
 	"pages.help.filter.onlyRelevant": "Лише для моєї ролі",
 	"pages.help.roles.administrator": "Administration",

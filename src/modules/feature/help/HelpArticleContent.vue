@@ -6,7 +6,12 @@
 		data-testid="help-article-content"
 		@click="onClick"
 	/>
-	<VDialog v-model="zoomOpen" max-width="min(1400px, 95vw)" data-testid="help-image-dialog">
+	<VDialog
+		v-model="zoomOpen"
+		max-width="min(1400px, 95vw)"
+		:content-props="{ 'aria-label': zoomed?.label }"
+		data-testid="help-image-dialog"
+	>
 		<VCard>
 			<div class="d-flex justify-end pa-1">
 				<VBtn
@@ -40,19 +45,23 @@ const router = useRouter();
 /** images are shown at most at ZOOM_FROM px; larger ones can be opened in full size */
 const ZOOM_FROM = 520;
 const zoomOpen = ref(false);
-const zoomed = ref<{ src: string; alt: string }>();
+const zoomed = ref<{ src: string; alt: string; label: string }>();
 
 /** wraps large images in a button, so they can be enlarged with mouse and keyboard */
 const addZoomButtons = () => {
+	let unnamed = 0;
 	for (const img of root.value?.querySelectorAll<HTMLImageElement>("img") ?? []) {
 		if (img.closest("a, button") || img.classList.contains("help-inline-icon")) continue;
 		if (Number(img.getAttribute("width")) <= ZOOM_FROM) continue;
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "help-image-zoom";
+		// without alt text, number the buttons so they are not N identical "Enlarge image" entries
 		button.setAttribute(
 			"aria-label",
-			img.alt ? t("pages.help.article.zoomImage", { alt: img.alt }) : t("pages.help.article.zoomImageNoAlt")
+			img.alt
+				? t("pages.help.article.zoomImage", { alt: img.alt })
+				: t("pages.help.article.zoomImageNoAlt", { n: ++unnamed })
 		);
 		img.replaceWith(button);
 		button.append(img);
@@ -72,7 +81,7 @@ const onClick = (event: MouseEvent) => {
 	const zoom = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>("button.help-image-zoom");
 	const img = zoom?.querySelector("img");
 	if (img) {
-		zoomed.value = { src: img.currentSrc || img.src, alt: img.alt };
+		zoomed.value = { src: img.currentSrc || img.src, alt: img.alt, label: zoom?.getAttribute("aria-label") ?? "" };
 		zoomOpen.value = true;
 		return;
 	}
@@ -231,6 +240,13 @@ const onClick = (event: MouseEvent) => {
 
 	:deep(.help-svg-annotation-fill) {
 		fill: #ffc400;
+	}
+
+	// separators from the import: quiet, so they do not compete with the header line
+	:deep(hr) {
+		border: 0;
+		border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+		margin: 1.5rem 0;
 	}
 
 	:deep(.help-table) {

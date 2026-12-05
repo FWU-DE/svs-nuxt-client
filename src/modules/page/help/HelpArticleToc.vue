@@ -14,7 +14,7 @@
 			<ul class="help-toc__list">
 				<li v-for="item in items" :key="item.id" :class="itemClass(item)">
 					<a :href="`#${item.id}`" :aria-current="ariaCurrent(item)" @click.prevent="select(item.id)">
-						{{ item.title }}
+						{{ plain(item.title) }}
 					</a>
 				</li>
 			</ul>
@@ -24,7 +24,7 @@
 			<ul class="help-toc__list">
 				<li v-for="item in items" :key="item.id" :class="itemClass(item)">
 					<a :href="`#${item.id}`" :aria-current="ariaCurrent(item)" @click.prevent="select(item.id)">
-						{{ item.title }}
+						{{ plain(item.title) }}
 					</a>
 				</li>
 			</ul>
@@ -48,7 +48,12 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [id: string] }>();
 
 const open = ref(false);
-const activeTitle = computed(() => props.items.find((i) => i.id === props.activeId)?.title);
+/** "❓ Welche Dateiformate …" -> "Welche Dateiformate …": emoji from the import are noise in a list of links */
+const plain = (title: string) => title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "");
+const activeTitle = computed(() => {
+	const title = props.items.find((i) => i.id === props.activeId)?.title;
+	return title && plain(title);
+});
 
 const itemClass = (item: HelpSection) => [`level-${item.level}`, { active: item.id === props.activeId }];
 const ariaCurrent = (item: HelpSection) => (item.id === props.activeId ? "location" : undefined);

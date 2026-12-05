@@ -123,52 +123,50 @@
 				</section>
 
 				<!-- category overview -->
-				<section v-else data-testid="help-category-overview">
-					<VRow>
-						<VCol v-for="c in visibleCategories" :key="c.id" cols="12" :md="hasTiles(c.id) ? 12 : 6">
-							<!-- a category whose articles all have a picture (e.g. "Erste Schritte" per role) is shown as tiles -->
-							<section v-if="hasTiles(c.id)" class="help-tiles" :data-testid="`help-category-${c.id}`">
-								<h2 class="text-h6 mb-1" :lang="c.fallbackLocale">{{ c.title }}</h2>
-								<p v-if="c.description" class="text-body-2 text-medium-emphasis mb-3" :lang="c.fallbackLocale">
-									{{ c.description }}
-								</p>
-								<ul class="help-tiles__list">
-									<li v-for="a in articlesOf(c.id)" :key="a.id">
-										<VCard
-											variant="outlined"
-											class="help-tile h-100"
-											:to="articleLink(a.id)"
-											:lang="a.fallbackLocale"
-											:data-testid="`help-article-link-${a.id}`"
-										>
-											<img :src="a.image" alt="" class="help-tile__image" width="96" height="96" />
-											<span class="help-tile__title">{{ a.title }}</span>
-										</VCard>
-									</li>
-								</ul>
-							</section>
-							<VCard v-else variant="outlined" class="h-100" :data-testid="`help-category-${c.id}`">
-								<VCardItem>
-									<template #prepend>
-										<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="28" />
-									</template>
-									<VCardTitle as="h2" class="text-h6" :lang="c.fallbackLocale">{{ c.title }}</VCardTitle>
-									<VCardSubtitle class="text-wrap" :lang="c.fallbackLocale">{{ c.description }}</VCardSubtitle>
-								</VCardItem>
-								<VList density="compact" class="pt-0">
-									<VListItem
-										v-for="a in articlesOf(c.id)"
-										:key="a.id"
+				<section v-else data-testid="help-category-overview" class="help-overview">
+					<template v-for="c in visibleCategories" :key="c.id">
+						<!-- a category whose articles all have a picture (e.g. "Erste Schritte" per role) is shown as tiles -->
+						<section v-if="hasTiles(c.id)" class="help-tiles" :data-testid="`help-category-${c.id}`">
+							<h2 class="help-section-title mb-1" :lang="c.fallbackLocale">{{ c.title }}</h2>
+							<p v-if="c.description" class="text-body-2 text-medium-emphasis mb-3" :lang="c.fallbackLocale">
+								{{ c.description }}
+							</p>
+							<ul class="help-tiles__list">
+								<li v-for="a in articlesOf(c.id)" :key="a.id">
+									<VCard
+										variant="outlined"
+										class="help-tile h-100"
 										:to="articleLink(a.id)"
-										:title="a.title"
-										:append-icon="mdiChevronRight"
 										:lang="a.fallbackLocale"
 										:data-testid="`help-article-link-${a.id}`"
-									/>
-								</VList>
-							</VCard>
-						</VCol>
-					</VRow>
+									>
+										<img :src="a.image" alt="" class="help-tile__image" width="96" height="96" />
+										<span class="help-tile__title">{{ a.title }}</span>
+									</VCard>
+								</li>
+							</ul>
+						</section>
+						<VCard v-else variant="outlined" class="help-category-card" :data-testid="`help-category-${c.id}`">
+							<VCardItem>
+								<template #prepend>
+									<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="28" />
+								</template>
+								<VCardTitle as="h2" class="help-section-title" :lang="c.fallbackLocale">{{ c.title }}</VCardTitle>
+								<VCardSubtitle class="text-wrap" :lang="c.fallbackLocale">{{ c.description }}</VCardSubtitle>
+							</VCardItem>
+							<VList density="compact" class="pt-0">
+								<VListItem
+									v-for="a in articlesOf(c.id)"
+									:key="a.id"
+									:to="articleLink(a.id)"
+									:title="a.title"
+									:append-icon="mdiChevronRight"
+									:lang="a.fallbackLocale"
+									:data-testid="`help-article-link-${a.id}`"
+								/>
+							</VList>
+						</VCard>
+					</template>
 				</section>
 			</SvsLoading>
 		</div>
@@ -262,9 +260,34 @@ useTitle(buildPageTitle(t("pages.help.title")));
 	max-width: 1200px;
 }
 
+// tiles span the row, the category cards flow in two columns without gaps under short cards
+.help-overview {
+	margin-top: 24px;
+	columns: 2 400px;
+	column-gap: 24px;
+}
+
+.help-tiles {
+	column-span: all;
+	margin-bottom: 24px;
+}
+
+.help-category-card {
+	break-inside: avoid;
+	margin-bottom: 24px;
+}
+
+.help-section-title {
+	font-family: inherit;
+	letter-spacing: normal;
+	font-size: 1.25rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
 .help-tiles__list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
 	gap: 1rem;
 	padding: 0;
 	list-style: none;
