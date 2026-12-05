@@ -20,3 +20,23 @@ probleme-beheben:
   title: Probleme beheben
   description: Bekannte Fehler und Kontakt zum Support
   icon: problem
+kurse:
+  title: "Kurse"
+  description: ""
+  icon: help
+hinweise-fuer-admins:
+  title: "Hinweise für Admins"
+  description: ""
+  icon: help
+registrierung:
+  title: "Registrierung"
+  description: ""
+  icon: help
+hilfreiche-funktionen:
+  title: "Hilfreiche Funktionen"
+  description: ""
+  icon: help
+videokonferenzen:
+  title: "Videokonferenzen"
+  description: ""
+  icon: help
