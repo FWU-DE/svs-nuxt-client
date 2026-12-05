@@ -25,7 +25,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    **Öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/424706478/Aufgabe erstellen 1.png)
+   ![](<../assets/424706478/Aufgabe erstellen 1.png>)
 
 2. Die Kursübersicht öffnet sich.
 
@@ -104,7 +104,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Wählen Sie die Aufgabe aus, die Sie bewerten möchten, und klicken Sie sie an.
 
-   ![](<../assets/424706478/Aufgaben bewerten 1.webp)
+   ![](<../assets/424706478/Aufgaben bewerten 1.webp>)
 
 2. Klicken Sie auf den Reiter **Abgaben**.
 
@@ -112,7 +112,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Klicken Sie auf eine:n Schüler:in, um die abgegebene Antwort anzusehen.
 
-   ![](<../assets/424706478/Aufgaben bewerten 2.png)
+   ![](<../assets/424706478/Aufgaben bewerten 2.png>)
 
 3. > \[!CAUTION\]
    >
@@ -148,7 +148,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Klicken Sie auf **Speichern und Abschicken.**
 
-   ![](<../assets/424706478/Aufgaben bewerten 3.webp)
+   ![](<../assets/424706478/Aufgaben bewerten 3.webp>)
 
 ## Aufgaben drucken
 
@@ -164,11 +164,11 @@ Als _Lehrkraft_ können Sie Aufgaben und Abgaben drucken.
 
 2. Die Aufgabe öffnet sich.
 
-   Klicken sie auf das **Druckersymbol![](<../assets/424706478/Aufgabe drucken 3.webp)**rechts.
+   Klicken sie auf das **Druckersymbol![](<../assets/424706478/Aufgabe drucken 3.webp>)**rechts.
 
    Das Druckformular Ihres Browsers öffnet sich.
 
-   ![](<../assets/424706478/Aufgabe drucken 2.png)
+   ![](<../assets/424706478/Aufgabe drucken 2.png>)
 
 ## Aufgaben archivieren
 
@@ -196,7 +196,7 @@ Abgeschlossene Aufgaben können archiviert werden.
 
    Sie können den Vorgang wieder rückgängig machen.
 
-   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen![](<../assets/424706478/Aufgabe archivieren 4.webp)**.
+   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen![](<../assets/424706478/Aufgabe archivieren 4.webp>)**.
 
    ![](../assets/424706478/image2022-5-13_16-29-19.png)
 

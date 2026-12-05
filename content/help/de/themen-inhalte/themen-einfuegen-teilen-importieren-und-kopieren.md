@@ -35,7 +35,7 @@ Als _Lehrkraft_ können Sie Themen und damit Unterrichtseinheiten oder -stunden 
 
    **Öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/424706092/Themen teilen und importieren 1.png)
+   ![](<../assets/424706092/Themen teilen und importieren 1.png>)
 
 2. Im Arbeitsbereich öffnet sich Ihr Kurs.
 

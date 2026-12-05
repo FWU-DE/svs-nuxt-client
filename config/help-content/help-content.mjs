@@ -343,6 +343,10 @@ export const parseArticle = (file, localeDir) => {
 	const missing = [];
 	const marked = createMarked({ articleFile: file, localeDir, locale, collectAsset, missing, headings });
 	let markdown = resolveIncludes(body, localeDir, warnings);
+	// "](<path with spaces.png)" without the closing ">" is not a link for marked and shows up as text
+	for (const [, href] of markdown.matchAll(/\]\(<([^>)\n]*)\)/g)) {
+		missing.push(`<${href} (schließende spitze Klammer fehlt)`);
+	}
 
 	// a leading "# Title" duplicates the frontmatter title -> use it as fallback and drop it
 	let title = data.title ? String(data.title) : "";

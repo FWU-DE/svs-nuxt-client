@@ -25,7 +25,7 @@ Das Whiteboard ist aktuell in jedem **Bereich** eines Kurses und auch in Videoko
 
 Bereiche sind automatisch in jedem Kurs zu finden.
 
-![](<../assets/424706131/Bereich erstellen.webp)
+![](<../assets/424706131/Bereich erstellen.webp>)
 
 In einem Bereichd kann zu jeder Karte mit Klick auf das **Plus-Zeichen** auch ein weiteres Element hinzugefügt werden.
 

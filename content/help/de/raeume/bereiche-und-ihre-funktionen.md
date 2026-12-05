@@ -50,7 +50,7 @@ Unterrichtssequenzen und Wochenpläne lassen sich mit einspaltigen und mehrspalt
 
    Erstellen oder **öffnen** Sie den gewünschten Kurs.
 
-   ![](<../assets/270827606/Thema erstellen 1.png)
+   ![](<../assets/270827606/Thema erstellen 1.png>)
 
 2. Klicken Sie im Bereich **Lerninhalte** auf **+Erstellen** und dann auf **Neuer Bereich**.
 
@@ -93,7 +93,7 @@ Sie können Office-Dateien direkt in den Dateiordnern anlegen, ohne sie vorher h
 > - **Sichtbarkeit:** Ihre Änderungen werden für andere erst sichtbar, sobald Sie den Bearbeitungsmodus der Karte verlassen.
 > - **Konflikte vermeiden:** Bitte arbeiten Sie **nicht gleichzeitig** mit anderen Personen an derselben Karte, um Speicherfehler zu verhindern.
 
-![](<../assets/270827606/Screenshot 2026-08-25 103223.png)
+![](<../assets/270827606/Screenshot 2026-08-25 103223.png>)
 
 ## Karten in Bereichen verwalten
 
@@ -111,7 +111,7 @@ Wenn Sie Karten zwischen Bereichen austauschen, beachten Sie bitte folgende tech
 - **Aktualität:** Es wird immer die Version der Karte importiert, die **zum Zeitpunkt des Klicks** aktuell ist.
 - **Fehlervermeidung:** Sollte die Original-Karte kurz vor dem Import gelöscht worden sein, schlägt der Vorgang mit einer Fehlermeldung fehl.
 
-![](<../assets/270827606/Screenshot 2026-08-25 104014.png)
+![](<../assets/270827606/Screenshot 2026-08-25 104014.png>)
 
 ---
 
@@ -123,7 +123,7 @@ Farbliche Anpassungen einzelner Karten können von allen Personen vorgenommen we
 
 > [!NOTE] ✅ Für gute Lesbarkeit und Barrierefreiheit empfiehlt es sich, vor hellen Hintergründen eine möglichst dunkle Textfarbe (z.B. schwarz) zu verwenden.
 
-![](<../assets/270827606/Screenshot 2026-08-25 104741.png)
+![](<../assets/270827606/Screenshot 2026-08-25 104741.png>)
 
 ## Ansicht eines Bereiches ändern
 
@@ -145,7 +145,7 @@ Einzelne Karten innerhalb von Bereichen können in einer Vollbildansicht geöffn
 
 👉 Um eine Karte im Vollbild zu öffnen, Klicken Sie bei der gewünschten Karte auf das **Symbol** für die Vollbildansicht.
 
-![](<../assets/270827606/Screenshot 2026-08-25 105152.png)
+![](<../assets/270827606/Screenshot 2026-08-25 105152.png>)
 
 ---
 
@@ -171,7 +171,7 @@ Neue Karten innerhalb eines Abschnitts werden mit Klick auf das **Plus-Symbol** 
 
 Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
 
-![](<../assets/270827606/abschnitt und karte hinzufügen.webp)
+![](<../assets/270827606/abschnitt und karte hinzufügen.webp>)
 
 ---
 

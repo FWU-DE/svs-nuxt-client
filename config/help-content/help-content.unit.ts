@@ -66,7 +66,7 @@ describe("help content pipeline", () => {
 			);
 			writeFileSync(
 				join(dir, "de/demo/bilder.md"),
-				'---\ntitle: Bilder\n---\n\n![Schaltfläche "Erstellen"](../assets/knopf.theme.svg)\n\n![Fehlt](../assets/fehlt.png)\n'
+				'---\ntitle: Bilder\n---\n\n![Schaltfläche "Erstellen"](../assets/knopf.theme.svg)\n\n![Fehlt](../assets/fehlt.png)\n\n![](<../assets/ohne klammer.png)\n'
 			);
 		});
 		afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -83,7 +83,10 @@ describe("help content pipeline", () => {
 
 		it("should report referenced images that do not exist", () => {
 			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
-			expect(errors).toEqual([expect.stringContaining("Datei nicht gefunden: ../assets/fehlt.png")]);
+			expect(errors).toEqual([
+				expect.stringContaining("schließende spitze Klammer fehlt"),
+				expect.stringContaining("Datei nicht gefunden: ../assets/fehlt.png"),
+			]);
 		});
 	});
 

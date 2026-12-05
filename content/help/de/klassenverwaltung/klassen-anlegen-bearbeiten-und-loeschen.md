@@ -27,13 +27,13 @@ Sie können Klassen erstellen und diesen Schüler:innen hinzufügen.
 
    Zum Anlegen einer Klasse klicken Sie auf **Klassen verwalten**.
 
-   ![](<../assets/442991374/Klassen anlegen 1.png)
+   ![](<../assets/442991374/Klassen anlegen 1.png>)
 
 2. Die Klassenübersicht öffnet sich.
 
    Klicken Sie auf auf **Klasse hinzufügen***.*
 
-   ![](<../assets/442991374/Klassen anlegen 2.png)
+   ![](<../assets/442991374/Klassen anlegen 2.png>)
 
 3. Tragen Sie das aktuelle Schuljahr, die Jahrgangsstufe sowie die Klassenbezeichnung ein.
 
@@ -51,7 +51,7 @@ Sie können Klassen erstellen und diesen Schüler:innen hinzufügen.
 
    Ihr Name ist vorausgewählt. Sie können die Lehrkräfte im Nachhinein jedoch auch noch ändern.
 
-   ![](<../assets/442991374/Klassen anlegen 3.png)
+   ![](<../assets/442991374/Klassen anlegen 3.png>)
 
 4. Es öffnet sich nun ein Fenster, indem Sie der Klasse Schüler:innen hinzufügen können.
 
@@ -63,7 +63,7 @@ Sie können Klassen erstellen und diesen Schüler:innen hinzufügen.
 
    Klicken Sie auf **Änderungen speichern.**
 
-   ![](<../assets/442991374/Klassen anlegen 4.png)
+   ![](<../assets/442991374/Klassen anlegen 4.png>)
 
    > \[!NOTE\]
    >
@@ -83,13 +83,13 @@ Sie können angelegte Klassen im Nachhinein bearbeiten.
 
    Klicken Sie auf **Klassen verwalten**.
 
-   ![](<../assets/442991374/Klasse bearbeiten 1.png)
+   ![](<../assets/442991374/Klasse bearbeiten 1.png>)
 
 2. Die Klassenübersicht öffnet sich.
 
-   Klicken Sie auf das **Stiftsymbol![](<../assets/442991374/Klasse bearbeiten 4.webp)****.**
+   Klicken Sie auf das **Stiftsymbol![](<../assets/442991374/Klasse bearbeiten 4.webp>)****.**
 
-   ![](<../assets/442991374/Klasse bearbeiten 2.png)
+   ![](<../assets/442991374/Klasse bearbeiten 2.png>)
 
 3. Es öffnet sich die Informationsseite der Klasse.
 
@@ -97,7 +97,7 @@ Sie können angelegte Klassen im Nachhinein bearbeiten.
 
    Bestätigen Sie mit **Änderungen speichern.**
 
-   ![](<../assets/442991374/Klasse bearbeiten 3.png)
+   ![](<../assets/442991374/Klasse bearbeiten 3.png>)
 
 ---
 
@@ -111,14 +111,14 @@ Sie können Klassen löschen.
 
    Klicken Sie auf **Klassen verwalten**.
 
-   ![](<../assets/442991374/Klasse löschen 1.png)
+   ![](<../assets/442991374/Klasse löschen 1.png>)
 
 2. Die Klassenübersicht öffnet sich.
 
-   Klicken Sie zum Löschen der Klasse auf das **Mülleimersymbol![](<../assets/442991374/Klassen löschen 4.webp). **
+   Klicken Sie zum Löschen der Klasse auf das **Mülleimersymbol![](<../assets/442991374/Klassen löschen 4.webp>). **
 
-   ![](<../assets/442991374/Klasse löschen 2.png)
+   ![](<../assets/442991374/Klasse löschen 2.png>)
 
 3. Bestätigen Sie in dem nun geöffneten Fenster mit **Löschen.**
 
-   ![](<../assets/442991374/Klasse löschen 3.png)
+   ![](<../assets/442991374/Klasse löschen 3.png>)
