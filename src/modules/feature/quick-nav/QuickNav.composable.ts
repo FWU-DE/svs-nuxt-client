@@ -1,5 +1,6 @@
 import { MIN_QUERY_LENGTH, useQuickNavApi } from "./QuickNavApi.composable";
 import { useQuickNavEntries } from "./QuickNavEntries.composable";
+import { useQuickNavHelp } from "./QuickNavHelp.composable";
 import { QuickNavEntry, QuickNavGroup, QuickNavKind } from "./types";
 import { useDebounceFn } from "@vueuse/core";
 import { computed, ComputedRef, ref, watch } from "vue";
@@ -74,6 +75,7 @@ export const useQuickNav = () => {
 	const selectedId = ref<string | undefined>(undefined);
 
 	const trimmedQuery = computed(() => query.value.trim());
+	const { entries: helpEntries } = useQuickNavHelp(trimmedQuery);
 
 	const groups: ComputedRef<QuickNavGroup[]> = computed(() => {
 		const q = trimmedQuery.value;
@@ -90,6 +92,7 @@ export const useQuickNav = () => {
 			{ label: t("feature.quickNav.group.navigation"), entries: navigation },
 			{ label: t("feature.quickNav.group.roomsAndCourses"), entries: rooms },
 			{ label: t("feature.quickNav.group.people"), entries: people },
+			{ label: t("feature.quickNav.group.help"), entries: helpEntries.value },
 			{ label: t("feature.quickNav.group.actions"), entries: actions },
 		].filter((group) => group.entries.length > 0);
 	});

@@ -5,6 +5,8 @@ export enum QuickNavKind {
 	ROOM = "room",
 	COURSE = "course",
 	PERSON = "person",
+	/** an article or a section of one in the help center */
+	HELP = "help",
 	/** something the palette does instead of navigating, e.g. creating a room */
 	ACTION = "action",
 }
