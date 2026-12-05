@@ -32,6 +32,7 @@
 				</VChipGroup>
 				<VSpacer />
 				<VSwitch
+					v-if="isLoggedIn"
 					v-model="onlyRelevant"
 					:label="t('pages.help.filter.onlyRelevant')"
 					color="primary"
@@ -129,6 +130,7 @@
 import { getCategoryIcon } from "./help-icons";
 import HighlightedText from "./HighlightedText.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
+import { useAppStore } from "@data-app";
 import { useHelpCenterStore } from "@data-help";
 import { mdiChevronRight, mdiMagnify } from "@icons/material";
 import { SvsLoading } from "@ui-containers";
@@ -143,6 +145,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = useHelpCenterStore();
+const isLoggedIn = computed(() => useAppStore().isLoggedIn);
 
 const query = ref(typeof route.query.q === "string" ? route.query.q : "");
 const category = ref<string | undefined>(typeof route.query.category === "string" ? route.query.category : undefined);

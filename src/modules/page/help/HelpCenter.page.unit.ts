@@ -2,6 +2,7 @@ import HelpCenterPage from "./HelpCenter.page.vue";
 import { createTestAppStoreWithRole, helpTestContent } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { RoleName } from "@api-server";
+import { useAppStore } from "@data-app";
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
@@ -35,6 +36,17 @@ describe("HelpCenterPage", () => {
 	it("should show all categories when 'all' is set", async () => {
 		const { wrapper } = await setup({ all: "1" });
 		expect(wrapper.find("[data-testid='help-category-verwaltung']").exists()).toBe(true);
+	});
+
+	it("should show the role filter only to logged-in users", async () => {
+		const { wrapper } = await setup();
+		useAppStore().isLoggedIn = true;
+		await flushPromises();
+		expect(wrapper.find("[data-testid='help-relevant-switch']").exists()).toBe(true);
+
+		useAppStore().isLoggedIn = false;
+		await flushPromises();
+		expect(wrapper.find("[data-testid='help-relevant-switch']").exists()).toBe(false);
 	});
 
 	it("should show search results for the query from the URL", async () => {

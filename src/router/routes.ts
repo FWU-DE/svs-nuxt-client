@@ -264,12 +264,18 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		path: "/help",
 		component: async () => (await import("@page-help")).HelpCenterPage,
 		name: "help",
+		meta: {
+			isPublic: true,
+		},
 	},
 	{
 		path: "/help/articles/:articleId(.*)",
 		component: async () => (await import("@page-help")).HelpArticlePage,
 		name: "help-article",
 		props: (to: RouteLocationNormalized) => ({ articleId: to.params.articleId }),
+		meta: {
+			isPublic: true,
+		},
 	},
 	{
 		path: "/imprint",
