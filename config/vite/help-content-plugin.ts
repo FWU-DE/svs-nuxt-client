@@ -120,7 +120,8 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			`  articles: ${JSON.stringify(articles).replace(/"@@image(\d+)@@"/g, "image$1")},`,
 			`  synonyms: ${JSON.stringify(content.synonyms ?? {})},`,
 			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => m.default),`,
-			`  loadArticleHtml: (id) => articleLoaders[id]?.().then((m) => m.default),`,
+			// own keys only: "/help/articles/constructor" must be "not found", not a TypeError
+			`  loadArticleHtml: (id) => Object.hasOwn(articleLoaders, id) ? articleLoaders[id]().then((m) => m.default) : Promise.resolve(undefined),`,
 			`};`,
 		].join("\n");
 	};
@@ -143,7 +144,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		return [
 			...imports,
 			`const assets = {${assetMap.join(",")}};`,
-			`export default ${JSON.stringify(a.html)}.replace(/@help-asset:([^"]+)/g, (m, p) => assets[p] ?? m);`,
+			`export default ${JSON.stringify(a.html)}.replace(/@help-asset:([^"]+)/g, (m, p) => Object.hasOwn(assets, p) ? assets[p] : m);`,
 		].join("\n");
 	};
 

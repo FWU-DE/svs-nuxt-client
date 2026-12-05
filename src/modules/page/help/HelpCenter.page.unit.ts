@@ -69,8 +69,11 @@ describe("HelpCenterPage", () => {
 		expect(hits[0].text()).toContain("Einen Raum anlegen");
 	});
 
-	it("should show an empty state without results", async () => {
-		const { wrapper } = await setup({ q: "xyzxyz" });
+	it("should show an empty state without results and a way back to all articles", async () => {
+		const { wrapper } = await setup({ q: "xyzxyz", category: "raeume" });
 		await vi.waitFor(() => expect(wrapper.find("[data-testid='help-search-empty']").exists()).toBe(true));
+		await wrapper.find("[data-testid='help-search-show-all']").trigger("click");
+		await vi.waitFor(() => expect(wrapper.find("[data-testid='help-category-overview']").exists()).toBe(true));
+		expect(wrapper.find("[data-testid='help-category-verwaltung']").exists()).toBe(true);
 	});
 });

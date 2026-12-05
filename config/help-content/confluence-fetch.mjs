@@ -15,7 +15,7 @@
  * Images/attachments referenced in the page are downloaded to attachments/<pageId>/.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 const arg = (/** @type {string} */ name) => {
 	const i = process.argv.indexOf(`--${name}`);
@@ -91,7 +91,15 @@ for (const page of pages) {
 		);
 		for (const url of urls) {
 			const absolute = url.startsWith("http") ? url : `${baseUrl}${url}`;
-			const name = decodeURIComponent(new URL(absolute.replace(/&amp;/g, "&")).pathname.split("/").pop() ?? "datei");
+			// only from the Confluence itself, and only plain file names: "..%2F" in a page must not write elsewhere
+			if (new URL(absolute.replace(/&amp;/g, "&")).origin !== new URL(baseUrl).origin) {
+				console.warn(`  ⚠ ${page.id}: Anhang von fremdem Server übersprungen: ${absolute}`);
+				continue;
+			}
+			const name = basename(
+				decodeURIComponent(new URL(absolute.replace(/&amp;/g, "&")).pathname.split("/").pop() ?? "datei")
+			);
+			if (!name || name === "." || name === ".." || !/^\d+$/.test(page.id)) continue;
 			try {
 				let response = await fetch(absolute.replace(/&amp;/g, "&"));
 				if (!response.ok) {

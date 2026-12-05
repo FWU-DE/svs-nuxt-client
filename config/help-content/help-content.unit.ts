@@ -1,8 +1,8 @@
 import { convertConfluenceExport } from "./confluence-import.mjs";
 import { loadHelpContent, slugify, validateHelpContent } from "./help-content.mjs";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 describe("help content pipeline", () => {
 	describe("repository content", () => {
@@ -138,6 +138,16 @@ describe("help content pipeline", () => {
 			expect(out).not.toContain("[!NOTE]");
 		});
 
+		it("should not bundle files outside the help content", () => {
+			const secret = `${basename(dir)}-geheim.env`; // next to the content folder, not in it
+			writeFileSync(join(dir, "..", secret), "SECRET=1");
+			const out = html(`![x](../../../${secret}) [y](../../../${secret})`);
+			rmSync(join(dir, "..", secret));
+			expect(out).not.toContain("@help-asset:");
+			const { errors } = validateHelpContent(loadHelpContent({ contentDir: join(dir) }));
+			expect(errors).toEqual(expect.arrayContaining([expect.stringContaining("außerhalb von content/help")]));
+		});
+
 		it("should keep the start number of a list", () => {
 			expect(html("::: nebeneinander\n3. Drei\n4. Vier\n:::")).toContain('<ol start="3">');
 		});
@@ -241,6 +251,20 @@ describe("help content pipeline", () => {
 			dir = mkdtempSync(join(tmpdir(), "help-import-"));
 		});
 		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+		it("should not copy files from outside the export", () => {
+			const exportDir = join(dir, "export");
+			mkdirSync(exportDir);
+			writeFileSync(join(dir, "geheim.txt"), "secret");
+			writeFileSync(
+				join(exportDir, "Seite_77.html"),
+				'<html><head><title>Raum : Seite</title></head><body><div id="breadcrumb-section"><ol><li>Raum</li></ol></div><div id="main-content"><p><img src="../geheim.txt"><a href="attachments/../../geheim.txt">x</a></p></div></body></html>'
+			);
+			const outDir = join(dir, "de");
+			convertConfluenceExport({ exportDir, outDir, date: "2026-01-01" });
+			const all = readdirSync(outDir, { recursive: true }).map(String);
+			expect(all.some((f) => f.includes("geheim"))).toBe(false);
+		});
 
 		it("should link to articles imported earlier by their Confluence page id", () => {
 			const outDir = join(dir, "de");

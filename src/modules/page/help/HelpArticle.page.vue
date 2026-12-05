@@ -59,6 +59,19 @@
 				</aside>
 				<article class="help-article-main">
 					<HelpArticleContent v-if="html !== undefined" :html="html" />
+					<VAlert
+						v-else-if="store.hasArticleError(articleId)"
+						type="error"
+						variant="tonal"
+						data-testid="help-article-load-error"
+					>
+						{{ t("error.load") }}
+						<template #append>
+							<VBtn variant="text" data-testid="help-article-retry" @click="store.loadArticle(articleId)">
+								{{ t("pages.help.article.retry") }}
+							</VBtn>
+						</template>
+					</VAlert>
 					<VProgressLinear v-else indeterminate color="primary" data-testid="help-article-loading" />
 
 					<VDivider class="my-8" />
@@ -101,7 +114,7 @@
 import HelpArticleToc from "./HelpArticleToc.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { useHelpCenterStore } from "@data-help";
-import { HelpArticleContent } from "@feature-help";
+import { HelpArticleContent, scrollToHelpSection } from "@feature-help";
 import { mdiFileQuestionOutline } from "@icons/material";
 import { SvsLoading } from "@ui-containers";
 import { EmptyState } from "@ui-empty-state";
@@ -177,9 +190,9 @@ useEventListener(
 	{ capture: true, passive: true }
 );
 
-const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const scrollTo = (id: string) => {
-	document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+	// moves the focus to the heading too, so keyboard and screen reader users continue there
+	scrollToHelpSection(id);
 	history.replaceState(history.state, "", `#${id}`);
 	// keep the clicked entry highlighted while smooth scrolling passes other headings
 	activeId.value = id;
@@ -192,7 +205,7 @@ watch(
 	async ([h, hash]) => {
 		if (h === undefined) return;
 		await nextTick();
-		if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+		if (hash) scrollToHelpSection(decodeURIComponent(hash.slice(1)), document, { smooth: false });
 		updateActive();
 	},
 	{ immediate: true }

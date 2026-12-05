@@ -12,8 +12,10 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	const isLoading = ref(false);
 	const error = ref<unknown>(null);
 	const searchEngine = shallowRef<HelpSearch | null>(null);
-	/** article id -> HTML, filled on demand */
-	const articleHtml = reactive<Record<string, string>>({});
+	/** article id -> HTML, filled on demand; no prototype, so ids like "constructor" are just unknown */
+	const articleHtml = reactive<Record<string, string>>(Object.create(null));
+	/** articles whose text could not be loaded */
+	const articleErrors = reactive(new Set<string>());
 	let pending: Promise<void> | null = null;
 	let pendingSearch: Promise<void> | null = null;
 	const pendingArticles = new Map<string, Promise<void>>();
@@ -37,6 +39,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 				searchEngine.value = null;
 				pendingSearch = null;
 				Object.keys(articleHtml).forEach((id) => delete articleHtml[id]);
+				articleErrors.clear();
 				content.value = source;
 				loadedFor = locale;
 				error.value = null;
@@ -74,6 +77,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		await ensureLoaded();
 		const source = content.value;
 		if (!source || id in articleHtml || !getArticle(id)) return;
+		articleErrors.delete(id);
 		if (!pendingArticles.has(id)) {
 			pendingArticles.set(
 				id,
@@ -82,8 +86,9 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 					.then((html) => {
 						articleHtml[id] = html ?? "";
 					})
-					.catch((e) => {
-						error.value = e;
+					.catch(() => {
+						// e.g. the chunk could not be loaded (offline, new deployment): the page offers a retry
+						articleErrors.add(id);
 					})
 					.finally(() => pendingArticles.delete(id))
 			);
@@ -108,6 +113,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 
 	/** undefined until loadArticle(id) has finished */
 	const getArticleHtml = (id: string): string | undefined => articleHtml[id];
+	const hasArticleError = (id: string): boolean => articleErrors.has(id);
 
 	/** whole article (no section) or one section; undefined until the article is loaded */
 	const getEntryHtml = (entry: HelpContextEntry): string | undefined => {
@@ -171,6 +177,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		categories,
 		ensureLoaded,
 		ensureSearch,
+		hasArticleError,
 		loadArticle,
 		isRelevantForUser,
 		getArticle,

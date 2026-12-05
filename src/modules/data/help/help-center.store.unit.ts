@@ -71,6 +71,24 @@ describe("useHelpCenterStore", () => {
 			expect(source(store).loadArticleHtml).not.toHaveBeenCalled();
 		});
 
+		it("should treat ids like 'constructor' as unknown", async () => {
+			const store = await setup();
+			await store.loadArticle("constructor");
+			expect(store.getArticleHtml("constructor")).toBeUndefined();
+		});
+
+		it("should remember a failed article load and allow a retry", async () => {
+			const store = await setup();
+			vi.mocked(source(store).loadArticleHtml).mockRejectedValueOnce(new Error("chunk"));
+			await store.loadArticle("raeume/raum-anlegen");
+			expect(store.hasArticleError("raeume/raum-anlegen")).toBe(true);
+			expect(store.error).toBeNull();
+
+			await store.loadArticle("raeume/raum-anlegen");
+			expect(store.hasArticleError("raeume/raum-anlegen")).toBe(false);
+			expect(store.getArticleHtml("raeume/raum-anlegen")).toContain("Klicke auf Plus.");
+		});
+
 		it("should cut the section of a context entry out of the article", async () => {
 			const store = await setup();
 			const entry = store.resolve("rooms.create")!;

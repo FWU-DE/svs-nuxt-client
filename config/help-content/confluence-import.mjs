@@ -22,7 +22,7 @@ import { slugify } from "./help-content.mjs";
 import { optimizeImage } from "./images.mjs";
 import { JSDOM } from "jsdom";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import TurndownService from "turndown";
 // @ts-expect-error no types available
@@ -188,6 +188,9 @@ export const convertConfluenceExport = ({
 		if (pageId) existingIdByPageId.set(pageId, relative(outDir, file).split("\\").join("/").replace(/\.md$/, ""));
 	}
 
+	/** files referenced by a page must come from the export, never "../../.ssh/…" */
+	const insideExport = (/** @type {string} */ file) => resolve(file).startsWith(exportDir + sep);
+
 	const existingIdOf = (/** @type {string} */ href) => {
 		if (baseUrl && /^https?:/.test(href) && !href.startsWith(baseUrl)) return undefined;
 		const pageId = /[?&]pageId=(\d+)/.exec(href)?.[1] ?? decodeTinyLink(/\/x\/([\w-]+)/.exec(href)?.[1] ?? "");
@@ -350,7 +353,7 @@ export const convertConfluenceExport = ({
 				return;
 			}
 			const file = join(exportDir, decodeURIComponent(src.split("?")[0]));
-			if (!existsSync(file)) {
+			if (!insideExport(file) || !existsSync(file)) {
 				report.push(`- **${page.title}**: Bild fehlt im Export: \`${src}\``);
 				img.remove();
 				return;
@@ -395,7 +398,7 @@ export const convertConfluenceExport = ({
 				}
 			} else if (path.startsWith("attachments/")) {
 				const file = join(exportDir, decodeURIComponent(path));
-				if (existsSync(file)) {
+				if (insideExport(file) && existsSync(file)) {
 					const assetRel = join("assets", page.pageId, basename(file));
 					if (!dryRun) {
 						mkdirSync(dirname(join(outDir, assetRel)), { recursive: true });

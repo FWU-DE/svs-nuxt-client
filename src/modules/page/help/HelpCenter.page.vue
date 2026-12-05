@@ -4,43 +4,53 @@
 			<div class="help-page-width">
 				<h1 data-testid="help-center-title">{{ t("pages.help.title") }}</h1>
 				<p class="text-body-1 mb-4">{{ t("pages.help.subtitle") }}</p>
-				<VTextField
-					v-model="query"
-					:label="t('pages.help.search.label')"
-					:prepend-inner-icon="mdiMagnify"
-					variant="outlined"
-					clearable
-					autofocus
-					hide-details
-					role="searchbox"
-					data-testid="help-search-input"
-					@focus="store.ensureSearch()"
-					@click:clear="query = ''"
-				/>
-				<div class="d-flex flex-wrap align-center ga-2 mt-3">
-					<VChipGroup v-model="category" selected-class="text-primary" data-testid="help-category-filter">
-						<VChip
-							v-for="c in store.categories"
-							:key="c.id"
-							:value="c.id"
-							:lang="c.fallbackLocale"
-							filter
-							variant="outlined"
-							size="small"
-						>
-							{{ c.title }}
-						</VChip>
-					</VChipGroup>
-					<VSpacer />
-					<VSwitch
-						v-if="isLoggedIn"
-						v-model="onlyRelevant"
-						:label="t('pages.help.filter.onlyRelevant')"
-						color="primary"
-						density="compact"
+				<div role="search" :aria-label="t('pages.help.search.label')">
+					<VTextField
+						v-model="query"
+						:label="t('pages.help.search.label')"
+						:placeholder="t('pages.help.search.placeholder')"
+						persistent-placeholder
+						:prepend-inner-icon="mdiMagnify"
+						type="search"
+						variant="outlined"
+						clearable
+						:autofocus="canAutofocus"
 						hide-details
-						data-testid="help-relevant-switch"
+						data-testid="help-search-input"
+						@focus="store.ensureSearch()"
+						@click:clear="query = ''"
 					/>
+					<div class="d-flex flex-wrap align-center ga-2 mt-3">
+						<VChipGroup
+							v-model="category"
+							column
+							selected-class="text-primary"
+							:aria-label="t('pages.help.filter.category')"
+							data-testid="help-category-filter"
+						>
+							<VChip
+								v-for="c in store.categories"
+								:key="c.id"
+								:value="c.id"
+								:lang="c.fallbackLocale"
+								filter
+								variant="outlined"
+								size="small"
+							>
+								{{ c.title }}
+							</VChip>
+						</VChipGroup>
+						<VSpacer />
+						<VSwitch
+							v-if="isLoggedIn"
+							v-model="onlyRelevant"
+							:label="t('pages.help.filter.onlyRelevant')"
+							color="primary"
+							density="compact"
+							hide-details
+							data-testid="help-relevant-switch"
+						/>
+					</div>
 				</div>
 			</div>
 		</template>
@@ -57,8 +67,9 @@
 					color="primary"
 					data-testid="help-search-loading"
 				/>
-				<section v-else-if="trimmedQuery" aria-live="polite" data-testid="help-search-results">
-					<p class="text-body-2 text-medium-emphasis mb-4">
+				<section v-else-if="trimmedQuery" data-testid="help-search-results">
+					<!-- only the count is announced, not the whole list on every keystroke -->
+					<p class="text-body-2 text-medium-emphasis mb-4" role="status">
 						{{ t("pages.help.search.resultCount", { count: hits.length, query: trimmedQuery }, hits.length) }}
 					</p>
 					<VList v-if="hits.length" lines="three" class="pa-0">
@@ -88,19 +99,26 @@
 						<template #media>
 							<VIcon :icon="mdiMagnify" size="64" color="grey" />
 						</template>
-						<template #text>{{ t("pages.help.search.noResultsHint") }}</template>
+						<template #text>
+							<p>{{ t("pages.help.search.noResultsHint") }}</p>
+							<VBtn variant="outlined" class="mt-3" data-testid="help-search-show-all" @click="showAll">
+								{{ t("pages.help.search.showAll") }}
+							</VBtn>
+						</template>
 					</EmptyState>
 					<div v-if="suggestions.length" class="d-flex justify-center align-center flex-wrap ga-2 mt-4">
 						<span class="text-body-2">{{ t("pages.help.search.didYouMean") }}</span>
-						<VChip
+						<VBtn
 							v-for="s in suggestions"
 							:key="s"
 							size="small"
+							variant="tonal"
+							rounded="pill"
 							data-testid="help-search-suggestion"
 							@click="query = s"
 						>
 							{{ s }}
-						</VChip>
+						</VBtn>
 					</div>
 				</section>
 
@@ -209,6 +227,16 @@ const articlesOf = (categoryId: string) => store.getArticlesByCategory(categoryI
 const visibleCategories = computed(() =>
 	store.categories.filter((c) => (!category.value || c.id === category.value) && articlesOf(c.id).length > 0)
 );
+
+// on phones an autofocused field opens the keyboard and hides the page
+const canAutofocus = window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+
+/** way out of an empty result: no query, no category, all roles */
+const showAll = () => {
+	query.value = "";
+	category.value = undefined;
+	onlyRelevant.value = false;
+};
 
 const hasTiles = (categoryId: string) => {
 	const articles = articlesOf(categoryId);

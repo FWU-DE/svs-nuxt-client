@@ -142,6 +142,20 @@ const inlineThemedSvg = (svg, alt) =>
 		.replace(/<svg\b/, `<svg class="help-themed-svg" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"`)
 		.trim();
 
+/**
+ * True when `file` lies in the help content (the folder above the locale folders), so an article cannot pull
+ * other files of the repository or the build machine into the public bundle.
+ * @param {string} file
+ * @param {string} dir  locale folder or a folder below it
+ */
+const insideContent = (file, dir) => {
+	let localeDir = resolve(dir);
+	while (localeDir !== dirname(localeDir) && !existsSync(join(localeDir, CATEGORIES_FILE))) {
+		localeDir = dirname(localeDir);
+	}
+	return resolve(file).startsWith(dirname(localeDir) + sep);
+};
+
 /** @param {string} value */
 const decodeEntities = (value) =>
 	value
@@ -230,6 +244,11 @@ const createMarked = (ctx) => {
 		if (/^([a-z]+:|\/\/|#|\/)/i.test(href)) return href; // absolute, external, anchors
 		const [path, hash] = href.split("#");
 		const target = resolve(dirname(ctx.articleFile), decodeURI(path));
+		// only files of the help content may end up in the bundle (no "../../.env")
+		if (!insideContent(target, ctx.localeDir)) {
+			ctx.missing.push(`${href} (außerhalb von content/help)`);
+			return href;
+		}
 		if (target.endsWith(".md")) {
 			const id = toPosix(relative(ctx.localeDir, target)).replace(/\.md$/, "");
 			return `${ARTICLE_ROUTE_PREFIX}${id}${hash ? `#${hash}` : ""}`;
@@ -244,7 +263,9 @@ const createMarked = (ctx) => {
 		// "*.theme.svg" is inlined, so it picks up the theme colours of the page (see README)
 		if (href.endsWith(".theme.svg") && !/^([a-z]+:|\/)/i.test(href)) {
 			const file = resolve(dirname(ctx.articleFile), decodeURI(href));
-			if (existsSync(file)) return inlineThemedSvg(readFileSync(file, "utf8"), text);
+			if (insideContent(file, ctx.localeDir) && existsSync(file)) {
+				return inlineThemedSvg(readFileSync(file, "utf8"), text);
+			}
 			ctx.missing.push(href);
 		}
 		const url = resolveHref(href);
@@ -554,7 +575,7 @@ export const readSynonyms = (localeDir, problems = []) => {
 const cardImage = (value, articleFile, missing) => {
 	if (!value) return null;
 	const file = resolve(dirname(articleFile), String(value));
-	if (existsSync(file)) return file;
+	if (insideContent(file, dirname(articleFile)) && existsSync(file)) return file;
 	missing.push(String(value));
 	return null;
 };

@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollToHelpSection } from "./help-scroll";
 import { mdiClose } from "@icons/material";
 import { nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -84,7 +85,7 @@ const onClick = (event: MouseEvent) => {
 		router.push(href);
 	} else if (href.startsWith("#")) {
 		event.preventDefault();
-		root.value?.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+		if (root.value) scrollToHelpSection(decodeURIComponent(href.slice(1)), root.value);
 		history.replaceState(history.state, "", href);
 	}
 };
