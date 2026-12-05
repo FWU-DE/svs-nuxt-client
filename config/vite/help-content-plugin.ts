@@ -86,6 +86,8 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 
 	const index = (locale: string) => {
 		const content = withFallback(locale);
+		// tile pictures (frontmatter "image") are imported as URLs; the index stays small
+		const images: string[] = [];
 		const articles = content.articles.map((a) => ({
 			// only what the browser needs (no file paths, no build diagnostics, no text)
 			id: a.id,
@@ -102,6 +104,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			sections: a.sections.map(({ id, title, level }) => ({ id, title, level })),
 			...(a.fallbackLocale ? { fallbackLocale: a.fallbackLocale } : {}),
 			...(a.translation === "machine" ? { machineTranslated: true } : {}),
+			...(a.image ? { image: `@@image${images.push(a.image) - 1}@@` } : {}),
 		}));
 		// fallback articles reuse the chunk of the default language
 		const loaders = content.articles.map(
@@ -109,11 +112,12 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 				`${JSON.stringify(a.id)}: () => import(${JSON.stringify(`${PREFIX}/${a.fallbackLocale ?? locale}/article/${a.id}`)})`
 		);
 		return [
+			...images.map((file, i) => `import image${i} from ${JSON.stringify(`${file}?url`)};`),
 			`const articleLoaders = {${loaders.join(",")}};`,
 			`export default {`,
 			`  locale: ${JSON.stringify(locale)},`,
 			`  categories: ${JSON.stringify(content.categories)},`,
-			`  articles: ${JSON.stringify(articles)},`,
+			`  articles: ${JSON.stringify(articles).replace(/"@@image(\d+)@@"/g, "image$1")},`,
 			`  synonyms: ${JSON.stringify(content.synonyms ?? {})},`,
 			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => m.default),`,
 			`  loadArticleHtml: (id) => articleLoaders[id]?.().then((m) => m.default),`,

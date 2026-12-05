@@ -171,6 +171,29 @@ export const convertConfluenceExport = ({
 		return undefined;
 	};
 
+	/**
+	 * Articles imported earlier (frontmatter source.pageId), so links to them are kept when only a few pages
+	 * are imported. Pages of this run win.
+	 * @type {Map<string, string>} pageId -> article id
+	 */
+	const existingIdByPageId = new Map();
+	const walkMarkdown = (/** @type {string} */ dir) =>
+		existsSync(dir)
+			? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+					e.isDirectory() ? walkMarkdown(join(dir, e.name)) : e.name.endsWith(".md") ? [join(dir, e.name)] : []
+				)
+			: [];
+	for (const file of walkMarkdown(outDir)) {
+		const pageId = /^\s+pageId: "?(\d+)"?$/m.exec(readFileSync(file, "utf8").split(/^---$/m)[1] ?? "")?.[1];
+		if (pageId) existingIdByPageId.set(pageId, relative(outDir, file).split("\\").join("/").replace(/\.md$/, ""));
+	}
+
+	const existingIdOf = (/** @type {string} */ href) => {
+		if (baseUrl && /^https?:/.test(href) && !href.startsWith(baseUrl)) return undefined;
+		const pageId = /[?&]pageId=(\d+)/.exec(href)?.[1] ?? decodeTinyLink(/\/x\/([\w-]+)/.exec(href)?.[1] ?? "");
+		return pageId ? existingIdByPageId.get(pageId) : undefined;
+	};
+
 	/** @type {Map<string, string>} file -> article id */
 	const idByFile = new Map();
 	const usedIds = new Set();
@@ -363,6 +386,9 @@ export const convertConfluenceExport = ({
 					"href",
 					`${relative(dirname(id), linked).split("\\").join("/") || basename(linked)}.md${anchorIn(linkedPage)}`
 				);
+			} else if (existingIdOf(href)) {
+				const existing = /** @type {string} */ (existingIdOf(href));
+				a.setAttribute("href", `${relative(dirname(id), existing).split("\\").join("/") || basename(existing)}.md`);
 			} else if (/^https?:/.test(path)) {
 				if (baseUrl && path.startsWith(baseUrl)) {
 					report.push(`- **${page.title}**: Link auf Confluence-Seite, die nicht importiert wurde: \`${href}\``);

@@ -127,6 +127,17 @@ describe("help content pipeline", () => {
 			expect(out).toContain("<p>Danach</p>");
 		});
 
+		it("should resolve images, links and callouts inside raw HTML tables", () => {
+			const out = html(
+				'<table><tr><td><img src="../assets/shot.png" alt="Tabelle"><a href="a.md">A</a><blockquote><p>[!NOTE]</p><p>Hinweis</p></blockquote></td></tr></table>'
+			);
+			expect(out).toMatch(/^<div class="help-table"><table>/);
+			expect(out).toMatch(/<img src="@help-asset:assets\/shot\.png" alt="Tabelle" width="800" height="500"/);
+			expect(out).toContain('href="/help/articles/demo/a"');
+			expect(out).toContain('<div class="help-callout help-callout--note"');
+			expect(out).not.toContain("[!NOTE]");
+		});
+
 		it("should keep the start number of a list", () => {
 			expect(html("::: nebeneinander\n3. Drei\n4. Vier\n:::")).toContain('<ol start="3">');
 		});
@@ -223,6 +234,23 @@ describe("help content pipeline", () => {
 			dir = mkdtempSync(join(tmpdir(), "help-import-"));
 		});
 		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+		it("should link to articles imported earlier by their Confluence page id", () => {
+			const outDir = join(dir, "de");
+			mkdirSync(join(outDir, "alt"), { recursive: true });
+			writeFileSync(
+				join(outDir, "alt/vorhanden.md"),
+				'---\ntitle: Vorhanden\nsource:\n  system: confluence\n  pageId: "4242"\n---\n\nText\n'
+			);
+			convertConfluenceExport({
+				exportDir: join(__dirname, "__fixtures__/confluence-export"),
+				outDir,
+				baseUrl: "https://docs.example.org",
+				date: "2026-01-01",
+			});
+			const md = readFileSync(join(outDir, "lernen-im-team/teams-erstellen.md"), "utf8");
+			expect(md).toContain("](../alt/vorhanden.md)");
+		});
 
 		it("should convert an HTML space export into valid help content", () => {
 			const outDir = join(dir, "de");

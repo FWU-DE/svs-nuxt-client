@@ -45,6 +45,14 @@ describe("help content plugin", () => {
 		expect(index).toContain('"raeume/a": () => import("virtual:help-content/de/article/raeume/a")');
 	});
 
+	it("should import tile pictures of articles as URLs in the index", () => {
+		write("de/assets/rolle.png", "png");
+		write("de/raeume/c.md", "---\ntitle: C\nimage: ../assets/rolle.png\n---\n\nText\n");
+		const index = createHelpContentModules(dir).load("\0virtual:help-content/de")!;
+		expect(index).toContain(`import image0 from ${JSON.stringify(`${join(dir, "de/assets/rolle.png")}?url`)}`);
+		expect(index).toContain('"image":image0');
+	});
+
 	it("should put the synonyms into the index", () => {
 		write("de/_synonyms.yml", "bbb: [BigBlueButton]\n");
 		const index = createHelpContentModules(dir).load("\0virtual:help-content/de")!;

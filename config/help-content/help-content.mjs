@@ -142,6 +142,15 @@ const inlineThemedSvg = (svg, alt) =>
 		.replace(/<svg\b/, `<svg class="help-themed-svg" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"`)
 		.trim();
 
+/** @param {string} value */
+const decodeEntities = (value) =>
+	value
+		.replace(/&amp;/g, "&")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">");
+
 /** a paragraph (or the "text" block of a list item) that only holds images and line breaks */
 const isImageParagraph = (/** @type {any} */ token) =>
 	(token.type === "paragraph" || token.type === "text") &&
@@ -230,6 +239,23 @@ const createMarked = (ctx) => {
 		return href;
 	};
 
+	/** @param {string} href @param {string | null | undefined} title @param {string} text */
+	const renderImage = (href, title, text) => {
+		// "*.theme.svg" is inlined, so it picks up the theme colours of the page (see README)
+		if (href.endsWith(".theme.svg") && !/^([a-z]+:|\/)/i.test(href)) {
+			const file = resolve(dirname(ctx.articleFile), decodeURI(href));
+			if (existsSync(file)) return inlineThemedSvg(readFileSync(file, "utf8"), text);
+			ctx.missing.push(href);
+		}
+		const url = resolveHref(href);
+		const local = url.startsWith("@help-asset:") ? resolve(dirname(ctx.articleFile), decodeURI(href)) : undefined;
+		const size = local ? readImageSize(local) : undefined;
+		const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
+		// small pictures (symbols like "⋮" inside a sentence) stay in the line of text
+		const inline = size && Math.max(size.width, size.height) <= INLINE_ICON_MAX_SIZE ? ' class="help-inline-icon"' : "";
+		return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions}${inline} loading="lazy" decoding="async">`;
+	};
+
 	marked.use({ extensions: [sideBySideExtension] });
 	marked.use({
 		renderer: {
@@ -274,20 +300,31 @@ const createMarked = (ctx) => {
 				return `<a ${attrs.join(" ")}>${this.parser.parseInline(tokens)}</a>`;
 			},
 			image({ href, title, text }) {
-				// "*.theme.svg" is inlined, so it picks up the theme colours of the page (see README)
-				if (href.endsWith(".theme.svg") && !/^([a-z]+:|\/)/i.test(href)) {
-					const file = resolve(dirname(ctx.articleFile), decodeURI(href));
-					if (existsSync(file)) return inlineThemedSvg(readFileSync(file, "utf8"), text);
-					ctx.missing.push(href);
-				}
-				const url = resolveHref(href);
-				const local = url.startsWith("@help-asset:") ? resolve(dirname(ctx.articleFile), decodeURI(href)) : undefined;
-				const size = local ? readImageSize(local) : undefined;
-				const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
-				// small pictures (symbols like "⋮" inside a sentence) stay in the line of text
-				const inline =
-					size && Math.max(size.width, size.height) <= INLINE_ICON_MAX_SIZE ? ' class="help-inline-icon"' : "";
-				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions}${inline} loading="lazy" decoding="async">`;
+				return renderImage(href, title, text);
+			},
+			html({ text }) {
+				// raw HTML from the import (complex tables): treat its images and links like Markdown ones
+				const attr = (/** @type {string} */ tag, /** @type {string} */ name) =>
+					new RegExp(`\\s${name}="([^"]*)"`, "i").exec(tag)?.[1] ?? "";
+				const out = text
+					.replace(/<img\b[^>]*>/gi, (tag) =>
+						renderImage(decodeEntities(attr(tag, "src")), decodeEntities(attr(tag, "title")) || null, attr(tag, "alt"))
+					)
+					.replace(
+						/(<a\b[^>]*\shref=")([^"]*)(")/gi,
+						(_, before, href, after) => `${before}${resolveHref(decodeEntities(href))}${after}`
+					);
+				const labels = CALLOUT_LABELS[/** @type {keyof typeof CALLOUT_LABELS} */ (ctx.locale)] ?? CALLOUT_LABELS.de;
+				const withCallouts = out.replace(
+					/<blockquote>\s*<p>\[!(\w+)\]\s*<\/p>([\s\S]*?)<\/blockquote>/gi,
+					(match, marker, inner) => {
+						const type = marker.toLowerCase();
+						if (!CALLOUT_TYPES.includes(/** @type {any} */ (type))) return match;
+						const label = labels[/** @type {keyof typeof labels} */ (type)];
+						return `<div class="help-callout help-callout--${type}" data-callout="${type}"><p class="help-callout__title">${label}</p>${inner}</div>`;
+					}
+				);
+				return /^\s*<table\b/i.test(withCallouts) ? `<div class="help-table">${withCallouts}</div>\n` : withCallouts;
 			},
 			table(token) {
 				// wrap tables so they can scroll horizontally on small screens
@@ -446,6 +483,7 @@ export const parseArticle = (file, localeDir) => {
 		status: data.status ? String(data.status) : null,
 		translation: data.translation ? String(data.translation) : null,
 		source: data.source ?? null,
+		image: cardImage(data.image, file, missing),
 		html,
 		text: htmlToText(html),
 		sections: splitSections(html, headings),
@@ -504,6 +542,21 @@ export const readSynonyms = (localeDir, problems = []) => {
 		synonyms[word] = list.map((v) => v.trim());
 	}
 	return synonyms;
+};
+
+/**
+ * `image:` in the frontmatter: a picture for the article's tile on the start page (e.g. the role avatars of
+ * "Erste Schritte"). Returns the absolute file, or null.
+ * @param {unknown} value
+ * @param {string} articleFile
+ * @param {string[]} missing
+ */
+const cardImage = (value, articleFile, missing) => {
+	if (!value) return null;
+	const file = resolve(dirname(articleFile), String(value));
+	if (existsSync(file)) return file;
+	missing.push(String(value));
+	return null;
 };
 
 /**
