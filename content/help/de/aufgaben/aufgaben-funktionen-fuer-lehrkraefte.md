@@ -64,7 +64,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    Aufgabenstellung
 
-   Nutzen Sie den Texteditor, um Ihre Aufgabenstellung hier einzugeben. Wie Sie den Texteditor verwenden, erfahren Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=123409350).
+   Nutzen Sie den Texteditor, um Ihre Aufgabenstellung hier einzugeben. Wie Sie den Texteditor verwenden, erfahren Sie [hier](../hilfreiche-funktionen/texteditor.md).
 
    Termine
 
@@ -141,7 +141,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    Sie können Ihren Kommentar auch direkt hier bearbeiten.
 
-   Welche Funktionen es im Texteditor gibt, erfahren Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=123409350).
+   Welche Funktionen es im Texteditor gibt, erfahren Sie [hier](../hilfreiche-funktionen/texteditor.md).
 
    Klicken Sie auf **Speichern und Abschicken.**
 

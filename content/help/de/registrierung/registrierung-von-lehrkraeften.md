@@ -28,7 +28,7 @@ Um die Cloud nutzen zu können, müssen Sie als *Lehrkraft* im Registrierungsp
 > [!WARNING]
 > **Voraussetzungen**
 >
-> Damit Lehrkräfte den Registrierungsprozess vornehmen können, müssen sie zuerst einen Registrierungscode von ihrem Schul-Admin erhalten. Wie dieser erstellt wird, erfahren Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=170596471).
+> Damit Lehrkräfte den Registrierungsprozess vornehmen können, müssen sie zuerst einen Registrierungscode von ihrem Schul-Admin erhalten. Wie dieser erstellt wird, erfahren Sie [hier](einverstaendnis-einholen.md).
 
 1. Der:ie Admin der Schule verschickt über die Cloud einen **Registrierungslink** per Email oder teilt Ihnen diesen per QR-Code mit.
 

@@ -27,6 +27,8 @@ export type HelpArticle = {
 	fallbackLocale?: string;
 	/** translated automatically (frontmatter `translation: machine`), shown with a hint */
 	machineTranslated?: boolean;
+	/** URL of the tile picture on the start page (frontmatter `image`), e.g. a role avatar */
+	image?: string;
 };
 
 export type HelpCategory = {

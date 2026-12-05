@@ -42,7 +42,7 @@ Diese Seite beschreibt, wie Sie Ihr eigenes Passwort verwalten und wie Sie in de
 
     ***✅  Wie erstelle ich ein sicheres Passwort?***
 
-    [**DIESER LEITFADEN**](https://docs.dbildungscloud.de/x/AwdsHQ) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.
+    [**DIESER LEITFADEN**](../hilfreiche-funktionen/leitfaden-sichere-passwoerter-erstellen.md) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.
 
     ![](../assets/13828806/pw_sus-settings2.png)
 
@@ -67,7 +67,7 @@ Diese Seite beschreibt, wie Sie Ihr eigenes Passwort verwalten und wie Sie in de
 
     ***✅  Wie erstelle ich ein sicheres Passwort?***
 
-    [**DIESER LEITFADEN**](https://docs.dbildungscloud.de/x/AwdsHQ) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.
+    [**DIESER LEITFADEN**](../hilfreiche-funktionen/leitfaden-sichere-passwoerter-erstellen.md) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.
 
     ![](../assets/13828806/pw_recovery_neues-pw.png)
 
@@ -105,4 +105,4 @@ Diese Seite beschreibt, wie Sie Ihr eigenes Passwort verwalten und wie Sie in de
 
 ## 🔐 Wie erstelle ich ein sicheres Passwort?
 
-[**➡️ DIESER LEITFADEN**](https://docs.dbildungscloud.de/x/AwdsHQ) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.
+[**➡️ DIESER LEITFADEN**](../hilfreiche-funktionen/leitfaden-sichere-passwoerter-erstellen.md) erklärt, wie man ganz einfach ein starkes Passwort erstellen kann.

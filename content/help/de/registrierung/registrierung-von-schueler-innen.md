@@ -42,7 +42,7 @@ Um die Cloud nutzen zu können, müssen *Schüler:innen* oder gegebenfalls ihr
 > [!WARNING]
 > **Voraussetzungen**
 >
-> Damit Schüler:innen mit oder ohne ihren Eltern den Registrierungsprozess vornehmen können, müssen sie zuerst einen Registrierungscode von ihrem Schul-Admin erhalten haben. Wie dieser erstellt wird, erfahren Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=170596471).
+> Damit Schüler:innen mit oder ohne ihren Eltern den Registrierungsprozess vornehmen können, müssen sie zuerst einen Registrierungscode von ihrem Schul-Admin erhalten haben. Wie dieser erstellt wird, erfahren Sie [hier](einverstaendnis-einholen.md).
 
 1. Der:ie Admin der Schule verschickt per Email oder verteilt als QR-Code einen **Registrierungslink**.
 

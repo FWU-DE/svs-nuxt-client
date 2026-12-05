@@ -30,8 +30,8 @@ Auf die wesentlichen Funktionen gehen wir hier kurz ein:
 
     Hier gibt es nun zwei Optionen:
 
-    1. [Nutzer:innen per CSV-Datei importieren](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=56655925)
-    2. [Nutzer:innen manuell anlegen](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=13828666)
+    1. [Nutzer:innen per CSV-Datei importieren](../registrierung/csv-datei-erstellen.md)
+    2. [Nutzer:innen manuell anlegen](../registrierung/nutzer-innen-per-csv-import-hinzufuegen.md)
 2. ## Suchfunktion
 
     Die Suchfunktion dient dazu, einzelne Personen schnell wiederzufinden und zu bearbeiten.

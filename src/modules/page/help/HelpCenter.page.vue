@@ -107,8 +107,29 @@
 				<!-- category overview -->
 				<section v-else data-testid="help-category-overview">
 					<VRow>
-						<VCol v-for="c in visibleCategories" :key="c.id" cols="12" md="6">
-							<VCard variant="outlined" class="h-100" :data-testid="`help-category-${c.id}`">
+						<VCol v-for="c in visibleCategories" :key="c.id" cols="12" :md="hasTiles(c.id) ? 12 : 6">
+							<!-- a category whose articles all have a picture (e.g. "Erste Schritte" per role) is shown as tiles -->
+							<section v-if="hasTiles(c.id)" class="help-tiles" :data-testid="`help-category-${c.id}`">
+								<h2 class="text-h6 mb-1" :lang="c.fallbackLocale">{{ c.title }}</h2>
+								<p v-if="c.description" class="text-body-2 text-medium-emphasis mb-3" :lang="c.fallbackLocale">
+									{{ c.description }}
+								</p>
+								<ul class="help-tiles__list">
+									<li v-for="a in articlesOf(c.id)" :key="a.id">
+										<VCard
+											variant="outlined"
+											class="help-tile h-100"
+											:to="articleLink(a.id)"
+											:lang="a.fallbackLocale"
+											:data-testid="`help-article-link-${a.id}`"
+										>
+											<img :src="a.image" alt="" class="help-tile__image" width="96" height="96" />
+											<span class="help-tile__title">{{ a.title }}</span>
+										</VCard>
+									</li>
+								</ul>
+							</section>
+							<VCard v-else variant="outlined" class="h-100" :data-testid="`help-category-${c.id}`">
 								<VCardItem>
 									<template #prepend>
 										<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="28" />
@@ -189,6 +210,11 @@ const visibleCategories = computed(() =>
 	store.categories.filter((c) => (!category.value || c.id === category.value) && articlesOf(c.id).length > 0)
 );
 
+const hasTiles = (categoryId: string) => {
+	const articles = articlesOf(categoryId);
+	return articles.length > 0 && articles.every((a) => a.image);
+};
+
 const articleLink = (id: string, sectionId?: string) => `/help/articles/${id}${sectionId ? `#${sectionId}` : ""}`;
 
 onMounted(() => store.ensureLoaded());
@@ -206,5 +232,33 @@ useTitle(buildPageTitle(t("pages.help.title")));
 <style lang="scss" scoped>
 .help-page-width {
 	max-width: 1200px;
+}
+
+.help-tiles__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 1rem;
+	padding: 0;
+	list-style: none;
+}
+
+.help-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 1.25rem 1rem;
+	text-align: center;
+}
+
+.help-tile__image {
+	width: 96px;
+	height: 96px;
+	object-fit: contain;
+}
+
+.help-tile__title {
+	font-weight: 600;
+	line-height: 1.3;
 }
 </style>

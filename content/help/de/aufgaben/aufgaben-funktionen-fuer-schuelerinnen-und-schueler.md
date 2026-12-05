@@ -47,7 +47,7 @@ Als _Schülerin oder Schüler_ kannst Du die gestellten Aufgaben bearbeiten und 
 
    Du kannst die Aufgabe auch direkt hier bearbeiten.
 
-   Welche Funktionen es im Texteditor gibt, erfährst Du [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=123409350).
+   Welche Funktionen es im Texteditor gibt, erfährst Du [hier](../hilfreiche-funktionen/texteditor.md).
 
    Nach dem Bearbeiten der Aufgabe, klicke auf **Entwurf Speichern** und sobald die Abgabe an die Lehrkraft geschickt werden soll, klicke auf **Abgabe senden**.
 

@@ -15,11 +15,11 @@ source:
   url: https://docs.dbildungscloud.de/pages/viewpage.action?pageId=154189991
 ---
 
-- [Nutzer:innen manuell hinzufügen](https://docs.dbildungscloud.de/spaces/SCDOK/pages/13828662/Nutzer+innen+manuell+hinzuf%C3%BCgen)
-- [.csv-Datei erstellen](https://docs.dbildungscloud.de/spaces/SCDOK/pages/56655925/.csv-Datei+erstellen)
-- [Nutzer:innen per .csv-Import hinzufügen](https://docs.dbildungscloud.de/spaces/SCDOK/pages/13828666/Nutzer+innen+per+.csv-Import+hinzuf%C3%BCgen)
-- [System hinzufügen (z.B. LDAP)](https://docs.dbildungscloud.de/spaces/SCDOK/pages/13828868/System+hinzuf%C3%BCgen+z.B.+LDAP)
-- [Einverständnis einholen](https://docs.dbildungscloud.de/spaces/SCDOK/pages/170596471/Einverst%C3%A4ndnis+einholen)
+- [Nutzer:innen manuell hinzufügen](nutzer-innen-manuell-hinzufuegen.md)
+- [.csv-Datei erstellen](csv-datei-erstellen.md)
+- [Nutzer:innen per .csv-Import hinzufügen](nutzer-innen-per-csv-import-hinzufuegen.md)
+- [System hinzufügen (z.B. LDAP)](system-hinzufuegen-z-b-ldap.md)
+- [Einverständnis einholen](einverstaendnis-einholen.md)
 
 > [!TIP]
 > **Tutorials speichern und drucken**

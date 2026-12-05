@@ -65,7 +65,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    Aufgabenstellung
 
-   Nutzen Sie den Texteditor, um Ihre Aufgabenstellung hier einzugeben. Wie Sie den Texteditor verwenden, erfahren Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=123409350).
+   Nutzen Sie den Texteditor, um Ihre Aufgabenstellung hier einzugeben. Wie Sie den Texteditor verwenden, erfahren Sie [hier](../hilfreiche-funktionen/texteditor.md).
 
    Termine
 

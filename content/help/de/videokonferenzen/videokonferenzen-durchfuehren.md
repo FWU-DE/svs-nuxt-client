@@ -36,7 +36,7 @@ Die *Kurs-* oder *Teamleitung* kann Videokonferenzen einem [Team](videokonferenz
 >
 > Teams
 >
-> In Teams können die Rollen *Leiter:in*, *Admin* und *Eigentümer:in* Videokonferenzen starten. Lernende können nach Beginn teilnehmen. Weitere Informationen zu den Rollen innerhalb eines Teams erhalten Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=426313051).
+> In Teams können die Rollen *Leiter:in*, *Admin* und *Eigentümer:in* Videokonferenzen starten. Lernende können nach Beginn teilnehmen. Weitere Informationen zu den Rollen innerhalb eines Teams erhalten Sie [hier](../teams/teamrollen-und-berechtigungen.md).
 >
 > Räume
 >

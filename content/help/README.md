@@ -42,9 +42,12 @@ context: # Kontexthilfe: Schlüssel -> Abschnitt (~ = ganzer Artikel)
   rooms.create: raum-erstellen
 order: 1 # Reihenfolge innerhalb der Kategorie
 updated: 2026-12-01
+image: ../assets/erste-schritte/lehrer.webp # optional: Bild für die Kachel auf der Startseite
 ---
 
 Einleitung …
+
+Haben alle Artikel einer Kategorie ein `image`, zeigt die Startseite sie als Kacheln (z. B. „Erste Schritte“ je Rolle).
 
 ## Raum erstellen
 

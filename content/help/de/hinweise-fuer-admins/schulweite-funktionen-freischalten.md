@@ -55,6 +55,6 @@ Als *Admin* können Sie Videokonferenzen, die Chatfunktion und den Lern-Store f�
 
     Videokonferenzen freischalten
 
-    Nur wenn diese Funktion aktiviert ist, können in Teams und Kursen Videokonferenzen über BigBlueButton abgehalten werden. Weitere Informationen zur Verwendung von Videokonferenzen erhalten Sie [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=113651065).
+    Nur wenn diese Funktion aktiviert ist, können in Teams und Kursen Videokonferenzen über BigBlueButton abgehalten werden. Weitere Informationen zur Verwendung von Videokonferenzen erhalten Sie [hier](/help?category=videokonferenzen).
 
     ![](<../assets/102205394/SS Sichtbarkeit SchülerInnen.webp>)

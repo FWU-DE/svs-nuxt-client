@@ -38,6 +38,18 @@ describe("HelpCenterPage", () => {
 		expect(wrapper.find("[data-testid='help-category-verwaltung']").exists()).toBe(true);
 	});
 
+	it("should show a category whose articles all have pictures as tiles", async () => {
+		const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+		const content = helpTestContent();
+		content.articles.filter((a) => a.category === "raeume").forEach((a) => (a.image = "/avatar.png"));
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+		const { wrapper } = await setup();
+		const tiles = wrapper.find("[data-testid='help-category-raeume']");
+		expect(tiles.classes()).toContain("help-tiles");
+		expect(tiles.find("img").attributes("src")).toBe("/avatar.png");
+		expect(tiles.find("[data-testid='help-article-link-raeume/raum-anlegen']").text()).toContain("Einen Raum anlegen");
+	});
+
 	it("should show the role filter only to logged-in users", async () => {
 		const { wrapper } = await setup();
 		useAppStore().isLoggedIn = true;

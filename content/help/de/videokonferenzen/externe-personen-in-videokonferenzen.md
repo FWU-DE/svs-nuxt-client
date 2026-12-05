@@ -71,7 +71,7 @@ In Teams können wir auch externe Personen an Videokonferenzen teilhaben lassen.
 
     Sobald sich eine externe Person versucht einzuwählen, sehen Sie das unter "wartende Teilnehmer:innen".
 
-    Nun können Sie eine Nachricht für den Wartebereich verfassen und unter verschiedenen Möglichkeiten wählen, diese werden [hier](https://docs.dbildungscloud.de/pages/viewpage.action?pageId=218530464) näher erläutert.
+    Nun können Sie eine Nachricht für den Wartebereich verfassen und unter verschiedenen Möglichkeiten wählen, diese werden [hier](warteraum-von-videokonferenzen.md) näher erläutert.
 
     Sie **erlauben oder verweigern** den externen Personen nun den Zutritt.
 

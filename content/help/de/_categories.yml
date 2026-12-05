@@ -1,5 +1,9 @@
 # Reihenfolge, Titel und Icons der Kategorien auf der Hilfe-Startseite.
 # Der Schlüssel entspricht dem Ordnernamen unter content/help/de/.
+erste-schritte:
+  title: Erste Schritte
+  description: Der Einstieg für Lernende, Lehrkräfte, Admins und Schulleitungen
+  icon: start
 raeume:
   title: Räume
   description: Räume anlegen, Mitglieder einladen, Bereiche nutzen
@@ -21,22 +25,26 @@ probleme-beheben:
   description: Bekannte Fehler und Kontakt zum Support
   icon: problem
 kurse:
-  title: "Kurse"
-  description: ""
-  icon: help
+  title: Kurse
+  description: Kurse anlegen, bearbeiten, kopieren und archivieren
+  icon: course
 hinweise-fuer-admins:
-  title: "Hinweise für Admins"
-  description: ""
-  icon: help
+  title: Hinweise für Admins
+  description: Schulweite Einstellungen, LDAP, Migration und externe Tools
+  icon: admin-hints
 registrierung:
-  title: "Registrierung"
-  description: ""
-  icon: help
+  title: Registrierung
+  description: Nutzer:innen hinzufügen, Einwilligungen, Passwort und Login
+  icon: registration
 hilfreiche-funktionen:
-  title: "Hilfreiche Funktionen"
-  description: ""
-  icon: help
+  title: Hilfreiche Funktionen
+  description: Texteditor, Filter, QR-Codes, Sprache und sichere Passwörter
+  icon: tips
 videokonferenzen:
-  title: "Videokonferenzen"
-  description: ""
-  icon: help
+  title: Videokonferenzen
+  description: Videokonferenzen einrichten, durchführen und moderieren
+  icon: video
+teams:
+  title: Teams
+  description: Teamrollen, Berechtigungen und Teams verwalten
+  icon: team
