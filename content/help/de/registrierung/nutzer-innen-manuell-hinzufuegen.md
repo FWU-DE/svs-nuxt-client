@@ -59,7 +59,7 @@ Als *Admin* können Sie Lehrkräfte und Schüler:innen manuell der Cloud hinzu
 
     Schließen Sie mit **Hinzufügen** ab.
 
-    ### Wie geht es weiter?
+    ## Wie geht es weiter?
 
     Der/die Nutzer:in erhält per E-Mail einen Link, welcher zur Registrierungsseite der Cloud weiterleitet. Wie der Registrierungsprozess für Lehrkräfte und Schüler:innen abläuft, sehen Sie [hier](registrierung-von-schueler-innen.md).
 

@@ -53,7 +53,7 @@ Ihre erstellten Kurse können Sie bearbeiten, um
 
     Bestätigen Sie Ihre Änderungen, indem Sie auf **Änderungen speichern** klicken.
 
-    ### Hinweise zum Ausfüllen
+    ## Hinweise zum Ausfüllen
 
     Name des Kurses
 

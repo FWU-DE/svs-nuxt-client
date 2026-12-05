@@ -37,7 +37,7 @@ Wenn Sie die Funktion eingeschaltet haben, können die Kurs-Symbole frei bewegt 
 
 ## Ideen und Vorschläge zur besseren Sortierung (für Lehrkräfte)
 
-#### Kurse nach **Fächern** sortieren
+### Kurse nach **Fächern** sortieren
 
 Lehrkräfte unterrichten meist zwei bis drei Fächer in unterschiedlichen Klassen.
 
@@ -45,7 +45,7 @@ Eine Gruppierung in entsprechende Unterrichtsfächer kann hierbei hilfreich sein
 
 ![](../assets/178658305/04_1_goodpractice.png)
 
-#### Kurse nach **Klassen** sortieren
+### Kurse nach **Klassen** sortieren
 
 Viele Lehrkräfte unterrichten in der gleichen Klasse unterschiedliche Fächer.
 
@@ -55,7 +55,7 @@ Hier bietet sich eine Gruppierung nach Klassen an, um den Überblick zu behalten
 
 ![](../assets/178658305/04_2_goodpractice.png)
 
-#### Kurse nach **Themen** sortieren
+### Kurse nach **Themen** sortieren
 
 Einige Lehrkräfte bereiten ihre Kurse thematisch auf.
 

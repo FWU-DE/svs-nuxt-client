@@ -152,9 +152,8 @@ Einzelne Karten innerhalb von Bereichen können in einer Vollbildansicht geöffn
 
 Mit Doppelklick auf den Titel eines Abschnitts, kann dieser direkt bearbeitet werden.
 
-#### ℹ️ **Gut zu wissen**:
-
-Titel eines Abschnitts dürfen auch mehrere Zeilen haben und Sonderzeichen im Titel enthalten.
+> [!NOTE]
+> Titel eines Abschnitts dürfen auch mehrere Zeilen haben und Sonderzeichen im Titel enthalten.
 
 ![](../assets/270827606/spaltenboard1.gif)
 
@@ -166,9 +165,8 @@ Neue Abschnitte können mit Klick auf **\+ Abschnitt hinzufügen** hinzugefügt 
 
 Neue Karten innerhalb eines Abschnitts werden mit Klick auf das **Plus-Symbol** hinzugefügt.
 
-#### ℹ️ **Gut zu wissen**:
-
-Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
+> [!NOTE]
+> Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
 
 ![](<../assets/270827606/abschnitt und karte hinzufügen.webp>)
 
@@ -208,102 +206,101 @@ Mit Klick auf das Plus-Symbol erscheinen die beiden Optionen zum Hinzufügen von
 
 Klicken Sie nun auf **Datei** und wählen Sie dann die Datei aus, die Sie zur Karte hinzufügen möchten.
 
-#### ⚠️ **Gut zu wissen**:
-
-- Dateien, die Sie Karten hinzufügen, sind für alle Personen sichtbar, die auch Zugang zum Kurs haben.
-- Dateien eines Bereichs werden **nicht** zu den Kursdateien übertragen und sind nur im jeweiligen Bereich sichtbar.
-- Bilder können als Datei genauso wie z.B. pdf-Dateien eingefügt werden
-
-![](../assets/270827606/spaltenboard3.gif)
-
-### ❓ Welche Dateiformate kann ich in einen Bereich einfügen?
-
-Grundsätzlich kann jedes Dateiformat in einem Bereich hochgeladen und zum Download angeboten werden.
-
-Bilder und Videos werden auch visuell dargestellt und mit einer **Vorschau** versehen.
-
-Bilder können mit **Alternativtexten** versehen werden, um Personen mit Beeinträchtigungen zu helfen.
-
-ℹ️ Video- und Audiodateien können direkt in einem Bereich abgespielt werden.
-
-![](../assets/270827606/Spaltenboard-Features_11-23-2.gif)
-
----
-
-## Dateien in den Papierkorb verschieben
-
-Dateiordner innerhalb von Bereichen verfügen über eine Papierkorb-Funktion. Gelöschte Dateien werden nicht sofort unwiderruflich entfernt, sondern für sieben Tage zwischengespeichert. Innerhalb dieses Zeitraums können Inhalte über die Schaltfläche **„Wiederherstellen“** jederzeit zurückgeholt werden.
-
-Der Zugriff auf den Papierkorb ist für alle Personen möglich, die im jeweiligen Bereich über Bearbeitungsrechte verfügen.
-
-👉 Um gelöschte Dateien einzusehen, Klicken Sie im jeweiligen Dateiordner auf das **Papierkorb-Symbol**.
-
-💡 **Gut zu wissen:** Dateien im Papierkorb können auch manuell und sofort dauerhaft gelöscht werden, bevor die automatische Frist von sieben Tagen abläuft.
-
-![image](https://camo.githubusercontent.com/d1c6282460d0a0171503150da6070cc3ff849e73ef9aadeacb0e140beecb4633/68747470733a2f2f626c6f672e6462696c64756e6773636c6f75642e64652f636f6e74656e742f696d616765732f323032362f30352f626572656963685f666f6c6465722d747261736862696e2e706e67)
-
-![image](https://camo.githubusercontent.com/1502c9f23fb78db798cdcf212c3ae5ab9c8ef496a2515aa2240c4e0fa097d511/68747470733a2f2f626c6f672e6462696c64756e6773636c6f75642e64652f636f6e74656e742f696d616765732f323032362f30352f626572656963685f666f6c6465722d747261736862696e5f7265636f7665722e706e67)
-
----
-
-## Text formatieren
-
-Nach Doppelklick auf eine Karte kann der Text bearbeitet werden.
-
-Sobald ein Wort oder ein Textabschnitt markiert ist, öffnet sich das Kontextmenü.
-
-Mit Klick auf die **drei Punkte** werden zusätzliche Optionen angezeigt.
-
-Hier können z.B. Listen erstellt, Links eingefügt oder Texte mit Hintergrundfarben versehen werden.
-
-![](../assets/270827606/image2023-6-30_12-3-10.png)
-
----
-
-## Dynamische Links zu Themen oder Aufgaben
-
-Auf Karten können dynamische Links zu _**Themen**_, _**Aufgaben**_ oder anderen _**Kursen**_ eingefügt werden.
-
-💡Mit dynamischen Links bleiben die Verbindungen zwischen den Inhalten auch in kopierten oder geteilten Versionen erhalten.
-
-![](../assets/270827606/Link-element_03.png)
-
-In einer kleinen Vorschau wird hier dann sichtbar, wohin der Link führt.
-
-![](../assets/270827606/Link-element_04.png)
-
-> [!NOTE] **Was sind eigentlich dynamische Links?**
+> [!WARNING]
+> - Dateien, die Sie Karten hinzufügen, sind für alle Personen sichtbar, die auch Zugang zum Kurs haben.
+> - Dateien eines Bereichs werden **nicht** zu den Kursdateien übertragen und sind nur im jeweiligen Bereich sichtbar.
+> - Bilder können als Datei genauso wie z.B. pdf-Dateien eingefügt werden
 >
-> Dynamische Links sind spezielle Verknüpfungen, die ihr Ziel behalten, selbst wenn sie kopiert oder geteilt werden.
+> ![](../assets/270827606/spaltenboard3.gif)
 >
-> Wenn Sie beispielsweise innerhalb eines Kurses auf ein bestimmtes Thema verlinken und diesen Kurs kopieren, führt der Link im kopierten Kurs zum entsprechenden kopierten Thema und nicht zum ursprünglichen Thema im Originalkurs.
-
----
-
-## Direkte Links zu Karten bzw. Karten verlinken
-
-Jede Karte in einem Bereich erhält einen eigenen Link.
-
-Der Link bringt Nutzerinnen und Nutzer direkt zur verlinkten Karte.
-
-![](../assets/270827606/Deeplinks-Copy.webp)
-
-Die Karte wird beim Aufrufen des Links visuell hervorgehoben.
-
-![](../assets/270827606/Deeplinks-highlight.png)
-
-> [!TIP] **Tipp: Lernpfade erstellen!**
+> ### ❓ Welche Dateiformate kann ich in einen Bereich einfügen?
 >
-> Karten können mithilfe von Links zu anderen Karten miteinander verbunden werden, um eine übersichtliche Anordnung von Lerninhalten zu ermöglichen.
+> Grundsätzlich kann jedes Dateiformat in einem Bereich hochgeladen und zum Download angeboten werden.
 >
-> So werden die Lernenden Schritt für Schritt durch die Inhalte geführt, was das Lernerlebnis durch eine klare Struktur verbessert.
+> Bilder und Videos werden auch visuell dargestellt und mit einer **Vorschau** versehen.
 >
-> ![](../assets/270827606/Deeplinks-Lernpfad.webp)
-
----
-
-## Interaktive Übungen (H5P)
-
-Erstellen Sie in Bereichen Interaktive Selbstlernaufgaben und Übungen mithilfe von H5P.
+> Bilder können mit **Alternativtexten** versehen werden, um Personen mit Beeinträchtigungen zu helfen.
+>
+> ℹ️ Video- und Audiodateien können direkt in einem Bereich abgespielt werden.
+>
+> ![](../assets/270827606/Spaltenboard-Features_11-23-2.gif)
+>
+> ---
+>
+> ## Dateien in den Papierkorb verschieben
+>
+> Dateiordner innerhalb von Bereichen verfügen über eine Papierkorb-Funktion. Gelöschte Dateien werden nicht sofort unwiderruflich entfernt, sondern für sieben Tage zwischengespeichert. Innerhalb dieses Zeitraums können Inhalte über die Schaltfläche **„Wiederherstellen“** jederzeit zurückgeholt werden.
+>
+> Der Zugriff auf den Papierkorb ist für alle Personen möglich, die im jeweiligen Bereich über Bearbeitungsrechte verfügen.
+>
+> 👉 Um gelöschte Dateien einzusehen, Klicken Sie im jeweiligen Dateiordner auf das **Papierkorb-Symbol**.
+>
+> 💡 **Gut zu wissen:** Dateien im Papierkorb können auch manuell und sofort dauerhaft gelöscht werden, bevor die automatische Frist von sieben Tagen abläuft.
+>
+> ![image](https://camo.githubusercontent.com/d1c6282460d0a0171503150da6070cc3ff849e73ef9aadeacb0e140beecb4633/68747470733a2f2f626c6f672e6462696c64756e6773636c6f75642e64652f636f6e74656e742f696d616765732f323032362f30352f626572656963685f666f6c6465722d747261736862696e2e706e67)
+>
+> ![image](https://camo.githubusercontent.com/1502c9f23fb78db798cdcf212c3ae5ab9c8ef496a2515aa2240c4e0fa097d511/68747470733a2f2f626c6f672e6462696c64756e6773636c6f75642e64652f636f6e74656e742f696d616765732f323032362f30352f626572656963685f666f6c6465722d747261736862696e5f7265636f7665722e706e67)
+>
+> ---
+>
+> ## Text formatieren
+>
+> Nach Doppelklick auf eine Karte kann der Text bearbeitet werden.
+>
+> Sobald ein Wort oder ein Textabschnitt markiert ist, öffnet sich das Kontextmenü.
+>
+> Mit Klick auf die **drei Punkte** werden zusätzliche Optionen angezeigt.
+>
+> Hier können z.B. Listen erstellt, Links eingefügt oder Texte mit Hintergrundfarben versehen werden.
+>
+> ![](../assets/270827606/image2023-6-30_12-3-10.png)
+>
+> ---
+>
+> ## Dynamische Links zu Themen oder Aufgaben
+>
+> Auf Karten können dynamische Links zu _**Themen**_, _**Aufgaben**_ oder anderen _**Kursen**_ eingefügt werden.
+>
+> 💡Mit dynamischen Links bleiben die Verbindungen zwischen den Inhalten auch in kopierten oder geteilten Versionen erhalten.
+>
+> ![](../assets/270827606/Link-element_03.png)
+>
+> In einer kleinen Vorschau wird hier dann sichtbar, wohin der Link führt.
+>
+> ![](../assets/270827606/Link-element_04.png)
+>
+> > [!NOTE] **Was sind eigentlich dynamische Links?**
+> >
+> > Dynamische Links sind spezielle Verknüpfungen, die ihr Ziel behalten, selbst wenn sie kopiert oder geteilt werden.
+> >
+> > Wenn Sie beispielsweise innerhalb eines Kurses auf ein bestimmtes Thema verlinken und diesen Kurs kopieren, führt der Link im kopierten Kurs zum entsprechenden kopierten Thema und nicht zum ursprünglichen Thema im Originalkurs.
+>
+> ---
+>
+> ## Direkte Links zu Karten bzw. Karten verlinken
+>
+> Jede Karte in einem Bereich erhält einen eigenen Link.
+>
+> Der Link bringt Nutzerinnen und Nutzer direkt zur verlinkten Karte.
+>
+> ![](../assets/270827606/Deeplinks-Copy.webp)
+>
+> Die Karte wird beim Aufrufen des Links visuell hervorgehoben.
+>
+> ![](../assets/270827606/Deeplinks-highlight.png)
+>
+> > [!TIP] **Tipp: Lernpfade erstellen!**
+> >
+> > Karten können mithilfe von Links zu anderen Karten miteinander verbunden werden, um eine übersichtliche Anordnung von Lerninhalten zu ermöglichen.
+> >
+> > So werden die Lernenden Schritt für Schritt durch die Inhalte geführt, was das Lernerlebnis durch eine klare Struktur verbessert.
+> >
+> > ![](../assets/270827606/Deeplinks-Lernpfad.webp)
+>
+> ---
+>
+> ## Interaktive Übungen (H5P)
+>
+> Erstellen Sie in Bereichen Interaktive Selbstlernaufgaben und Übungen mithilfe von H5P.
 
 ![](../assets/270827606/Bereich-H5P-einf-gen-1.png)

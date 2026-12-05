@@ -35,7 +35,7 @@ Als *Admin* können Sie Videokonferenzen, die Chatfunktion und den Lern-Store f�
 
     Bestätigen Sie mit **Allgemeine Einstellungen speichern.**
 
-    ### Die Einstellungen im Detail
+    ## Die Einstellungen im Detail
 
     Sprache
 

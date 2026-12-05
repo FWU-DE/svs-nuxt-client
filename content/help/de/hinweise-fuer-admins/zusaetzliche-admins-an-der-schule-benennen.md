@@ -31,7 +31,7 @@ Der Support erstellt einen entsprechenden Account und benötigt dazu von Ihnen:
 
 * * *
 
-### Hinweis für Schulen der Schul-Cloud Brandenburg
+## Hinweis für Schulen der Schul-Cloud Brandenburg
 
 Ab Beginn des Schuljahres 2025/26 können Sie bzw. Ihre Schulleitung **nur noch über ZENSOS neue Admin-Konten registrieren**. Gehen Sie hierzu wie folgt vor:
 

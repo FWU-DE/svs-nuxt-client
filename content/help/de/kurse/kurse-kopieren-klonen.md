@@ -72,7 +72,7 @@ Mit der Funktion *Kurse kopieren* (klonen) können *Lehrkräfte* Kurse kopieren 
 
     ![](<../assets/21921821/SS Kopierergebnis.png>)
 
-5. ### Optional:
+5. ## Optional:
 
     Tauschen Sie abschließend in den Themen enthaltene, mit Nutzer:innendaten befüllte Tools (z.B. neXboard, Etherpad, GeoGebra) nachträglich manuell aus.
 

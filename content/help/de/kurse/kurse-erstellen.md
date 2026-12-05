@@ -29,7 +29,7 @@ Als *Lehrkraft* können Sie Kurse erstellen und diesen Klassen, Themen, Aufgaben
     ![](<../assets/13828241/Kurse erstellen 1.png>)
 2. Tragen Sie alle relevanten Daten für Ihren Kurs ein.
 
-    ### Hinweise zum Ausfüllen
+    ## Hinweise zum Ausfüllen
 
     Name des Kurses
 
@@ -64,7 +64,7 @@ Als *Lehrkraft* können Sie Kurse erstellen und diesen Klassen, Themen, Aufgaben
 
     Zum Fertigstellen Ihres Kurses klicken Sie auf **Kurs anlegen und Weiter.**
 
-    ### Hinweise zum Ausfüllen
+    ## Hinweise zum Ausfüllen
 
     Klasse(n)
 
