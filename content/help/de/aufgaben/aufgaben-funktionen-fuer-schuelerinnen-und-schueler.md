@@ -73,7 +73,7 @@ Aufgaben und Abgaben können auch ausgedruckt werden.
 
 2. Die Aufgabe öffnet sich.
 
-   Klicke auf das **Druckersymbol![](<../assets/424706507/Aufgabe drucken 3.webp>)**rechts.
+   Klicke auf das **Druckersymbol** ![Druckersymbol](<../assets/424706507/Aufgabe drucken 3.webp>) rechts.
 
    Das Druckformular des Browsers öffnet sich.
 

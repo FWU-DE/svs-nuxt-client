@@ -31,7 +31,7 @@ Bevor eine Videokonferenz in einem Team oder Kurs durchgeführt werden kann, mü
 
     ![](../assets/113652165/image2022-5-13_16-41-8.png)
 
-2. Klicken Sie auf die **drei Punkte![](<../assets/113652165/Videokonferenzen einrichten 6.webp>)** neben dem Namen Ihres Kurses.
+2. Klicken Sie auf die **drei Punkte** ![Symbol „drei Punkte“](<../assets/113652165/Videokonferenzen einrichten 6.webp>) neben dem Namen Ihres Kurses.
 
     Ein Drop-Down Menu öffnet sich.
 
@@ -51,7 +51,7 @@ Bevor eine Videokonferenz in einem Team oder Kurs durchgeführt werden kann, mü
 
     ![](<../assets/113652165/Videokonferenzen einrichten 5.png>)
 
-2. Klicken Sie auf die **drei Punkte![](<../assets/113652165/Videokonferenzen einrichten 6.webp>)** unter dem Namen Ihres Teams.
+2. Klicken Sie auf die **drei Punkte** ![Symbol „drei Punkte“](<../assets/113652165/Videokonferenzen einrichten 6.webp>) unter dem Namen Ihres Teams.
 
     Ein Drop-Down Menu öffnet sich.
 

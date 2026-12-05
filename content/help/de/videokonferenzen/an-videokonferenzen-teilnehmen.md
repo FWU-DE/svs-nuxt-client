@@ -56,7 +56,7 @@ Teilnehmende haben in Videokonferenzen folgende Möglichkeiten:
 
     Sie treten nun mit eingeschalteten Mikrofon der Videokonferenz bei.
 
-    Schalten Sie mit einem Klick auf **![](<../assets/154186057/An VC teilnehmen 01.png>)****das Mikrofon** aus, wenn Sie nicht reden.
+    Schalten Sie mit einem Klick auf ![Mikrofon-Symbol](<../assets/154186057/An VC teilnehmen 01.png>) **das Mikrofon** aus, wenn Sie nicht reden.
 
     Sie hören sich nicht sprechen
 

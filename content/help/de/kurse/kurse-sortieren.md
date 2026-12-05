@@ -82,7 +82,7 @@ Auch Aufgaben, die Teil dieser Kurse sind, werden so gleich mit sortiert.
 >
 > 1.  Klicken Sie an die Stelle, an der Sie ein Symbol einfügen wollen.
 > 2.  Drücken Sie die Tastenkombination:
->     1.  In Windows 10: \[ **Windows ![](../assets/178658305/image2022-1-21_17-43-55.png)**  \] + \[ **.** \]
+>     1.  In Windows 10: \[ **Windows** ![Windows-Taste](../assets/178658305/image2022-1-21_17-43-55.png) \] + \[ **.** \]
 >     2.  in MacOS: \[ **CTRL** \] + \[ **CMD** \] + \[ **Leertaste** \]
 > 3.  Suchen Sie nun das Symbol, das Sie verwenden wollen.
 > 4.  Sobald Sie das gewünschte Symbol oder Zeichen anklicken, erscheint es im Textfeld.

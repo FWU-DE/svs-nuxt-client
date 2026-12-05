@@ -44,7 +44,8 @@ const zoomed = ref<{ src: string; alt: string }>();
 /** wraps large images in a button, so they can be enlarged with mouse and keyboard */
 const addZoomButtons = () => {
 	for (const img of root.value?.querySelectorAll<HTMLImageElement>("img") ?? []) {
-		if (img.closest("a, button") || Number(img.getAttribute("width")) <= ZOOM_FROM) continue;
+		if (img.closest("a, button") || img.classList.contains("help-inline-icon")) continue;
+		if (Number(img.getAttribute("width")) <= ZOOM_FROM) continue;
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "help-image-zoom";
@@ -93,6 +94,8 @@ const onClick = (event: MouseEvent) => {
 .help-article-content {
 	line-height: 1.6;
 	max-width: 85ch;
+	// side-by-side blocks follow the width of the article area, not the window (also in the context help panel)
+	container: help-article / inline-size;
 
 	:deep(h2) {
 		font-size: 1.375rem;
@@ -132,6 +135,16 @@ const onClick = (event: MouseEvent) => {
 		margin: 0.5rem 0 1rem;
 	}
 
+	:deep(img.help-inline-icon) {
+		display: inline;
+		height: 1.5em;
+		width: auto;
+		margin: 0 0.15em;
+		border: 0;
+		border-radius: 0;
+		vertical-align: middle;
+	}
+
 	:deep(.help-image-zoom) {
 		display: block;
 		padding: 0;
@@ -149,6 +162,30 @@ const onClick = (event: MouseEvent) => {
 			outline-offset: 2px;
 			border-radius: 8px;
 		}
+	}
+
+	// "::: nebeneinander": text left, its screenshot right; stacked when the article area is narrow
+	:deep(.help-sbs-row) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 1.5rem;
+		margin-bottom: 0.5rem;
+	}
+
+	@container help-article (min-width: 640px) {
+		:deep(.help-sbs-row) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			align-items: start;
+		}
+
+		:deep(.help-sbs-media img),
+		:deep(.help-sbs-media .help-image-zoom) {
+			max-width: 100%;
+		}
+	}
+
+	:deep(.help-sbs-media p) {
+		margin-bottom: 0;
 	}
 
 	// themeable illustrations (*.theme.svg): colours follow the active theme

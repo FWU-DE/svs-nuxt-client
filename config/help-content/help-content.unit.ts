@@ -91,6 +91,53 @@ describe("help content pipeline", () => {
 		});
 	});
 
+	describe("side by side and inline symbols", () => {
+		let dir: string;
+		/** just the PNG header, enough for readImageSize */
+		const png = (width: number, height: number) => {
+			const b = Buffer.alloc(24);
+			b.write("\x89PNG\r\n\x1a\n", 0, "latin1");
+			b.writeUInt32BE(width, 16);
+			b.writeUInt32BE(height, 20);
+			return b;
+		};
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-sbs-"));
+			mkdirSync(join(dir, "de/demo"), { recursive: true });
+			mkdirSync(join(dir, "de/assets"));
+			writeFileSync(join(dir, "de/_categories.yml"), "demo:\n  title: Demo\n");
+			writeFileSync(join(dir, "de/assets/shot.png"), png(800, 500));
+			writeFileSync(join(dir, "de/assets/icon.png"), png(24, 24));
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+		const html = (body: string) => {
+			writeFileSync(join(dir, "de/demo/a.md"), `---\ntitle: A\n---\n\n${body}\n`);
+			return loadHelpContent({ contentDir: dir }).articles[0].html as string;
+		};
+
+		it("should put each step next to its screenshot", () => {
+			const out = html(
+				"::: nebeneinander\n1. Erst klicken\n\n   ![Dialog](../assets/shot.png)\n\n2. Fertig\n:::\n\nDanach"
+			);
+			expect(out).toContain('<div class="help-sbs"><ol>');
+			expect(out).toMatch(
+				/<li><div class="help-sbs-row"><div class="help-sbs-text"><p>Erst klicken<\/p>\s*<\/div><div class="help-sbs-media"><p><img[^>]*alt="Dialog"/
+			);
+			expect(out).toContain("<li><p>Fertig</p>");
+			expect(out).toContain("<p>Danach</p>");
+		});
+
+		it("should keep the start number of a list", () => {
+			expect(html("::: nebeneinander\n3. Drei\n4. Vier\n:::")).toContain('<ol start="3">');
+		});
+
+		it("should mark small images as symbols in the line of text", () => {
+			const out = html("Klicke auf ![Stift](../assets/icon.png) und dann\n\n![Dialog](../assets/shot.png)");
+			expect(out).toMatch(/<img[^>]*alt="Stift"[^>]*class="help-inline-icon"/);
+			expect(out).not.toMatch(/<img[^>]*alt="Dialog"[^>]*help-inline-icon/);
+		});
+	});
+
 	describe("synonyms", () => {
 		let dir: string;
 		beforeEach(() => {

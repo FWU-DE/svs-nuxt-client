@@ -34,7 +34,7 @@ Ihre erstellten Kurse können Sie bearbeiten, um
 
 2. Im Arbeitsbereich öffnet sich Ihr Kurs.
 
-    Klicken Sie auf die **drei Punkte** ![](<../assets/13828373/Kurse bearbeiten 4.webp>) hinter dem Namen Ihres Kurses.
+    Klicken Sie auf die **drei Punkte** ![Symbol „drei Punkte“](<../assets/13828373/Kurse bearbeiten 4.webp>) hinter dem Namen Ihres Kurses.
 
     Ein Drop-Down-Menü öffnet sich.
 

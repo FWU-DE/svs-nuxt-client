@@ -21,6 +21,7 @@ Wenn das Enddatum eines Kurszeitraumes in der Vergangenheit liegt, wird der Kurs
 
 * * *
 
+::: nebeneinander
 1. Klicken Sie in Ihrer Menü-Leiste auf **Kurse**.
 
     Die persönliche Kursübersicht öffnet sich.
@@ -31,7 +32,7 @@ Wenn das Enddatum eines Kurszeitraumes in der Vergangenheit liegt, wird der Kurs
 
     Klicken Sie auf den gewünschten Kurs.
 
-    ![](../assets/113641943/image2022-7-11_15-16-24.png)
+    ![Kursübersicht: Menüpunkt „Kurse“ und Schaltfläche „Alle Kurse“ sind markiert](../assets/113641943/image2022-7-11_15-16-24.png)
 
     > [!TIP]
     > Mit der Suchfunktion können Sie unter **Alle Kurse** auch nach Jahreszahlen suchen.
@@ -40,8 +41,9 @@ Wenn das Enddatum eines Kurszeitraumes in der Vergangenheit liegt, wird der Kurs
 
 2. Ihr archivierter Kurs öffnet sich.
 
-    Klicken Sie auf die **drei Punkte![](<../assets/113641943/archivierte Kurse 5.webp>)**neben dem Kurstitel.
+    Klicken Sie auf die **drei Punkte** ![Drei-Punkte-Symbol](<../assets/113641943/archivierte Kurse 5.webp>) neben dem Kurstitel.
 
     Es öffnet sich ein Menü mit weiteren Optionen.
 
-    ![](<../assets/113641943/archivierte Kurse 2.png>)
+    ![Geöffnetes Menü des archivierten Kurses „Physik 5b“ mit „Kurs bearbeiten/löschen“ und „Kurs duplizieren“](<../assets/113641943/archivierte Kurse 2.png>)
+:::

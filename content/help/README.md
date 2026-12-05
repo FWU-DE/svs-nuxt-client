@@ -78,7 +78,8 @@ Welcher Artikel/Abschnitt angezeigt wird, entscheidet die Redaktion über `conte
 ## Bilder
 
 - Bilder liegen unter `assets/` und brauchen immer einen Alternativtext: `![Was zu sehen ist](../assets/…/bild.webp)`. Pfade mit Leerzeichen in spitze Klammern: `![…](<../assets/…/mein bild.png>)`.
-- Angezeigt werden Bilder mit höchstens 520 × 480 px; größere lassen sich per Klick vergrößern.
+- Angezeigt werden Bilder mit höchstens 520 × 480 px; größere lassen sich per Klick vergrößern. Kleine Bilder bis 96 px (Symbole wie „⋮“) stehen in der Textzeile; der Alternativtext nennt dann das Symbol („Stiftsymbol“).
+- **Text und Bild nebeneinander** (Schritt-Anleitungen): den Abschnitt in `::: nebeneinander` … `:::` einschließen. Jeder Text steht dann links neben den Bildern, die ihm folgen, in Listen pro Schritt. Auf schmalen Flächen (auch in der Kontexthilfe) stehen Bild und Text untereinander. Beispiel: `de/kurse/archivierte-kurse.md`.
 - Vor dem Einchecken optimieren: `npm run help:optimize-images` (verkleinert alle Bilder unter `content/help/<sprache>/assets` und passt die Verweise in den Artikeln an; braucht ImageMagick, pngquant und gifsicle, fehlende Werkzeuge werden übersprungen).
 - **Themebare SVGs**: Einfache Screenshots (Navigation, Schaltflächen) können als `name.theme.svg` nachgebaut werden. Sie werden inline eingesetzt und folgen Theme und Dark Mode. Farben nur über die Klassen `help-svg-surface`, `-fg`, `-line`, `-primary`, `-primary-tint`, `-on-primary`, `-annotation`, `-annotation-fill`, keine festen Farbwerte, keine Skripte, keine `style`-Attribute. Beispiel: `de/assets/381583517/raeume-erstellen.theme.svg`. Details im [ADR 0001](../../docs/adr/0001-hilfebereich-markdown-statt-confluence.md).
 

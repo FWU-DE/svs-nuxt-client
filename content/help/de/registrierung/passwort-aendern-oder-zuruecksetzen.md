@@ -84,7 +84,7 @@ Diese Seite beschreibt, wie Sie Ihr eigenes Passwort verwalten und wie Sie in de
 2. Die Schüler:innenverwaltung öffnet sich.
 
     Um das Passwort einer Schülerin oder eines Schülers zurückzusetzen,
-    klicken Sie auf das **Stiftsymbol** ![](<../assets/13828806/Passwort 04.png>)auf der rechten Seite.
+    klicken Sie auf das **Stiftsymbol** ![Stiftsymbol](<../assets/13828806/Passwort 04.png>) auf der rechten Seite.
 
     ![](../assets/13828806/pw_admin-lul_pw-ändern.webp)
 3. Das Bearbeitungsfenster des Lernenden öffnet sich.

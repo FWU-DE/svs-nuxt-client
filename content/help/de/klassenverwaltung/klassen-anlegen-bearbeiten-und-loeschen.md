@@ -86,7 +86,7 @@ Sie können angelegte Klassen im Nachhinein bearbeiten.
 
 2. Die Klassenübersicht öffnet sich.
 
-   Klicken Sie auf das **Stiftsymbol![](<../assets/442991374/Klasse bearbeiten 4.webp>)****.**
+   Klicken Sie auf das **Stiftsymbol** ![Stiftsymbol](<../assets/442991374/Klasse bearbeiten 4.webp>).
 
    ![](<../assets/442991374/Klasse bearbeiten 2.png>)
 

@@ -29,7 +29,7 @@ Wenn Sie als *Lehrkraft* Ihre Kurse nicht mehr benötigen, können Sie sie lösc
 
 2. Im Arbeitsbereich öffnet sich Ihr Kurs.
 
-    Klicken Sie auf die **drei Punkte ![](<../assets/102204000/Kurse löschen 5.webp>)**  hinter dem Namen Ihres Kurses.
+    Klicken Sie auf die **drei Punkte** ![Symbol „drei Punkte“](<../assets/102204000/Kurse löschen 5.webp>) hinter dem Namen Ihres Kurses.
 
     Ein Drop-Down Menü öffnet sich.
 

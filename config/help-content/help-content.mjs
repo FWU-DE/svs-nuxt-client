@@ -29,6 +29,8 @@ const SNIPPET_DIR = "_snippets";
 const ASSET_DIR = "assets";
 const CATEGORIES_FILE = "_categories.yml";
 const SYNONYMS_FILE = "_synonyms.yml";
+/** images up to this size (px, both sides) are symbols inside the text, shown inline */
+const INLINE_ICON_MAX_SIZE = 96;
 
 const CALLOUT_TYPES = /** @type {const} */ (["note", "tip", "important", "warning", "caution"]);
 
@@ -140,6 +142,70 @@ const inlineThemedSvg = (svg, alt) =>
 		.replace(/<svg\b/, `<svg class="help-themed-svg" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"`)
 		.trim();
 
+/** a paragraph (or the "text" block of a list item) that only holds images and line breaks */
+const isImageParagraph = (/** @type {any} */ token) =>
+	(token.type === "paragraph" || token.type === "text") &&
+	Array.isArray(token.tokens) &&
+	token.tokens.some((/** @type {any} */ t) => t.type === "image") &&
+	token.tokens.every(
+		(/** @type {any} */ t) => t.type === "image" || t.type === "br" || (t.type === "text" && !t.text.trim())
+	);
+
+/**
+ * `::: nebeneinander` … `:::` puts text and its screenshot side by side: every run of text is followed by the
+ * images that come after it. In lists this happens per step. Narrow screens stack them (CSS container query).
+ * @type {import("marked").TokenizerAndRendererExtension}
+ */
+const sideBySideExtension = {
+	name: "sideBySide",
+	level: "block",
+	start: (src) => /^::: ?(nebeneinander|side-by-side)\b/m.exec(src)?.index,
+	tokenizer(src) {
+		const match = /^::: ?(?:nebeneinander|side-by-side)[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
+		if (!match) return undefined;
+		/** @type {any[]} */
+		const tokens = [];
+		this.lexer.blockTokens(match[1], tokens);
+		return { type: "sideBySide", raw: match[0], tokens };
+	},
+	renderer(token) {
+		/** @param {any[]} tokens @param {boolean} [loose] */
+		const rows = (tokens, loose = true) => {
+			/** @type {{ text: any[], media: any[] }[]} */
+			const groups = [];
+			for (const t of tokens) {
+				let group = groups.at(-1);
+				if (isImageParagraph(t)) {
+					if (!group) groups.push((group = { text: [], media: [] }));
+					group.media.push(t);
+				} else if (t.type === "list") {
+					groups.push({ text: [t], media: [] });
+				} else {
+					if (!group || group.media.length || group.text.at(-1)?.type === "list") {
+						groups.push((group = { text: [], media: [] }));
+					}
+					group.text.push(t);
+				}
+			}
+			return groups
+				.map(({ text, media }) => {
+					const textHtml = text.map((t) => (t.type === "list" ? list(t) : this.parser.parse([t], loose))).join("");
+					if (!media.length) return textHtml;
+					return `<div class="help-sbs-row"><div class="help-sbs-text">${textHtml}</div><div class="help-sbs-media">${this.parser.parse(media)}</div></div>\n`;
+				})
+				.join("");
+		};
+		/** @param {any} t */
+		const list = (t) => {
+			const tag = t.ordered ? "ol" : "ul";
+			const start = t.ordered && t.start !== 1 && t.start !== "" ? ` start="${t.start}"` : "";
+			const items = t.items.map((/** @type {any} */ item) => `<li>${rows(item.tokens, item.loose)}</li>\n`).join("");
+			return `<${tag}${start}>\n${items}</${tag}>\n`;
+		};
+		return `<div class="help-sbs">${rows(token.tokens)}</div>\n`;
+	},
+};
+
 /**
  * Creates a Marked instance whose output is tailored to the help center:
  * stable heading anchors, GitHub-style callouts, rewritten links and images.
@@ -164,6 +230,7 @@ const createMarked = (ctx) => {
 		return href;
 	};
 
+	marked.use({ extensions: [sideBySideExtension] });
 	marked.use({
 		renderer: {
 			heading({ tokens, depth, text }) {
@@ -217,7 +284,10 @@ const createMarked = (ctx) => {
 				const local = url.startsWith("@help-asset:") ? resolve(dirname(ctx.articleFile), decodeURI(href)) : undefined;
 				const size = local ? readImageSize(local) : undefined;
 				const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
-				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions} loading="lazy" decoding="async">`;
+				// small pictures (symbols like "⋮" inside a sentence) stay in the line of text
+				const inline =
+					size && Math.max(size.width, size.height) <= INLINE_ICON_MAX_SIZE ? ' class="help-inline-icon"' : "";
+				return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions}${inline} loading="lazy" decoding="async">`;
 			},
 			table(token) {
 				// wrap tables so they can scroll horizontally on small screens

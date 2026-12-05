@@ -161,7 +161,7 @@ Als _Lehrkraft_ können Sie Aufgaben und Abgaben drucken.
 
 2. Die Aufgabe öffnet sich.
 
-   Klicken sie auf das **Druckersymbol![](<../assets/424706478/Aufgabe drucken 3.webp>)**rechts.
+   Klicken sie auf das **Druckersymbol** ![Druckersymbol](<../assets/424706478/Aufgabe drucken 3.webp>) rechts.
 
    Das Druckformular Ihres Browsers öffnet sich.
 
@@ -192,7 +192,7 @@ Abgeschlossene Aufgaben können archiviert werden.
 
    Sie können den Vorgang wieder rückgängig machen.
 
-   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen![](<../assets/424706478/Aufgabe archivieren 4.webp>)**.
+   Klicken Sie dazu Sie auf das (...)-Symbol und auf **Wiederherstellen** ![Symbol „Wiederherstellen“](<../assets/424706478/Aufgabe archivieren 4.webp>).
 
    ![](../assets/424706478/image2022-5-13_16-29-19.png)
 

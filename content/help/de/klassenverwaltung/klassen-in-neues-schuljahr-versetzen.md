@@ -27,7 +27,7 @@ Zum Schuljahreswechsel können angelegte Klassen von _Admins_ und _Lehrkräften
 
 2. Es öffnet sich die Klassenübersicht.
 
-   Um eine Klasse nun ins nächste Schuljahr zu versetzen, klicken Sie auf das **Pfeilsymbol![](<../assets/442991388/Klassen versetzen 3.webp>)**der entsprechenden Klasse.
+   Um eine Klasse nun ins nächste Schuljahr zu versetzen, klicken Sie auf das **Pfeilsymbol** ![Pfeilsymbol](<../assets/442991388/Klassen versetzen 3.webp>) der entsprechenden Klasse.
 
    ![](<../assets/442991388/Klassen versetzen 2.png>)
 
