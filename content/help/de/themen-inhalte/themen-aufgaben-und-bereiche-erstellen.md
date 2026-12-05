@@ -79,16 +79,14 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    Setzen Sie hier ein Häkchen, können Ihre Schüler:innen die Antworten der anderen Klassenkamerad:innen sehen.
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Dateien hochladen**
    >
    > Um Dateien an eine neu erstellte Aufgabe zu hängen, muss diese zuerst gespeichert werden.
    >
    > Nach dem Speichern bzw. Anlegen der Aufgabe wird auch der Anhang gemeinsam mit der Aufgabe gespeichert.
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Weitere Tutorials**
    >
    > Eine genaue Anleitung zum Erstellen der Inhalte sowie weitere nützliche Tipps finden Sie [hier](themen-einfuegen-teilen-importieren-und-kopieren.md).
@@ -107,8 +105,7 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    ![](<../assets/424706075/Inhalt in Themen hinzufügen.webp>)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Weitere Tutorials**
    >
    > Genauere Informationen dazu, wie Sie Ihrem Thema Inhalte hinzufügen können, erhalten Sie unter [Inhalte in Themen einfügen](themen-einfuegen-teilen-importieren-und-kopieren.md).
@@ -125,6 +122,5 @@ Als _Lehrkraft_ können Sie Unterrichtseinheiten oder -stunden als Themen oder B
 
    ![](../assets/424706075/Bereich-erstellen-2.gif)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > Es lassen sich mehrere verschiedene Bereiche in einem Kurs hinzufügen.

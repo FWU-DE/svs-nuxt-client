@@ -61,6 +61,19 @@ describe("help content plugin", () => {
 		expect(b).toContain("Text B");
 	});
 
+	it("should resolve images whose file name contains spaces", () => {
+		write("de/assets/mit leerzeichen.png", "png");
+		write("de/raeume/c.md", "---\ntitle: C\n---\n\n![Bild](<../assets/mit leerzeichen.png>)\n");
+		const code = createHelpContentModules(dir).load("\0virtual:help-content/de/article/raeume/c")!;
+		// run the module: imports become fixed URLs, "export default" becomes the return value
+		const body = code
+			.replace(/import (asset\d+) from .*;/g, (_, name) => `const ${name} = "/bundled/${name}.png";`)
+			.replace("export default", "return");
+		const html = new Function(body)() as string;
+		expect(html).toContain('src="/bundled/asset0.png"');
+		expect(html).not.toContain("@help-asset:");
+	});
+
 	describe("fallback to the default language", () => {
 		beforeEach(() => {
 			rmSync(join(dir, "en/raeume/b.md")); // not translated

@@ -57,8 +57,7 @@ Präsentieren Sie in einer Videokonferenz, empfiehlt es sich die verwendeten Mat
 
     ![](<../assets/170594138/In VC präsentieren 02.png>)
 
-2. > \[!CAUTION\]
-    >
+2. > [!CAUTION]
     > **Fertigstellen=Publizieren**
     >
     > Auch wenn sich die Präsentator:innen ändern, bleiben die hochgeladenen Dateien erhalten, bis die Videokonferenz beendet wird.
@@ -176,8 +175,7 @@ Geteilte Notizen können jetzt in eine Präsentation umgewandelt oder ans Whiteb
 
     ![](<../assets/170594138/In VC präsentieren 11.png>)
 
-    > \[!NOTE\]
-    >
+    > [!NOTE]
     > **Gut zu wissen**
     >
     > 💡 In einer Videokonferenz können Sie seit dem letzten Update auf Umfragen aus Notizen oder der Präsentation selbst heraus erstellen lassen.

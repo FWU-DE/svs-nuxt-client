@@ -47,8 +47,7 @@ Mit Umfragen können die Schüler:innen aktiviert oder auch einfach zu verschied
 
     ![](../assets/123409850/image2021-8-18_17-55-22.png)
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > **Benutzerdefinierte Umfragen**
     >
     > Es lassen sich mit der Version 2.6 auch benutzerdefinierte Umfrage erstellen. Die Anleitung befindet sich unten.

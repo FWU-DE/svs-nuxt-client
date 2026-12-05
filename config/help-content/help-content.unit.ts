@@ -66,7 +66,7 @@ describe("help content pipeline", () => {
 			);
 			writeFileSync(
 				join(dir, "de/demo/bilder.md"),
-				'---\ntitle: Bilder\n---\n\n![Schaltfläche "Erstellen"](../assets/knopf.theme.svg)\n\n![Fehlt](../assets/fehlt.png)\n\n![](<../assets/ohne klammer.png)\n'
+				'---\ntitle: Bilder\n---\n\n![Schaltfläche "Erstellen"](../assets/knopf.theme.svg)\n\n![Fehlt](../assets/fehlt.png)\n\n![](<../assets/ohne klammer.png)\n\n> \\[!NOTE\\]\n> Escaped\n'
 			);
 		});
 		afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -86,6 +86,7 @@ describe("help content pipeline", () => {
 			expect(errors).toEqual([
 				expect.stringContaining("schließende spitze Klammer fehlt"),
 				expect.stringContaining("Datei nicht gefunden: ../assets/fehlt.png"),
+				expect.stringContaining("Hinweis-Markierung [!NOTE] wird als Text angezeigt"),
 			]);
 		});
 	});
@@ -166,6 +167,9 @@ describe("help content pipeline", () => {
 			expect(md).toContain('pageId: "1002"');
 			expect(md).toContain("## Team anlegen");
 			expect(md).toContain("> [!WARNING]");
+			// also callouts inside list items keep an unescaped marker
+			expect(md).toMatch(/^3\. > \[!\w+\]\n/m);
+			expect(md).not.toContain("\\[!");
 			expect(md).toContain("| Rolle | Darf |");
 			expect(md).toContain("### Was ist ein Team?");
 			expect(md).toContain("](../assets/1002/screenshot.png)");

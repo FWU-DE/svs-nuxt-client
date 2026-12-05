@@ -44,8 +44,7 @@ Auf die wesentlichen Funktionen gehen wir hier kurz ein:
 
     Die Groß- und Kleinschreibung spielt bei der Suche keine Rolle.
 
-    > \[!TIP\]
-    >
+    > [!TIP]
     > Die Suchfunktion unterstützt auch ähnliche Schreibweisen, sodass auch kleinere Tippfehler oder Schreibweisen zu den richtigen Suchergebnissen führen können.
 
 3. ## Filterfunktion

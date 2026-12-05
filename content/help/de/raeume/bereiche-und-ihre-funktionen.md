@@ -56,8 +56,7 @@ Unterrichtssequenzen und Wochenpläne lassen sich mit einspaltigen und mehrspalt
 
    ![](../assets/270827606/Bereich-erstellen-2.gif)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Mehrere Bereiche anlegen**
    >
    > Bereiche können, ähnlich wie andere Lerninhalte, auch mehrfach angelegt oder kopiert werden.

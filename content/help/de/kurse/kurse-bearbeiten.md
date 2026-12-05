@@ -42,8 +42,7 @@ Ihre erstellten Kurse können Sie bearbeiten, um
 
     ![](../assets/13828373/image2022-12-28_11-51-19.png)
 
-3. > \[!CAUTION\]
-    >
+3. > [!CAUTION]
     > **Fertigstellen = Publizieren**
     >
     > Wenn Sie bei den Erstellungen Klassen oder Schüler:innen hinzugefügt haben, können Ihre Schüler:innen diese Änderungen nach dem Abschließen sehen.

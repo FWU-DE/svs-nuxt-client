@@ -27,8 +27,7 @@ Der Login dient zur Anmeldung in der Cloud.
 
     ![](<../assets/13828427/Login 01.png>)
 
-    > \[!NOTE\]
-    >
+    > [!NOTE]
     > **Wie erhalte ich meine Anmeldedaten?**
     >
     > Administrator:innen

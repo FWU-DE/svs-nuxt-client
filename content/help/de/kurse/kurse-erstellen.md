@@ -55,8 +55,7 @@ Als *Lehrkraft* können Sie Kurse erstellen und diesen Klassen, Themen, Aufgaben
 
     ![](<../assets/13828241/Kurse erstellen 2.png>)
 
-3. > \[!CAUTION\]
-    >
+3. > [!CAUTION]
     > **Fertigstellen = Publizieren**
     >
     > Sobald Sie den Kurs fertiggestellt haben, erscheint er in Ihrer Kursübersicht, in Ihrer Übersicht und in Ihrem Terminkalender. Ihre Schüler:innen können den Kurs nun ebenfalls sehen, wenn Sie bei der Kurserstellung Klassen oder Schüler:innen hinzugefügt haben.

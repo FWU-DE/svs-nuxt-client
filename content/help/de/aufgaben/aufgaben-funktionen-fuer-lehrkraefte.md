@@ -78,8 +78,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    Setzen Sie hier ein Häkchen, können Ihre Schüler:innen die Antworten der anderen Klassenkamerad:innen sehen.
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Dateien hochladen**
    >
    > Um Dateien an eine neu erstellte Aufgabe zu hängen, muss diese zuerst gespeichert werden.
@@ -88,8 +87,7 @@ Als _Lehrkraft_ können Sie Ihrem Kurs Aufgaben hinzufügen, die Ihre Schüler:i
 
    ![](../assets/424706478/image2022-5-13_15-58-38.png)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Weitere Tutorials**
    >
    > Wie Ihre Schüler:innen diese Aufgabe sehen und bearbeiten können, erfahren Sie [hier](aufgaben-funktionen-fuer-schuelerinnen-und-schueler.md).
@@ -114,8 +112,7 @@ Als _Lehrkraft_ können Sie die abgegebenen Aufgaben Ihrer Schüler:innen einseh
 
    ![](<../assets/424706478/Aufgaben bewerten 2.png>)
 
-3. > \[!CAUTION\]
-   >
+3. > [!CAUTION]
    > **Fertigstellen = Publizieren**
    >
    > Diese Bewertung ist für Ihre Schüler:innen sichtbar. Nähere Informationen dazu finden Sie [hier](aufgaben-funktionen-fuer-schuelerinnen-und-schueler.md).
@@ -186,8 +183,7 @@ Abgeschlossene Aufgaben können archiviert werden.
 
    ![](../assets/424706478/image2022-5-13_16-25-5.png)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Gut zu wissen**
    >
    > Die Archivierung der Aufgabe hat keine Auswirkung auf die Schüler:innenansicht! Für Ihre Schüler:innen bleibt die Aufgabe im Ordner "gestellte Aufgaben" bestehen. Sie können sie trotzdem bis zum Abgabetermin bearbeiten.
@@ -220,8 +216,7 @@ Als _Lehrerin oder Lehrer_ können Sie Aufgaben kopieren und anschließend wie g
 
    ![](../assets/424706478/img3_2bearbeitet.png)
 
-   > \[!WARNING\]
-   >
+   > [!WARNING]
    > Beachten Sie bitte, dass die kopierte Aufgabe unbedingt umbenannt werden sollte, um Verwechselungen auszuschließen.
 
 ## Aufgaben teilen

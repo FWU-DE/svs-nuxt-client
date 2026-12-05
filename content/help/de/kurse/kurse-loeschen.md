@@ -37,8 +37,7 @@ Wenn Sie als *Lehrkraft* Ihre Kurse nicht mehr benötigen, können Sie sie lösc
 
     ![](<../assets/102204000/Kurse löschen 2.png>)
 
-3. > \[!CAUTION\]
-    >
+3. > [!CAUTION]
     > **Achtung Datenverlust**
     >
     > Wenn Sie den Kurs löschen, steht er auch Ihren Schüler:innen nicht mehr zu Verfügung.

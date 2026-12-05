@@ -50,8 +50,7 @@ Als *Lehrkraft* können Sie [Kurse mit anderen Lehrkräften teilen](kurse-teilen
 
     ![](https://blog.dbildungscloud.de/content/images/2022/12/30_Teilen_settings_small.png)
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > **Dateien werden nicht geteilt!**
     >
     > Kursdateien (im Datei-Ordner des Kurses) werden beim Teilen aus Datenschutzgründen nicht mitkopiert.
@@ -70,8 +69,7 @@ Als *Lehrkraft* können Sie [Kurse mit anderen Lehrkräften teilen](kurse-teilen
 
     ![](../assets/39387173/teilen-ueber.png)
 
-    > \[!TIP\]
-    >
+    > [!TIP]
     > **Gemeinsam ist besser als einsam!**
     >
     > Erstellen Sie einen QR-Code und hängen ihn gut sichtbar (z.B. im Lehrerzimmer) aus, um auch andere Lehrkräfte an Ihrem Kurs teilhaben zu lassen!

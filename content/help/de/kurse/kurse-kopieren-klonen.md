@@ -34,8 +34,7 @@ Mit der Funktion *Kurse kopieren* (klonen) können *Lehrkräfte* Kurse kopieren 
 
     ![](<../assets/21921821/SS Kurse kopieren bei den drei Punkten.png>)
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > **Dateien werden nicht kopiert!**
     >
     > Kursdateien (im Datei-Ordner des Kurses) werden beim Kopieren aus Datenschutzgründen nicht mitkopiert.
@@ -52,8 +51,7 @@ Mit der Funktion *Kurse kopieren* (klonen) können *Lehrkräfte* Kurse kopieren 
 
     ![](<../assets/21921821/SS Kopierfunktion 2.png>)
 
-    > \[!NOTE\]
-    >
+    > [!NOTE]
     > Nach dem Kopierprozess könnten Sie zwei verschiedene Hinweise erhalten.
     >
     > Insofern alle Elemente korrekt kopiert werden konnten, erhalten Sie ein grünes Hinweisfenster.

@@ -37,8 +37,7 @@ Zum Schuljahreswechsel können angelegte Klassen von _Admins_ und _Lehrkräften
 
    ![](<../assets/442991388/Klassen versetzen 4.png>)
 
-   > \[!CAUTION\]
-   >
+   > [!CAUTION]
    > **Achtung: alte Klassen bleiben erhalten!**
    >
    > Bei diesem Vorgang bleiben alte Klassenstrukturen erhalten und es wird zusätzlich eine neue Klasse erstellt. So wird beispielsweise aus der Klasse 9a (2019/2020) nun die Klasse 10a (2020/2021), jedoch bleibt die Klasse 9a (2019/2020) weiterhin bestehen. Dadurch kann gewährleistet werden, dass die Schüler:innen ihre Verbindungen zu alten Kursen und Materialien nicht verlieren.

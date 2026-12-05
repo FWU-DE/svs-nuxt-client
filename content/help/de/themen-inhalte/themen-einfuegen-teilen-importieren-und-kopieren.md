@@ -111,6 +111,5 @@ Als _Lehrer:In_ können Sie Themen kopieren und anschließend wie gewohnt bearbe
 
    ![](../assets/424706092/img4bearbeitet.png)
 
-   > \[!WARNING\]
-   >
+   > [!WARNING]
    > Beachten Sie bitte, dass das kopierte Thema unbedingt umbenannt werden sollte, um Verwechselungen auszuschließen. Nach Fertigstellung kann das Thema dann veröffentlicht werden.

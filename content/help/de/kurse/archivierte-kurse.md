@@ -33,8 +33,7 @@ Wenn das Enddatum eines Kurszeitraumes in der Vergangenheit liegt, wird der Kurs
 
     ![](../assets/113641943/image2022-7-11_15-16-24.png)
 
-    > \[!TIP\]
-    >
+    > [!TIP]
     > Mit der Suchfunktion können Sie unter **Alle Kurse** auch nach Jahreszahlen suchen.
     >
     > So können z.B. mit der Suche nach "20/21" alle Kurse aufgezeigt werden, die aus dem Schuljahr 2020/2021 stammen.

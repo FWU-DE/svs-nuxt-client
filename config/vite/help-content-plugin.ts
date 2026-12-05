@@ -136,7 +136,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		return [
 			...imports,
 			`const assets = {${assetMap.join(",")}};`,
-			`export default ${JSON.stringify(a.html)}.replace(/@help-asset:([^"\\s]+)/g, (m, p) => assets[p] ?? m);`,
+			`export default ${JSON.stringify(a.html)}.replace(/@help-asset:([^"]+)/g, (m, p) => assets[p] ?? m);`,
 		].join("\n");
 	};
 

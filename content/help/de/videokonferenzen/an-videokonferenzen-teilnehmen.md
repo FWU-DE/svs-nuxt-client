@@ -161,8 +161,7 @@ Teilnehmende haben in Videokonferenzen folgende Möglichkeiten:
     ![](<../assets/154186057/An VC teilnehmen 10.png>)
 3. ### Gemeinsame Notizen machen
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > **Nur nutzbar, wenn**
     >
     > Ihr:e Moderator:in diese Funktion für Sie freigeschaltet hat. Wie dies funktioniert erfahren Sie [hier](videokonferenzen-moderieren.md).
@@ -183,8 +182,7 @@ Teilnehmende haben in Videokonferenzen folgende Möglichkeiten:
 
     ### Den privaten Chat nutzen
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > **Nur nutzbar, wenn**
     >
     > Ihr:e Moderator:in die Funktion "Privater Chat" für Sie freigeschaltet hat. Wie dies funktioniert erfahren Sie [hier](videokonferenzen-moderieren.md).

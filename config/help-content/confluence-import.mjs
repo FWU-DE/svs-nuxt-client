@@ -387,8 +387,9 @@ export const convertConfluenceExport = ({
 
 		const markdown = turndown
 			.turndown(main.innerHTML)
-			// turndown escapes the callout marker and leaves an empty quote line behind it
-			.replace(/^> \\\[!(\w+)\\\]\n>\s*\n/gm, "> [!$1]\n")
+			// turndown escapes the callout marker and leaves an empty quote line behind it,
+			// also for callouts nested in lists ("3. > [!CAUTION]", indented)
+			.replace(/^([ \t]*(?:(?:\d+\.|[-*+])[ \t]+)?)> \\\[!(\w+)\\\]\n(?:[ \t]*>[ \t]*\n)?/gm, "$1> [!$2]\n")
 			.replace(/^(\s*)(\d+\.|-) {2,}/gm, "$1$2 ")
 			.replace(/[ \t\u00a0]+$/gm, "")
 			.replace(/^\* \* \*\n+/, "")

@@ -65,8 +65,7 @@ Sie können Klassen erstellen und diesen Schüler:innen hinzufügen.
 
    ![](<../assets/442991374/Klassen anlegen 4.png>)
 
-   > \[!NOTE\]
-   >
+   > [!NOTE]
    > **Einverständniserklärung bereits angelegter Schüler:innen einholen**
    >
    > Es besteht die Möglichkeit, die elektronische Einverständniserklärung aller bereits angelegter Schüler:innen ohne vollständige Einverständniserklärung einzuholen. Klicken Sie dazu einfach auf den Button _Links an Schüler E-Mail-Adressen senden._ Das System verschickt automatisch einen Link an alle Schüler\*innen, bei denen das Einverständnis noch nicht vorliegt. Zusätzlich haben Sie die Möglichkeit, die Links in Form von QR-Codes zu drucken und zu verteilen.

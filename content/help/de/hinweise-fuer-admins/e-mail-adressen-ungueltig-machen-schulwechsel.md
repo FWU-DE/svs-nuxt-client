@@ -70,8 +70,7 @@ Damit ein:e Schüler:in bei Schulwechsel an der neuen Schule die Cloud verwenden
 
 2. In den Account-Einstellungen ändern Sie nun Ihre E-Mail-Adresse. Geben Sie anschließend Ihr Passwort ein und speichern Sie die Änderung.
 
-    > \[!TIP\]
-    >
+    > [!TIP]
     > Wir empfehlen, das Kürzel ".wechsel" für diesen Vorgang zu verwenden. Dadurch ist es für die Schul-Admins einheitlich und damit auch einfacher, Sie später wiederzufinden.
     >
     > Fragen Sie im Zweifelsfall Ihre Schul-Admins, damit es hier nicht zu Missverständnissen kommt.

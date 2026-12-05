@@ -477,6 +477,9 @@ export const validateHelpContent = ({ articles, categories }, fallback) => {
 		}
 
 		for (const file of article.missing) errors.push(`${where}: Datei nicht gefunden: ${file}`);
+		// e.g. an escaped "\\[!NOTE\\]" from an import shows up as text instead of a callout
+		const marker = /\[!(note|tip|important|warning|caution)\]/i.exec(article.html);
+		if (marker) errors.push(`${where}: Hinweis-Markierung ${marker[0]} wird als Text angezeigt (kein Hinweiskasten)`);
 
 		for (const [key, anchor] of Object.entries(article.context)) {
 			if (contextOwners.has(key)) {

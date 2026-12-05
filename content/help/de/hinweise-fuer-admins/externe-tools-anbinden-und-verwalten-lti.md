@@ -50,8 +50,7 @@ Sobald diese Voraussetzungen erfüllt sind, sind die Externen-Tools für die Nut
 
     ℹ️ Gegenwärtig ist nur Bettermarks verfügbar.
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > Die Tools müssen vorher von den Systemadministratoren (Cloud-Betreiber, bzw. Support) global eingerichtet werden.
 
     ![](../assets/246055610/image2023-7-13_10-11-48.png)
@@ -66,16 +65,14 @@ Sobald diese Voraussetzungen erfüllt sind, sind die Externen-Tools für die Nut
 
     Mit dem **Mülleimer-Symbol** 🗑 können die Tools von der Schule entfernt werden.
 
-    > \[!CAUTION\]
-    >
+    > [!CAUTION]
     > Die externen Tools werden dann aus **allen** Kursen entfernt.
 
     ![](../assets/246055610/externetool3.webp)
 
 2. Es kann passieren, dass sich Tooleinstellungen ändern. Dann zeigt der **Status** veraltet an. Drücken Sie den **Stift** um das Tool zu bearbeiten.
 
-    > \[!WARNING\]
-    >
+    > [!WARNING]
     > Veraltete Tools sind nicht mehr startbar und müssen vorher aktualisiert werden.
 
     ![](../assets/246055610/externetool4.webp)
