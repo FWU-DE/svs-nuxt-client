@@ -1,4 +1,4 @@
-import type { HelpArticle, HelpContentSource, HelpSearchTexts } from "@data-help";
+import type { HelpArticle, HelpContentSource, HelpGuide, HelpSearchTexts, HelpStart } from "@data-help";
 
 export const helpArticle = (overrides: Partial<HelpArticle> = {}): HelpArticle => ({
 	id: "raeume/raum-anlegen",
@@ -53,14 +53,53 @@ export const helpTestHtml: Record<string, string> = {
 	"erste-schritte/anmelden": "<p>Mit Passwort anmelden</p>",
 };
 
+export const helpTestStart = (): HelpStart => ({
+	groups: [
+		{ id: "unterricht", title: "Unterricht", description: "Für Lehrkräfte", roles: ["teacher", "student"] },
+		{ id: "verwaltung", title: "Schule verwalten", description: "Für Admins", roles: ["administrator"] },
+	],
+	popular: {
+		all: [{ ref: "erste-schritte/anmelden", label: "Anmelden" }],
+		teacher: [
+			{ ref: "raeume/raum-anlegen#raum-erstellen", label: "Raum erstellen" },
+			{ ref: "gibt-es/nicht", label: "Fehlt" },
+		],
+	},
+});
+
+export const helpTestGuides = (): HelpGuide[] => [
+	{
+		id: "anmeldung",
+		title: "Anmeldung klappt nicht?",
+		summary: "In zwei Fragen zur Lösung.",
+		icon: "registration",
+		roles: [],
+		nodes: {
+			start: {
+				question: "Was passt am besten?",
+				options: [
+					{ label: "Passwort vergessen", next: "wer" },
+					{ label: "Ich will einen Raum", ref: "raeume/raum-anlegen#raum-erstellen" },
+				],
+			},
+			wer: {
+				question: "Für wen?",
+				options: [{ label: "Für mich", hint: "Das geht selbst.", ref: "erste-schritte/anmelden" }],
+			},
+		},
+	},
+];
+
 /** what the loader returns for one language; texts and HTML are loaded lazily like in the app */
 export const helpTestContent = (locale = "de"): HelpContentSource => ({
 	locale,
 	categories: [
-		{ id: "raeume", title: "Räume", description: "", icon: "room", order: 0 },
-		{ id: "verwaltung", title: "Verwaltung", description: "", icon: "admin", order: 1 },
+		{ id: "raeume", title: "Räume", description: "", icon: "room", order: 0, group: "unterricht" },
+		{ id: "verwaltung", title: "Verwaltung", description: "", icon: "admin", order: 1, group: "verwaltung" },
 	],
 	articles: helpTestArticles(),
+	start: helpTestStart(),
+	guides: helpTestGuides(),
 	loadSearchTexts: vi.fn(async () => helpTestTexts()),
 	loadArticleHtml: vi.fn(async (id: string) => helpTestHtml[id]),
 });

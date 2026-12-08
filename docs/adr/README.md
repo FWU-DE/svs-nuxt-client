@@ -9,3 +9,4 @@ Hier liegen Architekturentscheidungen (ADR) für den Vue-Client. Ein ADR beschre
 | Nr. | Titel | Status |
 | --- | --- | --- |
 | [0001](0001-hilfebereich-markdown-statt-confluence.md) | Hilfebereich als Markdown im Frontend statt Confluence-iframe | vorgeschlagen (Prototyp) |
+| [0002](0002-hilfebereich-nutzermodell-aus-prototyp.md) | Nutzer- und Inhaltsmodell des Hilfebereichs aus dem Prototyp | vorgeschlagen (Prototyp) |

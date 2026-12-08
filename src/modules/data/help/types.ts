@@ -1,3 +1,10 @@
+export const HELP_ARTICLE_TYPES = ["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"] as const;
+export type HelpArticleType = (typeof HELP_ARTICLE_TYPES)[number];
+
+/** audience chosen on the start page; "all" shows everything */
+export const HELP_AUDIENCES = ["all", "teacher", "student", "administrator"] as const;
+export type HelpAudience = (typeof HELP_AUDIENCES)[number];
+
 /** Heading of an article; the content is cut out of the article HTML on demand (see extractSectionHtml). */
 export type HelpSection = {
 	/** anchor within the article, "" for the intro before the first heading */
@@ -15,6 +22,16 @@ export type HelpArticle = {
 	category: string;
 	/** RoleName values; empty = relevant for everybody */
 	roles: string[];
+	/** kind of help: einstieg, erklaerung, anleitung, referenz, problemloesung */
+	type?: HelpArticleType;
+	/** rough time needed, e.g. "2 Min." */
+	time?: string;
+	/** what the reader needs before starting */
+	prerequisites?: string[];
+	/** ids of articles to read next, shown before the tag-based suggestions */
+	related?: string[];
+	/** instances (SC_THEME) the article is for; missing = all */
+	tenants?: string[];
 	tags: string[];
 	/** context key -> section anchor (null = whole article) */
 	context: Record<string, string | null>;
@@ -37,6 +54,8 @@ export type HelpCategory = {
 	description: string;
 	icon: string;
 	order: number;
+	/** group on the start page (konto, unterricht, verwaltung) */
+	group?: string | null;
 	/** set when the category only exists in this language (e.g. "de") */
 	fallbackLocale?: string;
 };
@@ -56,6 +75,10 @@ export type HelpContentSource = {
 	articles: HelpArticle[];
 	/** word somebody types -> words searched as well (`_synonyms.yml`), e.g. "bbb" -> ["BigBlueButton"] */
 	synonyms?: Record<string, string[]>;
+	/** start page: category groups and shortcuts per role (`_start.yml`) */
+	start?: HelpStart;
+	/** problem solvers (`_guides.yml`) */
+	guides?: HelpGuide[];
 	loadSearchTexts: () => Promise<HelpSearchTexts>;
 	/** sanitized on render via v-dompurify-html; undefined for unknown ids */
 	loadArticleHtml: (id: string) => Promise<string | undefined>;
@@ -76,4 +99,37 @@ export type HelpContextEntry = {
 	article: HelpArticle;
 	/** undefined when the context key points to the whole article */
 	section?: HelpSection;
+};
+
+export type HelpLink = {
+	/** article id with optional #anchor */
+	ref: string;
+	label: string;
+};
+
+export type HelpStart = {
+	groups: { id: string; title: string; description: string; roles: string[] }[];
+	/** audience ("all", "teacher", …) -> shortcuts */
+	popular: Record<string, HelpLink[]>;
+};
+
+export type HelpGuideOption = {
+	label: string;
+	/** shown once the option is chosen */
+	hint?: string;
+	/** id of the next question */
+	next?: string;
+	/** solution: article id with optional #anchor */
+	ref?: string;
+};
+
+/** guided troubleshooting: a few questions from the symptom to the matching section */
+export type HelpGuide = {
+	id: string;
+	title: string;
+	summary: string;
+	icon: string;
+	roles: string[];
+	/** questions; the first one is "start" */
+	nodes: Record<string, { question: string; options: HelpGuideOption[] }>;
 };

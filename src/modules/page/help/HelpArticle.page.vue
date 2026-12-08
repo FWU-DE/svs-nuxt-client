@@ -11,14 +11,26 @@
 				>
 					{{ article.description }}
 				</p>
-				<div class="d-flex flex-wrap align-center ga-2 mb-2 text-caption text-medium-emphasis">
-					<VChip v-for="role in article.roles" :key="role" size="x-small" variant="tonal">
-						{{ t(`pages.help.roles.${role}`, role) }}
-					</VChip>
+				<!-- what kind of help, for whom, how long: decide at a glance whether this is the right page -->
+				<div class="help-meta-line mb-2" data-testid="help-article-meta">
+					<span v-if="article.type" data-testid="help-article-type">{{ t(`pages.help.type.${article.type}`) }}</span>
+					<span v-if="article.roles.length">{{ forRoles }}</span>
+					<span v-if="article.time">{{ t("pages.help.article.time", { time: article.time }) }}</span>
+					<span v-if="article.updated">{{ t("pages.help.article.updated", { date: formattedDate }) }}</span>
+				</div>
+				<div class="d-flex flex-wrap align-center ga-2 mb-2">
 					<VChip v-if="article.status" size="small" color="warning" variant="tonal" data-testid="help-article-status">
 						{{ t(`pages.help.status.${article.status}`, article.status) }}
 					</VChip>
-					<span v-if="article.updated">{{ t("pages.help.article.updated", { date: formattedDate }) }}</span>
+					<VBtn
+						variant="text"
+						size="small"
+						:prepend-icon="copied ? mdiCheck : mdiLink"
+						data-testid="help-article-copy-link"
+						@click="copyLink"
+					>
+						{{ copied ? t("pages.help.article.linkCopied") : t("pages.help.article.copyLink") }}
+					</VBtn>
 				</div>
 			</template>
 		</template>
@@ -58,6 +70,19 @@
 					/>
 				</aside>
 				<article class="help-article-main">
+					<VAlert
+						v-if="article.prerequisites?.length"
+						type="info"
+						variant="tonal"
+						density="compact"
+						:title="t('pages.help.article.prerequisites')"
+						class="mb-4"
+						data-testid="help-article-prerequisites"
+					>
+						<ul class="pl-4">
+							<li v-for="p in article.prerequisites" :key="p">{{ p }}</li>
+						</ul>
+					</VAlert>
 					<HelpArticleContent v-if="html !== undefined" :html="html" />
 					<VAlert
 						v-else-if="store.hasArticleError(articleId)"
@@ -74,24 +99,61 @@
 					</VAlert>
 					<VProgressLinear v-else indeterminate color="primary" data-testid="help-article-loading" />
 
-					<VDivider class="my-8" />
+					<!-- feedback per article: the share of "yes" shows which articles need work (Messkonzept) -->
+					<section class="help-feedback my-8" data-testid="help-article-feedback">
+						<template v-if="feedback === undefined">
+							<span class="font-weight-bold">{{ t("pages.help.feedback.question") }}</span>
+							<VBtn variant="outlined" size="small" data-testid="help-feedback-yes" @click="sendFeedback(true)">
+								{{ t("pages.help.feedback.yes") }}
+							</VBtn>
+							<VBtn variant="outlined" size="small" data-testid="help-feedback-no" @click="sendFeedback(false)">
+								{{ t("pages.help.feedback.no") }}
+							</VBtn>
+						</template>
+						<p v-else-if="feedback" role="status" class="mb-0" data-testid="help-feedback-thanks">
+							{{ t("pages.help.feedback.thanks") }}
+						</p>
+						<p v-else role="status" class="mb-0" data-testid="help-feedback-sorry">
+							{{ t("pages.help.feedback.sorry") }}
+							<a href="/help/contact" @click="onContact">{{ t("pages.help.contact.link") }}</a>
+						</p>
+					</section>
+
 					<section v-if="related.length" data-testid="help-article-related">
 						<h2 class="text-h6 mb-2">{{ t("pages.help.article.related") }}</h2>
-						<VList density="compact" class="pa-0">
-							<VListItem
-								v-for="r in related"
-								:key="r.id"
-								:to="`/help/articles/${r.id}`"
-								:title="r.title"
-								:subtitle="r.description"
-								class="px-0"
-							/>
-						</VList>
+						<ul class="help-further">
+							<li v-for="r in related" :key="r.id">
+								<RouterLink :to="`/help/articles/${r.id}`" class="help-further__link" :lang="r.fallbackLocale">
+									<span class="font-weight-bold">{{ r.title }}</span>
+									<span v-if="r.description" class="text-body-2 text-medium-emphasis">{{ r.description }}</span>
+								</RouterLink>
+							</li>
+						</ul>
 					</section>
 					<p class="text-body-2 mt-6">
 						{{ t("pages.help.article.notHelpful") }}
-						<a href="/help/contact">{{ t("global.sidebar.item.contactSupport") }}</a>
+						<a href="/help/contact" @click="onContact">{{ t("pages.help.contact.link") }}</a>
 					</p>
+
+					<!-- for editors: where the article shows up in the app and how current it is -->
+					<details class="help-editor mt-8" data-testid="help-article-editor">
+						<summary>{{ t("pages.help.editor.summary") }}</summary>
+						<dl>
+							<dt>{{ t("pages.help.editor.status") }}</dt>
+							<dd>{{ article.status ? t(`pages.help.status.${article.status}`, article.status) : "–" }}</dd>
+							<dt>{{ t("pages.help.editor.contexts") }}</dt>
+							<dd>
+								<code v-for="key in Object.keys(article.context)" :key="key" class="mr-2">{{ key }}</code>
+								<span v-if="!Object.keys(article.context).length">–</span>
+							</dd>
+							<dt>{{ t("pages.help.editor.anchors") }}</dt>
+							<dd>{{ toc.length }}</dd>
+							<dt>{{ t("pages.help.editor.file") }}</dt>
+							<dd>
+								<code>content/help/{{ article.fallbackLocale ?? locale }}/{{ article.id }}.md</code>
+							</dd>
+						</dl>
+					</details>
 				</article>
 			</div>
 			<EmptyState
@@ -115,11 +177,11 @@ import HelpArticleToc from "./HelpArticleToc.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
 import { useHelpCenterStore } from "@data-help";
 import { HelpArticleContent, scrollToHelpSection } from "@feature-help";
-import { mdiFileQuestionOutline } from "@icons/material";
+import { mdiCheck, mdiFileQuestionOutline, mdiLink } from "@icons/material";
 import { SvsLoading } from "@ui-containers";
 import { EmptyState } from "@ui-empty-state";
 import { type Breadcrumb, DefaultWireframe } from "@ui-layout";
-import { useElementSize, useEventListener, useTitle } from "@vueuse/core";
+import { useClipboard, useElementSize, useEventListener, useTitle } from "@vueuse/core";
 import dayjs from "dayjs";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -127,9 +189,34 @@ import { useRoute } from "vue-router";
 
 const props = defineProps<{ articleId: string }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const route = useRoute();
 const store = useHelpCenterStore();
+
+const forRoles = computed(() =>
+	t("pages.help.article.for", {
+		list: (article.value?.roles ?? []).map((r) => t(`pages.help.roles.${r}`, r)).join(", "),
+	})
+);
+
+const { copy, copied } = useClipboard({ legacy: true });
+const copyLink = () => copy(window.location.href);
+
+/** feedback is given once per article and page visit */
+const feedback = ref<boolean>();
+const sendFeedback = (helpful: boolean) => {
+	feedback.value = helpful;
+	store.track({ name: "help_feedback", article: props.articleId, helpful });
+};
+const onContact = () => store.track({ name: "help_contact_open", from: `article:${props.articleId}` });
+watch(
+	() => props.articleId,
+	(id) => {
+		feedback.value = undefined;
+		store.track({ name: "help_article_view", article: id, source: "direct" });
+	},
+	{ immediate: true }
+);
 
 const article = computed(() => store.getArticle(props.articleId));
 /** the text is a separate chunk per article; undefined while loading */
@@ -251,5 +338,70 @@ watch(
 
 .help-article-main {
 	min-width: 0;
+}
+
+.help-meta-line {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 0;
+	font-size: 0.9rem;
+	color: rgba(var(--v-theme-on-surface), 0.72);
+
+	span:not(:last-child)::after {
+		content: "·";
+		margin: 0 8px;
+		opacity: 0.6;
+	}
+}
+
+.help-feedback {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 20px;
+	border-radius: 12px;
+	background: rgb(var(--v-theme-primary-lighten));
+}
+
+.help-further {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.help-further__link {
+	display: flex;
+	flex-direction: column;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+	text-decoration: none;
+	color: rgb(var(--v-theme-on-surface));
+
+	&:hover .font-weight-bold,
+	&:focus-visible .font-weight-bold {
+		color: rgb(var(--v-theme-primary));
+		text-decoration: underline;
+	}
+}
+
+.help-editor {
+	font-size: 0.9rem;
+
+	summary {
+		cursor: pointer;
+		color: rgba(var(--v-theme-on-surface), 0.7);
+	}
+
+	dl {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 4px 16px;
+		margin-top: 8px;
+	}
+
+	dt {
+		font-weight: 700;
+	}
 }
 </style>

@@ -29,6 +29,26 @@ const SNIPPET_DIR = "_snippets";
 const ASSET_DIR = "assets";
 const CATEGORIES_FILE = "_categories.yml";
 const SYNONYMS_FILE = "_synonyms.yml";
+const START_FILE = "_start.yml";
+const GUIDES_FILE = "_guides.yml";
+
+/** kinds of help (frontmatter `type`), as in the prototype: what the reader wants to do with the article */
+export const ARTICLE_TYPES = /** @type {const} */ ([
+	"einstieg",
+	"erklaerung",
+	"anleitung",
+	"referenz",
+	"problemloesung",
+]);
+/** categories whose articles get a type when the frontmatter has none */
+const DEFAULT_TYPE_BY_CATEGORY = /** @type {Record<string, string>} */ ({
+	"erste-schritte": "einstieg",
+	"probleme-beheben": "problemloesung",
+});
+/** instances (SC_THEME) a whole article or a block (`::: nur brb`) can be limited to */
+export const TENANTS = /** @type {const} */ (["brb", "n21", "thr", "default"]);
+/** groups of the start page; a category belongs to one of them (`group` in _categories.yml) */
+export const CATEGORY_GROUPS = /** @type {const} */ (["konto", "unterricht", "verwaltung"]);
 /** images up to this size (px, both sides) are symbols inside the text, shown inline */
 const INLINE_ICON_MAX_SIZE = 96;
 
@@ -230,10 +250,35 @@ const sideBySideExtension = {
 };
 
 /**
+ * `::: nur brb thr` … `:::` (or `::: only …`) limits a block to some instances. The frontend removes it for
+ * all other instances (see filterTenantBlocks), so an article does not need "in Brandenburg …, in Thüringen …".
+ * @param {string[]} unknownTenants collects values that are not in TENANTS
+ * @returns {import("marked").TokenizerAndRendererExtension}
+ */
+const tenantBlockExtension = (unknownTenants) => ({
+	name: "tenantBlock",
+	level: "block",
+	start: (src) => /^::: ?(nur|only)\b/m.exec(src)?.index,
+	tokenizer(src) {
+		const match = /^::: ?(?:nur|only)[ \t]+([\w ,-]+?)[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
+		if (!match) return undefined;
+		const tenants = match[1].split(/[\s,]+/).filter(Boolean);
+		tenants.filter((t) => !TENANTS.includes(/** @type {any} */ (t))).forEach((t) => unknownTenants.push(t));
+		/** @type {any[]} */
+		const tokens = [];
+		this.lexer.blockTokens(match[2], tokens);
+		return { type: "tenantBlock", raw: match[0], tenants, tokens };
+	},
+	renderer(token) {
+		return `<div class="help-tenant" data-tenants="${token.tenants.join(" ")}">${this.parser.parse(token.tokens)}</div>\n`;
+	},
+});
+
+/**
  * Creates a Marked instance whose output is tailored to the help center:
  * stable heading anchors, GitHub-style callouts, rewritten links and images.
  *
- * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, missing: string[], headings: {id: string, title: string, level: number}[] }} ctx
+ * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, missing: string[], headings: {id: string, title: string, level: number}[], unknownTenants: string[] }} ctx
  */
 const createMarked = (ctx) => {
 	const marked = new Marked({ gfm: true });
@@ -277,7 +322,7 @@ const createMarked = (ctx) => {
 		return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions}${inline} loading="lazy" decoding="async">`;
 	};
 
-	marked.use({ extensions: [sideBySideExtension] });
+	marked.use({ extensions: [sideBySideExtension, tenantBlockExtension(ctx.unknownTenants)] });
 	marked.use({
 		renderer: {
 			heading({ tokens, depth, text }) {
@@ -429,6 +474,12 @@ export const findLocales = (contentDir = DEFAULT_CONTENT_DIR) =>
  * @property {string} description
  * @property {string} category
  * @property {string[]} roles            RoleName values, empty = everybody
+ * @property {string|null} type          one of ARTICLE_TYPES (or derived from the category), null = not set
+ * @property {string|null} time          rough time needed, e.g. "2 Min."
+ * @property {string[]} prerequisites    what the reader needs before starting
+ * @property {string[]} related          ids of articles to read next (shown before the tag-based ones)
+ * @property {string[]} tenants          instances the article is for, empty = all
+ * @property {string[]} tenantBlocks     instances used in `::: nur …` blocks
  * @property {string[]} tags
  * @property {Record<string, string|null>} context   context key -> section anchor (null = whole article)
  * @property {number} order
@@ -470,7 +521,17 @@ export const parseArticle = (file, localeDir) => {
 	const locale = posix.basename(toPosix(localeDir));
 	/** @type {string[]} */
 	const missing = [];
-	const marked = createMarked({ articleFile: file, localeDir, locale, collectAsset, missing, headings });
+	/** @type {string[]} */
+	const unknownTenants = [];
+	const marked = createMarked({
+		articleFile: file,
+		localeDir,
+		locale,
+		collectAsset,
+		missing,
+		headings,
+		unknownTenants,
+	});
 	let markdown = resolveIncludes(body, localeDir, warnings);
 	// "](<path with spaces.png)" without the closing ">" is not a link for marked and shows up as text
 	for (const [, href] of markdown.matchAll(/\]\(<([^>)\n]*)\)/g)) {
@@ -487,14 +548,30 @@ export const parseArticle = (file, localeDir) => {
 
 	const html = /** @type {string} */ (marked.parse(markdown, { async: false }));
 	const links = [...html.matchAll(new RegExp(`href="${ARTICLE_ROUTE_PREFIX}([^"]+)"`, "g"))].map((m) => m[1]);
+	const category = data.category ? String(data.category) : id.split("/")[0];
+	const type = data.type ? String(data.type) : (DEFAULT_TYPE_BY_CATEGORY[category] ?? null);
+	if (type && !ARTICLE_TYPES.includes(/** @type {any} */ (type))) {
+		warnings.push(`unbekannter Typ "${type}" (erlaubt: ${ARTICLE_TYPES.join(", ")})`);
+	}
+	const tenants = toStringList(data.tenants).filter((t) => t !== "all");
+	[...tenants, ...unknownTenants]
+		.filter((t, i, all) => !TENANTS.includes(/** @type {any} */ (t)) && all.indexOf(t) === i)
+		.forEach((t) => warnings.push(`unbekannte Instanz "${t}" (erlaubt: ${TENANTS.join(", ")})`));
+	const tenantBlocks = [...new Set([...html.matchAll(/data-tenants="([^"]+)"/g)].flatMap((m) => m[1].split(" ")))];
 
 	return {
 		id,
 		file,
 		title,
 		description: data.description ? String(data.description) : "",
-		category: data.category ? String(data.category) : id.split("/")[0],
+		category,
 		roles: toStringList(data.roles),
+		type,
+		time: data.time ? String(data.time) : null,
+		prerequisites: toStringList(data.prerequisites),
+		related: toStringList(data.related),
+		tenants,
+		tenantBlocks,
 		tags: toStringList(data.tags),
 		context: normaliseContext(data.context),
 		order: Number(data.order ?? 100),
@@ -522,6 +599,7 @@ export const parseArticle = (file, localeDir) => {
  * @property {string} description
  * @property {string} icon     key of an icon known to the frontend
  * @property {number} order
+ * @property {string|null} group  one of CATEGORY_GROUPS, null = shown after the groups
  */
 
 /**
@@ -538,6 +616,7 @@ export const readCategories = (localeDir) => {
 		description: String(value?.description ?? ""),
 		icon: String(value?.icon ?? "help"),
 		order: Number(value?.order ?? index),
+		group: value?.group ? String(value.group) : null,
 	}));
 };
 
@@ -563,6 +642,95 @@ export const readSynonyms = (localeDir, problems = []) => {
 		synonyms[word] = list.map((v) => v.trim());
 	}
 	return synonyms;
+};
+
+/**
+ * @typedef {object} HelpLinkDef  a shortcut on the start page
+ * @property {string} ref     article id with optional #anchor
+ * @property {string} label
+ */
+
+/**
+ * Start page (`_start.yml`): titles of the category groups and the shortcuts ("Häufig gesucht") per role.
+ *
+ *   groups:
+ *     konto: { title: Konto & Hilfe, description: …, roles: [] }   # roles: for whom (empty = everybody)
+ *   popular:
+ *     all: [{ ref: registrierung/login-anmeldung, label: Anmelden }]
+ *     teacher: […]
+ *
+ * @param {string} localeDir
+ * @returns {{ groups: { id: string, title: string, description: string, roles: string[] }[], popular: Record<string, HelpLinkDef[]> }}
+ */
+export const readStart = (localeDir) => {
+	const file = join(localeDir, START_FILE);
+	if (!existsSync(file)) return { groups: [], popular: {} };
+	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
+	const groups = Object.entries(data.groups ?? {}).map(([id, value]) => ({
+		id,
+		title: String(/** @type {any} */ (value)?.title ?? id),
+		description: String(/** @type {any} */ (value)?.description ?? ""),
+		roles: toStringList(/** @type {any} */ (value)?.roles),
+	}));
+	/** @type {Record<string, HelpLinkDef[]>} */
+	const popular = {};
+	for (const [role, list] of Object.entries(data.popular ?? {})) {
+		popular[role] = (Array.isArray(list) ? list : []).map((entry) => ({
+			ref: String(entry?.ref ?? entry),
+			label: String(entry?.label ?? ""),
+		}));
+	}
+	return { groups, popular };
+};
+
+/**
+ * @typedef {object} HelpGuideOption
+ * @property {string} label
+ * @property {string} [hint]   shown when the option is chosen, e.g. who can help faster
+ * @property {string} [next]   id of the next question
+ * @property {string} [ref]    article id with optional #anchor: the solution
+ */
+
+/**
+ * @typedef {object} HelpGuide  guided troubleshooting ("Problemlöser"): from the symptom to a section
+ * @property {string} id
+ * @property {string} title
+ * @property {string} summary
+ * @property {string} icon
+ * @property {string[]} roles
+ * @property {Record<string, { question: string, options: HelpGuideOption[] }>} nodes  starts with "start"
+ */
+
+/**
+ * Problem solvers (`_guides.yml`), shown on the start page and under /help/guides/<id>.
+ * @param {string} localeDir
+ * @returns {HelpGuide[]}
+ */
+export const readGuides = (localeDir) => {
+	const file = join(localeDir, GUIDES_FILE);
+	if (!existsSync(file)) return [];
+	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
+	return Object.entries(data).map(([id, value]) => ({
+		id,
+		title: String(value?.title ?? id),
+		summary: String(value?.summary ?? ""),
+		icon: String(value?.icon ?? "problem"),
+		roles: toStringList(value?.roles),
+		nodes: Object.fromEntries(
+			Object.entries(value?.nodes ?? {}).map(([nodeId, node]) => [
+				nodeId,
+				{
+					question: String(/** @type {any} */ (node)?.question ?? ""),
+					options: /** @type {any} */ (node?.options ?? []).map((/** @type {any} */ o) => ({
+						label: String(o?.label ?? ""),
+						...(o?.hint ? { hint: String(o.hint) } : {}),
+						...(o?.next ? { next: String(o.next) } : {}),
+						...(o?.ref ? { ref: String(o.ref).replace(/^\//, "") } : {}),
+					})),
+				},
+			])
+		),
+	}));
 };
 
 /**
@@ -612,7 +780,16 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
 	const synonymProblems = [];
 	const synonyms = readSynonyms(localeDir, synonymProblems);
 
-	return { locale, localeDir, categories, articles, synonyms, synonymProblems };
+	return {
+		locale,
+		localeDir,
+		categories,
+		articles,
+		synonyms,
+		synonymProblems,
+		start: readStart(localeDir),
+		guides: readGuides(localeDir),
+	};
 };
 
 /**
@@ -622,7 +799,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
  *        `content` are shown from there, so links to them are valid
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export const validateHelpContent = ({ articles, categories, synonymProblems = [] }, fallback) => {
+export const validateHelpContent = ({ articles, categories, synonymProblems = [], start, guides }, fallback) => {
 	/** @type {string[]} */
 	const errors = [...synonymProblems];
 	/** @type {string[]} */
@@ -687,6 +864,51 @@ export const validateHelpContent = ({ articles, categories, synonymProblems = []
 		}
 
 		if (!article.description) warnings.push(`${where}: keine Kurzbeschreibung (frontmatter \`description\`)`);
+
+		for (const relatedId of article.related ?? []) {
+			if (!byId.has(relatedId) && !fallbackById.has(relatedId)) {
+				errors.push(`${where}: related verweist auf nicht vorhandenen Artikel "${relatedId}"`);
+			}
+		}
+	}
+
+	/** checks "id#anchor" against the articles; returns a message or undefined */
+	const checkRef = (/** @type {string} */ ref) => {
+		const [targetId, anchor] = ref.split("#");
+		const target = byId.get(targetId) ?? fallbackById.get(targetId);
+		if (!target) return `nicht vorhandener Artikel "${targetId}"`;
+		if (anchor && !target.sections.some((/** @type {any} */ s) => s.id === anchor)) {
+			return `nicht vorhandener Abschnitt "${targetId}#${anchor}"`;
+		}
+		return undefined;
+	};
+
+	for (const c of categories) {
+		if (c.group && !CATEGORY_GROUPS.includes(/** @type {any} */ (c.group))) {
+			errors.push(`${CATEGORIES_FILE}: Kategorie "${c.id}" hat unbekannte Gruppe "${c.group}"`);
+		}
+	}
+	for (const [role, links] of Object.entries(start?.popular ?? {})) {
+		for (const link of links) {
+			const problem = checkRef(link.ref);
+			if (problem) errors.push(`${START_FILE}: popular.${role} verweist auf ${problem}`);
+			if (!link.label) warnings.push(`${START_FILE}: popular.${role} "${link.ref}" hat kein label`);
+		}
+	}
+	for (const guide of guides ?? []) {
+		const where = `${GUIDES_FILE}: ${guide.id}`;
+		if (!guide.nodes.start) errors.push(`${where}: Frage "start" fehlt`);
+		for (const [nodeId, node] of Object.entries(guide.nodes)) {
+			if (!node.options.length) errors.push(`${where}.${nodeId}: keine Antworten`);
+			for (const option of node.options) {
+				if (!option.next && !option.ref) errors.push(`${where}.${nodeId}: „${option.label}“ braucht next oder ref`);
+				if (option.next && !guide.nodes[option.next]) {
+					errors.push(`${where}.${nodeId}: „${option.label}“ verweist auf fehlende Frage "${option.next}"`);
+				}
+				const problem = option.ref ? checkRef(option.ref) : undefined;
+				if (problem) errors.push(`${where}.${nodeId}: „${option.label}“ verweist auf ${problem}`);
+			}
+		}
 	}
 
 	// untranslated articles are shown from the fallback language; their links into translated articles

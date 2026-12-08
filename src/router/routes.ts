@@ -280,6 +280,16 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 		},
 	},
 	{
+		path: "/help/guides/:guideId",
+		component: async () => (await import("@page-help")).HelpGuidePage,
+		name: "help-guide",
+		props: (to: RouteLocationNormalized) => ({ guideId: to.params.guideId }),
+		meta: {
+			isPublic: true,
+			fullWidth: true,
+		},
+	},
+	{
 		path: "/imprint",
 		component: () => import("@/pages/Imprint.page.vue"),
 		name: "imprint",

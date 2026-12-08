@@ -1,6 +1,6 @@
 # Hilfebereich ohne Confluence – Architektur (Prototyp)
 
-> Entscheidung und Begründung: [ADR 0001](adr/0001-hilfebereich-markdown-statt-confluence.md).
+> Entscheidung und Begründung: [ADR 0001](adr/0001-hilfebereich-markdown-statt-confluence.md) (Technik), [ADR 0002](adr/0002-hilfebereich-nutzermodell-aus-prototyp.md) (Nutzer- und Inhaltsmodell aus dem Prototyp).
 
 ## Ziel
 
@@ -34,10 +34,11 @@ Warum Markdown + Frontmatter statt Inhalte direkt in Vue-Komponenten oder i18n-D
 | `config/help-content/confluence-import.mjs` | Confluence-HTML-Export → Markdown inkl. Anhänge, Makros, Links, Import-Bericht |
 | `config/help-content/export-ai.mjs` | JSONL-Chunks, `llms.txt`, `llms-full.txt` |
 | `src/modules/data/help` | Store: Laden, Rollenfilter, Kontext-Auflösung, Volltextsuche (MiniSearch, clientseitig) |
-| `src/modules/feature/help` | `HelpContextButton`, `HelpSnippet`, `HelpArticleContent`, `useHelpContext` |
-| `src/modules/page/help` | Seiten `/help` (Übersicht + Suche) und `/help/articles/:id` |
+| `src/modules/feature/help` | `HelpContextButton` (öffnet `HelpPanel`), `HelpHint`, `HelpSnippet`, `HelpArticleContent`, `useHelpContext` |
+| `src/modules/page/help` | Seiten `/help` (Startseite, Thema, Suche), `/help/articles/:id` und `/help/guides/:id` (Problemlöser) |
+| `src/modules/data/help/help-telemetry.ts` | Ereignis-Vertrag des Messkonzepts |
 
-Beispielhaft angebunden: Kontexthilfe auf der Räume-Übersicht und der Mitgliederseite eines Raums, der Hilfelink im Räume-Willkommenshinweis zeigt auf den neuen Artikel, der Sidebar-Eintrag „Hilfeartikel“ öffnet die neue Seite. `/help/contact` bleibt vorerst im Legacy-Client.
+Beispielhaft angebunden: Seitenleiste auf der Räume-Übersicht und der Mitgliederseite eines Raums, Hinweis im Tab „Einladungslinks“, der Hilfelink im Räume-Willkommenshinweis zeigt auf den neuen Artikel, der Sidebar-Eintrag „Hilfeartikel“ öffnet die neue Seite. `/help/contact` bleibt vorerst im Legacy-Client.
 
 ## Suche
 
@@ -86,5 +87,5 @@ Für den Übergang reicht Variante A; der Wechsel zu C ist dank der Loader-Abstr
 4. **Bilder**: GIF-Animationen als MP4/`<video>`; häufig gezeigte, einfache Screenshots als themebares SVG (`*.theme.svg`, siehe ADR 0001) nachbauen; ggf. Auslagerung in einen Static-Bucket.
 5. **Verweise ersetzen**: restliche Links auf `docs.dbildungscloud.de` (Admin-Tabellenlegende, Schuljahreswechsel, Migration-iframe …) auf Kontext-Schlüssel umstellen.
 6. **KI**: `help-chunks.jsonl` in einen Vektorindex laden; Chatbot/Assistent antwortet mit Quellenlinks auf `/help/articles/…`. Optional MCP-Server, der die Chunks bereitstellt.
-7. **Feedback** („War dieser Artikel hilfreich?“) und Suchbegriffe ohne Treffer auswerten, um Lücken zu finden.
+7. **Messkonzept anschließen**: Die Ereignisse (`help_search_no_result`, `help_feedback`, …, siehe ADR 0002) an das Tracking der Plattform hängen (`setHelpTelemetrySink`). Kennzahlen: Sucherfolg (Klick nach Suche) steigt, Suchen ohne Treffer sinken (wöchentlicher Redaktions-Backlog), „Hat geholfen“-Quote je Artikel steigt, Support-Anfragen zu Themen mit Hilfe sinken (Kontrollfaktor, Helpdesk-Tickets vor/nach Livegang).
 8. **Redaktions-Workflow**: CODEOWNERS für `content/help`, ggf. Decap CMS/GitHub-Web-Editor für Nicht-Entwickler.

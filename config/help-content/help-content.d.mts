@@ -6,13 +6,32 @@ export function htmlToText(html: string): string;
 export function loadHelpContent(options?: { contentDir?: string; locale?: string }): {
 	locale: string;
 	localeDir: string;
-	categories: { id: string; title: string; description: string; icon: string; order: number }[];
+	categories: { id: string; title: string; description: string; icon: string; order: number; group: string | null }[];
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	articles: any[];
 	/** word -> additional search words, from `_synonyms.yml` */
 	synonyms: Record<string, string[]>;
 	synonymProblems: string[];
+	start: HelpStartDef;
+	guides: HelpGuideDef[];
 };
+export type HelpStartDef = {
+	groups: { id: string; title: string; description: string; roles: string[] }[];
+	popular: Record<string, { ref: string; label: string }[]>;
+};
+export type HelpGuideDef = {
+	id: string;
+	title: string;
+	summary: string;
+	icon: string;
+	roles: string[];
+	nodes: Record<string, { question: string; options: { label: string; hint?: string; next?: string; ref?: string }[] }>;
+};
+export const ARTICLE_TYPES: readonly string[];
+export const TENANTS: readonly string[];
+export const CATEGORY_GROUPS: readonly string[];
+export function readStart(localeDir: string): HelpStartDef;
+export function readGuides(localeDir: string): HelpGuideDef[];
 export function readSynonyms(localeDir: string, problems?: string[]): Record<string, string[]>;
 export function validateHelpContent(
 	content: ReturnType<typeof loadHelpContent>,

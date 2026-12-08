@@ -1,8 +1,20 @@
 import { loadHelpContentModule } from "./help-content.loader";
 import { createHelpSearch, type HelpSearch } from "./help-search";
 import { extractSectionHtml } from "./help-section";
-import type { HelpArticle, HelpCategory, HelpContentSource, HelpContextEntry, HelpSearchHit } from "./types";
+import { useHelpTelemetry } from "./help-telemetry";
+import { filterTenantBlocks, isForTenant } from "./help-tenant";
+import type {
+	HelpArticle,
+	HelpAudience,
+	HelpCategory,
+	HelpContentSource,
+	HelpContextEntry,
+	HelpGuide,
+	HelpLink,
+	HelpSearchHit,
+} from "./types";
 import { useAppStore } from "@data-app";
+import { useEnvStore } from "@data-env";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, shallowRef } from "vue";
 
@@ -84,7 +96,8 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 				source
 					.loadArticleHtml(id)
 					.then((html) => {
-						articleHtml[id] = html ?? "";
+						// blocks for other instances ("::: nur brb") never reach the page
+						articleHtml[id] = filterTenantBlocks(html ?? "", tenant.value);
 					})
 					.catch(() => {
 						// e.g. the chunk could not be loaded (offline, new deployment): the page offers a retry
@@ -96,11 +109,29 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		return pendingArticles.get(id);
 	};
 
-	const articles = computed<HelpArticle[]>(() => content.value?.articles ?? []);
+	/** instance of this deployment (brb, n21, thr, default); articles and blocks for other instances are hidden */
+	const tenant = computed<string | undefined>(() => useEnvStore().env.SC_THEME?.toLowerCase() || undefined);
+
+	const articles = computed<HelpArticle[]>(() =>
+		(content.value?.articles ?? []).filter((a) => isForTenant(a.tenants, tenant.value))
+	);
 	const categories = computed<HelpCategory[]>(() => content.value?.categories ?? []);
 	const isSearchReady = computed(() => searchEngine.value !== null);
 
 	const userRoles = computed<string[]>(() => useAppStore().userRoles as string[]);
+
+	/** audience preselected on the start page: the user's own role, otherwise everything */
+	const defaultAudience = computed<HelpAudience>(() => {
+		const roles = userRoles.value;
+		if (roles.includes("administrator")) return "administrator";
+		if (roles.includes("teacher")) return "teacher";
+		if (roles.includes("student")) return "student";
+		return "all";
+	});
+
+	/** articles without roles are for everybody; "all" shows everything */
+	const isForAudience = (article: Pick<HelpArticle, "roles">, audience: HelpAudience): boolean =>
+		audience === "all" || article.roles.length === 0 || article.roles.includes(audience);
 
 	/** articles without roles are for everybody; administrators see everything */
 	const isRelevantForUser = (article: HelpArticle): boolean =>
@@ -154,19 +185,61 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 
 	const autoSuggest = (query: string): string[] => searchEngine.value?.autoSuggest(query) ?? [];
 
+	/** explicit `related` first, then articles sharing tags (same category counts a little) */
 	const relatedArticles = (article: HelpArticle, limit = 4): HelpArticle[] => {
+		const explicit = (article.related ?? [])
+			.map((id) => getArticle(id))
+			.filter((a): a is HelpArticle => !!a && a.id !== article.id);
 		const tags = new Set(article.tags);
-		return articles.value
-			.filter((a) => a.id !== article.id)
+		const byTags = articles.value
+			.filter((a) => a.id !== article.id && !explicit.includes(a))
 			.map((a) => ({
 				a,
 				score: a.tags.filter((t) => tags.has(t)).length + (a.category === article.category ? 0.5 : 0),
 			}))
 			.filter(({ score }) => score > 0)
 			.sort((x, y) => y.score - x.score)
-			.slice(0, limit)
 			.map(({ a }) => a);
+		return [...explicit, ...byTags].slice(0, limit);
 	};
+
+	const groups = computed(() => content.value?.start?.groups ?? []);
+	const guides = computed<HelpGuide[]>(() => content.value?.guides ?? []);
+	const getGuide = (id: string): HelpGuide | undefined => guides.value.find((g) => g.id === id);
+
+	/** "Häufig gesucht" for an audience; links to articles hidden on this instance are left out */
+	const popularLinks = (audience: HelpAudience): HelpLink[] => {
+		const popular = content.value?.start?.popular ?? {};
+		return (popular[audience] ?? popular.all ?? []).filter((link) => !!resolve(link.ref));
+	};
+
+	/** link to an article or one of its sections */
+	const linkTo = (ref: string): string => {
+		const [id, anchor] = ref.split("#");
+		return `/help/articles/${id}${anchor ? `#${anchor}` : ""}`;
+	};
+
+	/**
+	 * Articles that belong to the same page as a context key, for "Passend zu dieser Seite" in the help panel:
+	 * every article with a context key of the same area (first part, "rooms" and "room" count as one).
+	 */
+	const entriesForPage = (helpRef: string): HelpContextEntry[] => {
+		const area = (key: string) => key.split(".")[0].replace(/s$/, "");
+		const target = area(helpRef);
+		const seen = new Set<string>();
+		const entries: HelpContextEntry[] = [];
+		for (const article of articles.value) {
+			for (const key of Object.keys(article.context)) {
+				if (key === helpRef || area(key) !== target || seen.has(key)) continue;
+				seen.add(key);
+				const entry = resolve(key);
+				if (entry) entries.push(entry);
+			}
+		}
+		return entries;
+	};
+
+	const telemetry = useHelpTelemetry(() => ({ tenant: tenant.value }));
 
 	return {
 		content,
@@ -189,5 +262,16 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		search,
 		autoSuggest,
 		relatedArticles,
+		tenant,
+		defaultAudience,
+		isForAudience,
+		groups,
+		guides,
+		getGuide,
+		popularLinks,
+		linkTo,
+		entriesForPage,
+		track: telemetry.track,
+		events: telemetry.events,
 	};
 });

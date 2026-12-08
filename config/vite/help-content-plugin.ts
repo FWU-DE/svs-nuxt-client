@@ -1,3 +1,4 @@
+import type { HelpGuideDef, HelpStartDef } from "../help-content/help-content.mjs";
 import {
 	DEFAULT_CONTENT_DIR,
 	findLocales,
@@ -20,7 +21,13 @@ type ParsedArticleBase = {
 	[key: string]: unknown;
 };
 type ParsedArticle = ParsedArticleBase & { fallbackLocale?: string };
-type ParsedContent = { categories: { id: string }[]; articles: ParsedArticle[]; synonyms: Record<string, string[]> };
+type ParsedContent = {
+	categories: { id: string }[];
+	articles: ParsedArticle[];
+	synonyms: Record<string, string[]>;
+	start: HelpStartDef;
+	guides: HelpGuideDef[];
+};
 
 export { findLocales };
 
@@ -72,7 +79,13 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		];
 		// the fallback articles are German, so the German synonyms help there; own entries win
 		const synonyms = { ...base.synonyms, ...own.synonyms };
-		return { categories, articles: [...own.articles, ...fallbacks], synonyms };
+		// start page and problem solvers: the language's own files, otherwise the German ones
+		const start = {
+			groups: own.start.groups.length ? own.start.groups : base.start.groups,
+			popular: Object.keys(own.start.popular).length ? own.start.popular : base.start.popular,
+		};
+		const guides = own.guides.length ? own.guides : base.guides;
+		return { categories, articles: [...own.articles, ...fallbacks], synonyms, start, guides };
 	};
 
 	const root = () => {
@@ -95,6 +108,11 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			description: a.description,
 			category: a.category,
 			roles: a.roles,
+			...(a.type ? { type: a.type } : {}),
+			...(a.time ? { time: a.time } : {}),
+			...((a.prerequisites as string[]).length ? { prerequisites: a.prerequisites } : {}),
+			...((a.related as string[]).length ? { related: a.related } : {}),
+			...((a.tenants as string[]).length ? { tenants: a.tenants } : {}),
 			tags: a.tags,
 			context: a.context,
 			order: a.order,
@@ -119,6 +137,8 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			`  categories: ${JSON.stringify(content.categories)},`,
 			`  articles: ${JSON.stringify(articles).replace(/"@@image(\d+)@@"/g, "image$1")},`,
 			`  synonyms: ${JSON.stringify(content.synonyms ?? {})},`,
+			`  start: ${JSON.stringify(content.start)},`,
+			`  guides: ${JSON.stringify(content.guides)},`,
 			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => m.default),`,
 			// own keys only: "/help/articles/constructor" must be "not found", not a TypeError
 			`  loadArticleHtml: (id) => Object.hasOwn(articleLoaders, id) ? articleLoaders[id]().then((m) => m.default) : Promise.resolve(undefined),`,

@@ -84,4 +84,39 @@ describe("HelpArticlePage", () => {
 		const wrapper = await setup("gibt/es-nicht");
 		expect(wrapper.find("[data-testid='help-article-not-found']").exists()).toBe(true);
 	});
+
+	it("should show kind, roles and time in the meta line", async () => {
+		const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+		const content = helpTestContent();
+		Object.assign(content.articles[0], { type: "anleitung", time: "2 Min.", prerequisites: ["Rolle Lehrkraft"] });
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+		const wrapper = await setup("raeume/raum-anlegen");
+		const meta = wrapper.find("[data-testid='help-article-meta']").text();
+		expect(meta).toContain("pages.help.type.anleitung");
+		expect(meta).toContain("pages.help.article.time");
+		expect(wrapper.find("[data-testid='help-article-prerequisites']").text()).toContain("Rolle Lehrkraft");
+	});
+
+	it("should ask for feedback and offer the support after a no", async () => {
+		const { useHelpCenterStore } = await import("@data-help");
+		const wrapper = await setup("raeume/raum-anlegen");
+		await wrapper.find("[data-testid='help-feedback-no']").trigger("click");
+		expect(wrapper.find("[data-testid='help-feedback-sorry']").exists()).toBe(true);
+		expect(useHelpCenterStore().events.at(-1)).toMatchObject({
+			name: "help_feedback",
+			article: "raeume/raum-anlegen",
+			helpful: false,
+		});
+	});
+
+	it("should thank for positive feedback", async () => {
+		const wrapper = await setup("raeume/raum-anlegen");
+		await wrapper.find("[data-testid='help-feedback-yes']").trigger("click");
+		expect(wrapper.find("[data-testid='help-feedback-thanks']").exists()).toBe(true);
+	});
+
+	it("should list the context keys for editors", async () => {
+		const wrapper = await setup("raeume/raum-anlegen");
+		expect(wrapper.find("[data-testid='help-article-editor']").text()).toContain("rooms.create");
+	});
 });

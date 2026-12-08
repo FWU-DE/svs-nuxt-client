@@ -146,4 +146,88 @@ describe("useHelpCenterStore", () => {
 		const nutzer = store.getArticle("verwaltung/nutzer")!;
 		expect(store.relatedArticles(nutzer).map((a) => a.id)).toEqual(["erste-schritte/anmelden"]);
 	});
+
+	it("should put explicitly related articles first", async () => {
+		const { loadHelpContentModule } = await import("./help-content.loader");
+		const content = helpTestContent();
+		content.articles[1].related = ["raeume/raum-anlegen"];
+		vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+		const store = await setup();
+		const nutzer = store.getArticle("verwaltung/nutzer")!;
+		expect(store.relatedArticles(nutzer).map((a) => a.id)).toEqual(["raeume/raum-anlegen", "erste-schritte/anmelden"]);
+	});
+
+	describe("audience", () => {
+		it("should preselect the user's role", async () => {
+			expect((await setup(RoleName.TEACHER)).defaultAudience).toBe("teacher");
+			expect((await setup(RoleName.ADMINISTRATOR)).defaultAudience).toBe("administrator");
+		});
+
+		it("should show articles without roles to every audience", async () => {
+			const store = await setup();
+			const anmelden = store.getArticle("erste-schritte/anmelden")!;
+			const nutzer = store.getArticle("verwaltung/nutzer")!;
+			expect(store.isForAudience(anmelden, "student")).toBe(true);
+			expect(store.isForAudience(nutzer, "teacher")).toBe(false);
+			expect(store.isForAudience(nutzer, "all")).toBe(true);
+		});
+
+		it("should give the shortcuts of an audience without links to unknown articles", async () => {
+			const store = await setup();
+			expect(store.popularLinks("teacher").map((l) => l.label)).toEqual(["Raum erstellen"]);
+			expect(store.popularLinks("student").map((l) => l.label)).toEqual(["Anmelden"]);
+		});
+	});
+
+	it("should find the help for the same page by the area of the context key", async () => {
+		const store = await setup();
+		expect(store.entriesForPage("rooms.create").map((e) => e.key)).toEqual(["rooms.overview"]);
+		expect(store.entriesForPage("room.members").map((e) => e.key)).toEqual(["rooms.overview", "rooms.create"]);
+	});
+
+	it("should provide the problem solvers", async () => {
+		const store = await setup();
+		expect(store.getGuide("anmeldung")?.nodes.start.options).toHaveLength(2);
+		expect(store.getGuide("gibt-es-nicht")).toBeUndefined();
+	});
+
+	describe("instances", () => {
+		afterEach(async () => {
+			// the env store starts from a shared default object: do not leak the instance into other tests
+			const { useEnvStore } = await import("@data-env");
+			useEnvStore().env.SC_THEME = "default" as never;
+		});
+
+		const withTenant = async (tenant: string) => {
+			setActivePinia(createPinia());
+			createTestAppStoreWithRole(RoleName.TEACHER);
+			const { useEnvStore } = await import("@data-env");
+			useEnvStore().env.SC_THEME = tenant as never;
+			const store = useHelpCenterStore();
+			await store.ensureLoaded();
+			return store;
+		};
+
+		it("should hide articles for other instances", async () => {
+			const { loadHelpContentModule } = await import("./help-content.loader");
+			const content = helpTestContent();
+			content.articles[2].tenants = ["thr"];
+			vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+			const store = await withTenant("brb");
+			expect(store.getArticle("erste-schritte/anmelden")).toBeUndefined();
+			expect(store.articles).toHaveLength(2);
+		});
+
+		it("should remove blocks for other instances from the article HTML", async () => {
+			const { loadHelpContentModule } = await import("./help-content.loader");
+			const content = helpTestContent();
+			content.loadArticleHtml = vi.fn(
+				async () => '<p>Alle</p><div class="help-tenant" data-tenants="thr"><p>Nur THR</p></div>'
+			);
+			vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+			const store = await withTenant("brb");
+			await store.loadArticle("raeume/raum-anlegen");
+			expect(store.getArticleHtml("raeume/raum-anlegen")).toBe("<p>Alle</p>");
+		});
+	});
 });

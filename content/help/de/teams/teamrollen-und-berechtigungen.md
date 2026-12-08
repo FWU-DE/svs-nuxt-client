@@ -2,11 +2,12 @@
 title: Teamrollen und Berechtigungen
 description: Grundlagen
 category: teams
+type: referenz
 roles: []
 tags: []
 status: importiert
 order: 1
-updated: 2026-01-26
+updated: 2026-12-08
 source:
   system: confluence
   pageId: "426313051"
@@ -19,13 +20,12 @@ source:
 
 - **Die Rollen in den einzelnen Teams** haben grundsätzlich nichts mit den klassischen Rollen in der Cloud (Admin, Lehrkraft, Schüler:in) zu tun und **können flexibel gestaltet und vergeben werden**.
 - Ein Team hat immer mindestens eine Person als Eigentümer:in. Möchten diese das Team verlassen, müssen sie zuvor eine neue Person als Eigentümer:in benennen.
-- In Teams können also auch Schüler:innen zu Team-Eigentümer:innen werden oder mit einer Leitungsfunktion Verantwortung übernehmen und so selbstständig Termine oder Videokonferenzen anlegen und starten.
-    → Hier geht es zu unserem [Videotutorial zum Thema "Leitung von Teams teilen oder abgeben"](https://lernen.cloud/courses/fortbildung_sc2020/items/Oauh84ysmAVnpQJly29d8)
-- Die Rollen *Eigentümer:in*, *Administrator:in* und *Leiter:in* sollten nur an Personen vergeben werden, die damit verantwortungsvoll umgehen können.
+- In Teams können also auch Schüler:innen zu Team-Eigentümer:innen werden oder mit einer Leitungsfunktion Verantwortung übernehmen und so selbstständig Termine oder Videokonferenzen anlegen und starten. → Hier geht es zu unserem [Videotutorial zum Thema "Leitung von Teams teilen oder abgeben"](https://lernen.cloud/courses/fortbildung_sc2020/items/Oauh84ysmAVnpQJly29d8)
+- Die Rollen _Eigentümer:in_, _Administrator:in_ und _Leiter:in_ sollten nur an Personen vergeben werden, die damit verantwortungsvoll umgehen können.
 
 Mit Teams wollen wir flexible Arbeitsbereiche ermöglichen, die Sie an Ihrer Schule je nach Situation gewinnbringend einsetzen können.
 
-* * *
+---
 
 ## Berechtigungen der Rollen innerhalb eines Teams
 
@@ -39,8 +39,7 @@ Innerhalb der Teams gibt es verschiedene Rollen mit verschiedenen Berechtigungen
 2. Wenn Sie eine Datei hochladen, ist diese erst einmal nur innerhalb Ihrer Rechtestufe freigegeben. Wenn Sie sie aber anderen freigeben möchten, dann müssen Sie dies manuell einstellen.
 3. Es wird zwischen Leserechten und Schreibrechten unterschieden.
 
-> [!CAUTION]
-> **\* Fehler im Rechtesystem**
+> [!CAUTION] **\* Fehler im Rechtesystem**
 >
 > Aktuell besteht leider ein Fehler im Rechtesystem, der bewirkt, dass die Freigabe-Einstellungen von Dateien nicht korrekt übernommen werden.
 >
@@ -54,69 +53,67 @@ Innerhalb der Teams gibt es verschiedene Rollen mit verschiedenen Berechtigungen
 
 - definiert zusammengefasst die Zugriffsrechte für die Rechtestufen Teilnehmer, externe Person und Leiter/Admins/Eigentümer
 - Default-Einstellung der Zugriffsrechte auf Dateien und Ordner:
-    - Teilnehmer:innen ✅
-    - Externe Personen✅
-    - Leiter:in/Admins/Eigentümer:in: ✅ *(nicht deaktivierbar)*
+  - Teilnehmer:innen ✅
+  - Externe Personen✅
+  - Leiter:in/Admins/Eigentümer:in: ✅ _(nicht deaktivierbar)_
 
 ### Schulübergreifende Zusammenarbeit
 
 - Lehrkräfte anderer Schulen lassen sich in ein Team einladen
-- Lehrkräfte anderer Schulen werden eingangs automatisch in der Rolle *Administrator:in* hinzugefügt und können somit die Schüler:innen ihrer Schule ins Team hinzufügen
+- Lehrkräfte anderer Schulen werden eingangs automatisch in der Rolle _Administrator:in_ hinzugefügt und können somit die Schüler:innen ihrer Schule ins Team hinzufügen
 - Einladung erfolgt via:
-    - E-Mail-Adresse, die in der Cloud hinterlegt ist
-    - Auswahl aus Verzeichnis (je nach Instanz muss hier ein Opt-Out oder ein Opt-In erfolgen oder es ist alternativlos)
+  - E-Mail-Adresse, die in der Cloud hinterlegt ist
+  - Auswahl aus Verzeichnis (je nach Instanz muss hier ein Opt-Out oder ein Opt-In erfolgen oder es ist alternativlos)
 
 ### Besonderheiten
 
-> [!WARNING]
-> **Sonderrolle Experte**
+> [!WARNING] **Sonderrolle Experte**
 >
-> -   befindet sich auf gleicher Ebene wie ein ***Teilnehmer:in***
-> -   ist nicht Teil der Schule
-> -   Aktuell in der Entwicklung:
->     -   verkürzte Mitgliedernamen für externe Personen (z.B. Thorsten M. statt Thorsten Müller)
->     -   gesonderte Freischaltung von Team-Features für die Rolle externe Person
+> - befindet sich auf gleicher Ebene wie ein _**Teilnehmer:in**_
+> - ist nicht Teil der Schule
+> - Aktuell in der Entwicklung:
+>   - verkürzte Mitgliedernamen für externe Personen (z.B. Thorsten M. statt Thorsten Müller)
+>   - gesonderte Freischaltung von Team-Features für die Rolle externe Person
 
-> [!WARNING]
-> **Schüler als Admin oder Eigentümer**
+> [!WARNING] **Schüler als Admin oder Eigentümer**
 >
-> -   das Einladen externer Nutzer:innen (Admins anderer Schulen oder externe Personen) ist blockiert
-> -   ansonsten sind alle Rechte gleich
+> - das Einladen externer Nutzer:innen (Admins anderer Schulen oder externe Personen) ist blockiert
+> - ansonsten sind alle Rechte gleich
 
-* * *
+---
 
 ## Rollen zuweisen und bearbeiten
 
 1. Klicken Sie im Menü auf **Teams**.
 
-    Ihre Team-Übersicht öffnet sich.
+   Ihre Team-Übersicht öffnet sich.
 
-    **Öffnen** Sie das Team, dessen Mitglieder Sie Rollen zuweisen möchten.
+   **Öffnen** Sie das Team, dessen Mitglieder Sie Rollen zuweisen möchten.
 
-    ![](<../assets/426313051/Teamrollen vergeben 1.png>)
+   ![](<../assets/426313051/Teamrollen vergeben 1.png>)
 
 2. Die Teamübersicht öffnet sich.
 
-    Klicken Sie auf die **drei Punkte![](<../assets/426313051/Teamrollen vergeben 3.png>)**neben dem Teamnamen.
+   Klicken Sie auf die **drei Punkte![](<../assets/426313051/Teamrollen vergeben 3.png>)**neben dem Teamnamen.
 
-    Ein Drop-Down Menu öffnet sich.
+   Ein Drop-Down Menu öffnet sich.
 
-    Klicken Sie dort auf **Teammitglieder verwalten.**
+   Klicken Sie dort auf **Teammitglieder verwalten.**
 
-    ![](<../assets/426313051/Teamrollen vergeben 2.png>)
+   ![](<../assets/426313051/Teamrollen vergeben 2.png>)
 
 3. Die Mitgliederübersicht öffnet sich.
 
-    Hier sehen Sie die aktuelle Rollenverteilung.
+   Hier sehen Sie die aktuelle Rollenverteilung.
 
-    Klicken Sie auf das **Stiftsymbol![](<../assets/426313051/Teamrollen vergeben 5.png>)**des Mitglieds, dem Sie eine Rolle geben wollen.
+   Klicken Sie auf das **Stiftsymbol![](<../assets/426313051/Teamrollen vergeben 5.png>)**des Mitglieds, dem Sie eine Rolle geben wollen.
 
-    ![](<../assets/426313051/Teamrollen vergeben 4.png>)
+   ![](<../assets/426313051/Teamrollen vergeben 4.png>)
 
 4. Ein weiteres Fenster öffnet sich.
 
-    Wählen Sie dort die Rolle aus, die Sie der Person geben möchten.
+   Wählen Sie dort die Rolle aus, die Sie der Person geben möchten.
 
-    Bestätigen Sie mit **Teilnehmer:in bearbeiten.**
+   Bestätigen Sie mit **Teilnehmer:in bearbeiten.**
 
-    ![](<../assets/426313051/Teamrollen vergeben 6.png>)
+   ![](<../assets/426313051/Teamrollen vergeben 6.png>)

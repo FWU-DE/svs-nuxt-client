@@ -2,7 +2,9 @@
 title: Räume und ihre Funktionen
 description: Wie erstelle ich einen Raum?
 category: raeume
+type: anleitung
 roles: [teacher, student, administrator]
+related: [raeume/bereiche-und-ihre-funktionen]
 tags: [raum, räume, mitglieder, einladungslink, berechtigungen, rechte, kopieren]
 context:
   rooms.overview: wie-erstelle-ich-einen-raum
@@ -11,7 +13,7 @@ context:
   room.invitation-link: wie-fuege-ich-personen-per-einladungslink-hinzu
 status: importiert
 order: 1
-updated: 2026-09-17
+updated: 2026-12-08
 source:
   system: confluence
   pageId: "381583517"
@@ -76,8 +78,7 @@ source:
 
    Mit Klick auf **Hinzufügen** wird die gewünschte Person direkt dem Raum hinzugefügt.
 
-   > [!NOTE]
-   > Es können **Lernbegleitungen**, **Lernende der eigenen Schule** und **Lernbegleitungen landesweit** hinzugefügt werden.
+   > [!NOTE] Es können **Lernbegleitungen**, **Lernende der eigenen Schule** und **Lernbegleitungen landesweit** hinzugefügt werden.
    >
    > Einladungslinks sind besonders für Lernende und Lernbegleitungen geeignet.
 
@@ -114,8 +115,7 @@ source:
 
    ***
 
-   > [!NOTE]
-   > Einladungslinks sind ideal für den schnellen Zugang von Lernenden. Sie behalten über das Mitglieder-Menü jederzeit die volle Kontrolle und können Links jederzeit löschen oder anpassen.
+   > [!NOTE] Einladungslinks sind ideal für den schnellen Zugang von Lernenden. Sie behalten über das Mitglieder-Menü jederzeit die volle Kontrolle und können Links jederzeit löschen oder anpassen.
 
    ![](https://blog.dbildungscloud.de/content/images/2025/08/einladungslink2.png)
 
@@ -149,15 +149,13 @@ source:
 
 3. Jetzt haben Sie die Möglichkeit, die Berechtigung der ausgewählten Personen zu ändern.
 
-   > [!NOTE]
-   > **Bitte beachten:**
+   > [!NOTE] **Bitte beachten:**
    >
    > Die Berechtigung **Besitzen** kann immer nur eine Person haben.
    >
    > **Außerdem:** Wenn Sie einen Raum besitzen, können Sie diesen Raum nicht verlassen. Vor Verlassen eines Raumes müssen Besitzer diese Berechtigung an eine andere Person übertragen.
 
-   > [!NOTE]
-   > **Lernende als aktive Mitglieder im Raum**
+   > [!NOTE] **Lernende als aktive Mitglieder im Raum**
    >
    > Lernende mit der Berechtigung **Bearbeiten** können Inhalte in Bereichen erstellen, bearbeiten und Dateien hochladen – z. B. zur Ergebnissicherung in Gruppenarbeiten.
    >

@@ -2,11 +2,12 @@
 title: Login / Anmeldung
 description: Der Login dient zur Anmeldung in der Cloud.
 category: registrierung
+type: anleitung
 roles: []
 tags: []
 status: importiert
 order: 7
-updated: 2025-07-14
+updated: 2026-12-08
 source:
   system: confluence
   pageId: "13828427"
@@ -19,34 +20,29 @@ Der Login dient zur Anmeldung in der Cloud.
 
 1. Herzlich Willkommen im Projekt Cloud!
 
-    Um deine Arbeit mit der Cloud zu starten, öffne im Browser folgende Webseite:
+   Um deine Arbeit mit der Cloud zu starten, öffne im Browser folgende Webseite:
 
-    [dBildungscloud - Deine digitale Lernumgebung](https://dbildungscloud.de/)
+   [dBildungscloud - Deine digitale Lernumgebung](https://dbildungscloud.de/)
 
-2. Trage deine Anmeldedaten (bestehend aus E-Mail-Adresse und Passwort) ein und bestätige, indem du auf *Anmelden* klickst.
+2. Trage deine Anmeldedaten (bestehend aus E-Mail-Adresse und Passwort) ein und bestätige, indem du auf _Anmelden_ klickst.
 
-    ![](<../assets/13828427/Login 01.png>)
+   ![](<../assets/13828427/Login 01.png>)
 
-    > [!NOTE]
-    > **Wie erhalte ich meine Anmeldedaten?**
-    >
-    > Administrator:innen
-    >
-    > -   Als Ansprechpartner für deine Schule bekommst du vom Cloud-Team einen Registrierungslink per E-Mail, um deine Daten eigenständig anzulegen.
-    >
-    >
-    > Lehrkraft
-    >
-    > -   Deine E-Mail-Adresse wurde vom Admin in der Cloud angelegt. Du bekommst nun einen Registrierungslink per E-Mail, um dein Passwort zu generieren.
-    >
-    >
-    > Schüler:innen
-    >
-    > -   Deine E-Mail-Adresse wurde von einer Lehrkraft in der Cloud angelegt. Du bekommst nun einen Registrierungslink per E-Mail.
-    >
-    >
-    > -   Deine Lehrkraft schickt dir oder deinen Eltern einen Einladungslink per E-Mail. Dein Alter entscheidet darüber, ob du die Registrierung für die Cloud eigenständig vornehmen darfst.
-    >
+   > [!NOTE] **Wie erhalte ich meine Anmeldedaten?**
+   >
+   > Administrator:innen
+   >
+   > - Als Ansprechpartner für deine Schule bekommst du vom Cloud-Team einen Registrierungslink per E-Mail, um deine Daten eigenständig anzulegen.
+   >
+   > Lehrkraft
+   >
+   > - Deine E-Mail-Adresse wurde vom Admin in der Cloud angelegt. Du bekommst nun einen Registrierungslink per E-Mail, um dein Passwort zu generieren.
+   >
+   > Schüler:innen
+   >
+   > - Deine E-Mail-Adresse wurde von einer Lehrkraft in der Cloud angelegt. Du bekommst nun einen Registrierungslink per E-Mail.
+   >
+   > - Deine Lehrkraft schickt dir oder deinen Eltern einen Einladungslink per E-Mail. Dein Alter entscheidet darüber, ob du die Registrierung für die Cloud eigenständig vornehmen darfst.
 
 ## Schüler:innen
 
@@ -58,8 +54,7 @@ Der erste Login beinhaltet je nach Alter unterschiedlich viele Schritte.
 - 14 - 16 Jahre: Die Schüler:innen müssen beim ersten Login ihr Einverständnis erklären und ihr Passwort festlegen.
 - mindestens 16 Jahre: Die Schüler:innen müssen beim ersten Login lediglich ihre E-Mail Adresse bestätigen und ihr Passwort ändern, da sie bereits bei ihrer Anmeldung eine Einverständniserklärung ausgefüllt haben.
 
-> [!NOTE]
-> **Gut zu wissen**
+> [!NOTE] **Gut zu wissen**
 >
 > Wie der erste Login für Schüler:innen abläuft, erfahren Sie [hier](registrierung-von-schueler-innen.md).
 

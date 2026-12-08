@@ -9,7 +9,9 @@ Alle Hilfeartikel liegen als Markdown-Dateien in diesem Ordner. Sie werden beim 
 ```
 content/help/
   de/                          Sprache (weitere Sprachen später als en/, uk/, …)
-    _categories.yml            Kategorien: Titel, Beschreibung, Icon, Reihenfolge
+    _categories.yml            Kategorien: Titel, Beschreibung, Icon, Reihenfolge, Gruppe auf der Startseite
+    _start.yml                 Startseite: Gruppen der Themen und „Häufig gesucht“ je Rolle
+    _guides.yml                Problemlöser: in zwei, drei Fragen vom Symptom zum passenden Abschnitt
     _synonyms.yml              Suchsynonyme: „bbb“ sucht auch „BigBlueButton“ (siehe Suche)
     _snippets/                 wiederverwendbare Bausteine (werden in Artikel eingebunden)
     assets/                    Bilder und Dateien
@@ -36,6 +38,11 @@ Regeln für Übersetzungen:
 title: Einen Raum anlegen
 description: Ein Satz, der in Suche und Übersicht angezeigt wird.
 roles: [teacher, administrator] # leer = für alle; Werte: teacher, student, administrator
+type: anleitung # einstieg | erklaerung | anleitung | referenz | problemloesung (optional)
+time: 2 Min. # optional: ungefährer Zeitbedarf, steht in der Kopfzeile
+prerequisites: [Du bist Lehrkraft an der Schule] # optional: Voraussetzungen, als Hinweis über dem Text
+related: [raeume/bereiche-und-ihre-funktionen] # optional: „Weiterführend“, vor den Vorschlägen über Tags
+tenants: [brb, thr] # optional: nur für diese Instanzen (brb, n21, thr, default); fehlt = alle
 tags: [raum, anlegen] # Synonyme/Suchbegriffe, die im Text nicht vorkommen
 context: # Kontexthilfe: Schlüssel -> Abschnitt (~ = ganzer Artikel)
   rooms.overview: ~
@@ -64,14 +71,43 @@ Haben alle Artikel einer Kategorie ein `image`, zeigt die Startseite sie als Kac
   > [!NOTE] | [!TIP] | [!IMPORTANT] | [!WARNING] | [!CAUTION] Text der Box
   ```
 - **Bausteine** aus `_snippets/` einbinden: `<!-- include: datenschutz-hinweis -->`. Ändert man den Baustein, ändert er sich in allen Artikeln.
+- **Absätze nur für einzelne Instanzen** (Support-Adressen, Fristen, Anmeldesysteme):
+  ```markdown
+  ::: nur brb thr Dieser Absatz erscheint nur in Brandenburg und Thüringen. :::
+  ```
+  Die anderen Instanzen sehen den Block nicht; Texte für mehrere Länder müssen nicht kopiert werden. Ganze Artikel begrenzt `tenants:` im Frontmatter. Die Instanz kommt aus `SC_THEME`; Nutzende wählen nichts aus.
+
+## Typen
+
+`type` sagt, was jemand mit der Seite tun will. Er steht in der Kopfzeile, in der Suche und in den Themenlisten. Ohne Angabe gilt: Kategorie `erste-schritte` → `einstieg`, `probleme-beheben` → `problemloesung`, sonst kein Typ.
+
+| Typ              | Für die Situation                                        |
+| ---------------- | -------------------------------------------------------- |
+| `einstieg`       | Ich bin neu und will loslegen.                           |
+| `erklaerung`     | Ich will verstehen, wie etwas funktioniert.              |
+| `anleitung`      | Ich will etwas Bestimmtes Schritt für Schritt tun.       |
+| `referenz`       | Ich will etwas nachschlagen (Rechte, Tabellen, Grenzen). |
+| `problemloesung` | Etwas klappt nicht. Aufbau: Symptom → Ursache → Lösung.  |
+
+Ziel sind kleine Einheiten mit genau einer Frage oder Aufgabe. Lange importierte Sammelartikel lassen sich schrittweise aufteilen; die Abschnittsanker bleiben dabei über `{#anker}` stabil.
+
+## Startseite und Problemlöser
+
+- `_categories.yml`: `group: konto | unterricht | verwaltung` ordnet eine Kategorie einer Spalte der Startseite zu.
+- `_start.yml`: Titel und Zielgruppe (`roles`) der Gruppen sowie „Häufig gesucht“ – bis zu fünf Abkürzungen je Rolle (`all`, `teacher`, `student`, `administrator`) als `{ ref: artikel#anker, label: Text }`. Gruppen für andere Rollen werden blasser, bleiben aber erreichbar.
+- `_guides.yml`: Problemlöser. Jede Frage hat Antworten mit `next: <frage>` oder `ref: <artikel>#<anker>` (die Lösung) und optional `hint`. Die erste Frage heißt `start`.
+
+Alle Verweise prüft `npm run help:validate` bis auf den Abschnitt.
 
 ## Kontexthilfe im Frontend
 
 Entwicklerinnen und Entwickler verwenden nur den Schlüssel, nicht den Artikelpfad:
 
 ```vue
-<HelpContextButton help-ref="room.members.roles" />
-<!-- ?-Button, öffnet Dialog mit dem Abschnitt -->
+<HelpContextButton help-ref="room.members.roles" page-label="Mitglieder" />
+<!-- ?-Button, öffnet die Seitenleiste mit dem Abschnitt, Suche und „Passend zu dieser Seite“ -->
+<HelpHint help-ref="room.invitation-link" />
+<!-- kleiner Hinweis direkt an einem Bedienelement; „Mehr erfahren“ öffnet die Seitenleiste -->
 <HelpSnippet help-ref="administration.legend" />
 <!-- Abschnitt direkt eingebettet -->
 ```

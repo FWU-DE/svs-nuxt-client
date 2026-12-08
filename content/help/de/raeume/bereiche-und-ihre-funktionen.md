@@ -2,14 +2,16 @@
 title: Bereiche und ihre Funktionen
 description: Was sind Bereiche?
 category: raeume
+type: erklaerung
 roles: []
+related: [raeume/raeume-und-ihre-funktionen]
 tags: [bereich, board, karte, spalten, dateien, h5p]
 context:
   board.overview: ~
   board.card.files: dateien-zu-karten-hinzufuegen
 status: importiert
 order: 2
-updated: 2026-09-17
+updated: 2026-12-08
 source:
   system: confluence
   pageId: "270827606"
@@ -56,8 +58,7 @@ Unterrichtssequenzen und Wochenpläne lassen sich mit einspaltigen und mehrspalt
 
    ![](../assets/270827606/Bereich-erstellen-2.gif)
 
-   > [!NOTE]
-   > **Mehrere Bereiche anlegen**
+   > [!NOTE] **Mehrere Bereiche anlegen**
    >
    > Bereiche können, ähnlich wie andere Lerninhalte, auch mehrfach angelegt oder kopiert werden.
    >
@@ -152,8 +153,7 @@ Einzelne Karten innerhalb von Bereichen können in einer Vollbildansicht geöffn
 
 Mit Doppelklick auf den Titel eines Abschnitts, kann dieser direkt bearbeitet werden.
 
-> [!NOTE]
-> Titel eines Abschnitts dürfen auch mehrere Zeilen haben und Sonderzeichen im Titel enthalten.
+> [!NOTE] Titel eines Abschnitts dürfen auch mehrere Zeilen haben und Sonderzeichen im Titel enthalten.
 
 ![](../assets/270827606/spaltenboard1.gif)
 
@@ -165,8 +165,7 @@ Neue Abschnitte können mit Klick auf **\+ Abschnitt hinzufügen** hinzugefügt 
 
 Neue Karten innerhalb eines Abschnitts werden mit Klick auf das **Plus-Symbol** hinzugefügt.
 
-> [!NOTE]
-> Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
+> [!NOTE] Nach dem Hinzufügen mehrerer Abschnitte oder Karten erscheinen Scroll-Balken, um sich im Bereich besser bewegen zu können.
 
 ![](<../assets/270827606/abschnitt und karte hinzufügen.webp>)
 
@@ -207,6 +206,7 @@ Mit Klick auf das Plus-Symbol erscheinen die beiden Optionen zum Hinzufügen von
 Klicken Sie nun auf **Datei** und wählen Sie dann die Datei aus, die Sie zur Karte hinzufügen möchten.
 
 > [!WARNING]
+>
 > - Dateien, die Sie Karten hinzufügen, sind für alle Personen sichtbar, die auch Zugang zum Kurs haben.
 > - Dateien eines Bereichs werden **nicht** zu den Kursdateien übertragen und sind nur im jeweiligen Bereich sichtbar.
 > - Bilder können als Datei genauso wie z.B. pdf-Dateien eingefügt werden

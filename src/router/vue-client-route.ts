@@ -46,6 +46,7 @@ const vueRoutes = [
 	`^/dashboard/?$`,
 	`^/help/?$`,
 	`^/help/articles/[a-z0-9/-]+/?$`,
+	`^/help/guides/[a-z0-9-]+/?$`,
 	`^/imprint/?$`,
 	`^/licenses/?$`,
 	`^/migration/?$`,

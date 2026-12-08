@@ -3,7 +3,7 @@
 		<template #header>
 			<div class="d-flex align-center">
 				<h1>{{ t("pages.rooms.title") }}</h1>
-				<HelpContextButton help-ref="rooms.overview" class="ml-1" />
+				<HelpContextButton help-ref="rooms.overview" :page-label="t('pages.rooms.title')" class="ml-1" />
 				<KebabMenu
 					v-if="isRoomArchiveFeatureEnabled"
 					class="mx-2"

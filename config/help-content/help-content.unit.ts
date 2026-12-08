@@ -15,7 +15,7 @@ describe("help content pipeline", () => {
 		it("should define the context keys used in the code", () => {
 			const content = loadHelpContent();
 			const keys = content.articles.flatMap((a: { context: Record<string, unknown> }) => Object.keys(a.context));
-			expect(keys).toEqual(expect.arrayContaining(["rooms.overview", "room.members.roles"]));
+			expect(keys).toEqual(expect.arrayContaining(["rooms.overview", "room.members.roles", "room.invitation-link"]));
 		});
 	});
 
@@ -187,6 +187,111 @@ describe("help content pipeline", () => {
 			writeFileSync(join(dir, "de/_synonyms.yml"), "leer: []\nzahl: [1]\n");
 			const { errors } = validateHelpContent(loadHelpContent({ contentDir: dir }));
 			expect(errors).toEqual([expect.stringContaining('"leer"'), expect.stringContaining('"zahl"')]);
+		});
+	});
+
+	describe("content model of the start page", () => {
+		let dir: string;
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-model-"));
+			mkdirSync(join(dir, "de/demo"), { recursive: true });
+			mkdirSync(join(dir, "de/probleme-beheben"), { recursive: true });
+			writeFileSync(join(dir, "de/_categories.yml"), "demo:\n  title: Demo\n  group: unterricht\n");
+			writeFileSync(join(dir, "de/demo/b.md"), "---\ntitle: B\ndescription: D\n---\n\n## Teil {#teil}\n\nText\n");
+			writeFileSync(join(dir, "de/probleme-beheben/p.md"), "---\ntitle: P\ndescription: D\n---\n\nText\n");
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+		const load = () => loadHelpContent({ contentDir: dir });
+		const write = (file: string, text: string) => writeFileSync(join(dir, "de", file), text);
+
+		it("should read type, time, prerequisites, related and tenants from the frontmatter", () => {
+			write(
+				"demo/a.md",
+				"---\ntitle: A\ndescription: D\ntype: anleitung\ntime: 2 Min.\nprerequisites: [Rolle Lehrkraft]\nrelated: [demo/b]\ntenants: [brb, thr]\n---\n\nText\n"
+			);
+			const a = load().articles.find((x: { id: string }) => x.id === "demo/a");
+			expect(a).toMatchObject({
+				type: "anleitung",
+				time: "2 Min.",
+				prerequisites: ["Rolle Lehrkraft"],
+				related: ["demo/b"],
+				tenants: ["brb", "thr"],
+			});
+		});
+
+		it("should derive the type from the category and treat 'all' as no limit", () => {
+			write("demo/a.md", "---\ntitle: A\ndescription: D\ntenants: [all]\n---\n\nText\n");
+			const { articles } = load();
+			expect(articles.find((x: { id: string }) => x.id === "probleme-beheben/p").type).toBe("problemloesung");
+			expect(articles.find((x: { id: string }) => x.id === "demo/a")).toMatchObject({ type: null, tenants: [] });
+		});
+
+		it("should mark blocks for some instances", () => {
+			write("demo/a.md", "---\ntitle: A\ndescription: D\n---\n\n::: nur brb thr\nNur hier\n:::\n\nFür alle\n");
+			const a = load().articles.find((x: { id: string }) => x.id === "demo/a");
+			expect(a.html).toContain('<div class="help-tenant" data-tenants="brb thr"><p>Nur hier</p>');
+			expect(a.tenantBlocks).toEqual(["brb", "thr"]);
+		});
+
+		it("should warn about unknown types and instances", () => {
+			write("demo/a.md", "---\ntitle: A\ndescription: D\ntype: roman\ntenants: [bayern]\n---\n\nText\n");
+			const { warnings } = validateHelpContent(load());
+			expect(warnings).toEqual(
+				expect.arrayContaining([expect.stringContaining('Typ "roman"'), expect.stringContaining('Instanz "bayern"')])
+			);
+		});
+
+		it("should report related articles that do not exist", () => {
+			write("demo/a.md", "---\ntitle: A\ndescription: D\nrelated: [demo/fehlt]\n---\n\nText\n");
+			expect(validateHelpContent(load()).errors).toEqual([expect.stringContaining('"demo/fehlt"')]);
+		});
+
+		it("should read groups and shortcuts and check their links", () => {
+			write(
+				"_start.yml",
+				"groups:\n  unterricht: { title: Unterricht, roles: [teacher] }\npopular:\n  all:\n    - { ref: demo/b#teil, label: Teil }\n    - { ref: demo/b#fehlt, label: Fehlt }\n"
+			);
+			const content = load();
+			expect(content.categories[0].group).toBe("unterricht");
+			expect(content.start.groups).toEqual([
+				{ id: "unterricht", title: "Unterricht", description: "", roles: ["teacher"] },
+			]);
+			expect(validateHelpContent(content).errors).toEqual([expect.stringContaining('"demo/b#fehlt"')]);
+		});
+
+		it("should report unknown groups", () => {
+			write("_categories.yml", "demo:\n  title: Demo\n  group: freizeit\n");
+			expect(validateHelpContent(load()).errors).toEqual([expect.stringContaining('Gruppe "freizeit"')]);
+		});
+
+		it("should read problem solvers and check questions and solutions", () => {
+			write(
+				"_guides.yml",
+				[
+					"login:",
+					"  title: Login klappt nicht?",
+					"  nodes:",
+					"    start:",
+					"      question: Was?",
+					"      options:",
+					"        - { label: Weiter, next: zwei }",
+					"        - { label: Lösung, ref: demo/b#teil, hint: Tipp }",
+					"        - { label: Kaputt, next: fehlt }",
+					"        - { label: Leer }",
+					"    zwei:",
+					"      question: Und?",
+					"      options:",
+					"        - { label: Fehlt, ref: demo/x }",
+				].join("\n")
+			);
+			const content = load();
+			expect(content.guides[0].nodes.start.options[1]).toEqual({ label: "Lösung", ref: "demo/b#teil", hint: "Tipp" });
+			const { errors } = validateHelpContent(content);
+			expect(errors).toEqual([
+				expect.stringContaining('fehlende Frage "fehlt"'),
+				expect.stringContaining("„Leer“ braucht next oder ref"),
+				expect.stringContaining('"demo/x"'),
+			]);
 		});
 	});
 

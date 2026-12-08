@@ -9,7 +9,7 @@ Instructions for coding agents (Claude Code, Codex, Copilot, Cursor, …). Gener
 
 ## Help center (`/help`)
 
-Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md), architecture: [docs/help-center.md](docs/help-center.md), author guide: [content/help/README.md](content/help/README.md).
+Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md), [ADR 0002](docs/adr/0002-hilfebereich-nutzermodell-aus-prototyp.md) (content and user model), architecture: [docs/help-center.md](docs/help-center.md), author guide: [content/help/README.md](content/help/README.md).
 
 The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, turned into lazy chunks by the Vite plugin `config/vite/help-content-plugin.ts`. Confluence is no longer the source.
 
@@ -18,15 +18,19 @@ The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, 
 | What | Where |
 | --- | --- |
 | Articles, categories, snippets, images | `content/help/<locale>/` (`_categories.yml`, `_snippets/`, `assets/`) |
+| Start page groups and shortcuts, problem solvers | `content/help/<locale>/_start.yml`, `_guides.yml` |
 | Parser, validator, image tools, Confluence import, AI export | `config/help-content/` |
 | Store, search, loader | `src/modules/data/help/` |
-| Context help (`HelpContextButton`, `HelpSnippet`, `useHelpContext`) | `src/modules/feature/help/` |
-| Pages `/help`, `/help/articles/:id` | `src/modules/page/help/` |
+| Context help (`HelpContextButton` → `HelpPanel`, `HelpHint`, `HelpSnippet`, `useHelpContext`) | `src/modules/feature/help/` |
+| Pages `/help`, `/help/articles/:id`, `/help/guides/:id` | `src/modules/page/help/` |
+| Event contract (Messkonzept) | `src/modules/data/help/help-telemetry.ts` |
 
 **Rules**
 
 - After changing content or the pipeline run `npm run help:validate` and `npx vitest run config src/modules/data/help src/modules/feature/help src/modules/page/help`. Broken links, anchors, images and context keys fail the tests.
 - Contextual help: map a context key to a section anchor in the article's frontmatter (`context: { room.members: wie-fuege-ich-personen-einem-raum-hinzu }`) and use `<HelpContextButton help-ref="room.members" />`. Never reference headings or article paths from components directly. Keys used in code are checked in `config/help-content/help-content.unit.ts`; add new ones there.
+- Instance-specific text: `tenants:` in the frontmatter or a `::: nur brb thr` block; never "in Brandenburg …, in Thüringen …" in one text. Blocks are removed in the store (`filterTenantBlocks`).
+- New help events go into the `HelpTelemetryEvent` union only; no person, account or school ids, free text only for searches without a result.
 - Load help content only through `src/modules/data/help/help-content.loader.ts` / the store. Never import `virtual:help-content*` elsewhere. Loading is incremental (index per language → search texts → one article); keep texts and images out of the index.
 - Render help HTML only via `HelpArticleContent` (DOMPurify config `helpContent`). Extend that config instead of bypassing it.
 - Images: alt text is required. Run `npm run help:optimize-images` after adding images. Screenshots of simple UI can be rebuilt as themeable `*.theme.svg` (colours only via the `help-svg-*` classes, no `style`, no scripts; see ADR 0001).
