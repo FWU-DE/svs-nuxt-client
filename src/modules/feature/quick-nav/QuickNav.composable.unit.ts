@@ -5,15 +5,19 @@ import { initializeAxios } from "@/utils/api";
 import {
 	createTestAppStoreWithPermissions,
 	createTestEnvStore,
+	helpTestArticles,
+	helpTestTexts,
 	mockAxiosInstance,
 	mountComposable,
 } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
 import { Permission, SchulcloudTheme } from "@api-server";
+import { createHelpSearch, useHelpCenterStore } from "@data-help";
 import { createTestingPinia } from "@pinia/testing";
 import { AxiosInstance } from "axios";
 import { setActivePinia } from "pinia";
 import { Mocked } from "vitest";
+import { nextTick } from "vue";
 
 vi.mock("@util-logger");
 
@@ -171,6 +175,24 @@ describe("QuickNav Composable", () => {
 			quickNav.query.value = "Räume";
 
 			expect(quickNav.selectedEntry.value).toBe(quickNav.flatEntries.value[0]);
+		});
+	});
+
+	describe("when a help article matches", () => {
+		it("lists it in its own group with a link to all help results", async () => {
+			const { quickNav } = setup();
+			const store = useHelpCenterStore();
+			const engine = createHelpSearch(helpTestArticles(), helpTestTexts());
+			// @ts-expect-error getters can be overridden in a testing pinia
+			store.isSearchReady = true;
+			vi.mocked(store.search).mockImplementation((query) => engine.search(query));
+
+			quickNav.query.value = "Plus";
+			await nextTick();
+
+			const help = quickNav.groups.value.find((group) => group.label === "Hilfe");
+			expect(help?.entries.map((entry) => entry.kind)).toEqual([QuickNavKind.HELP, QuickNavKind.HELP]);
+			expect(help?.entries[0].to).toBe("/help/articles/raeume/raum-anlegen#raum-erstellen");
 		});
 	});
 

@@ -60,6 +60,8 @@ const vueRoutes = [
 	`^/onboarding/?$`,
 	`^/login/?$`,
 	`^/logout/?$`,
+	`^/help/articles/[a-z0-9/-]+/?$`,
+	`^/help/guides/[a-z0-9-]+/?$`,
 	`^/imprint/?$`,
 	`^/licenses/?$`,
 	`^/legacy-view-migration/?$`,
@@ -110,6 +112,8 @@ const vueRoutes = [
 	`^/@`,
 	`^/src/`,
 	`^/node_modules/`,
+	// help center images (bundled into /_nuxt/ in production, served from source in dev)
+	`^/content/help/`,
 ];
 
 export const isVueClient = (path: string) => vueRoutes.some((regex) => new RegExp(regex).exec(path));

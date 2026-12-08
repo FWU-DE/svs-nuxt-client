@@ -407,22 +407,46 @@ export const routes: Readonly<RouteRecordRaw>[] = [
 	},
 	{
 		path: "/help",
-		redirect: { name: "help-articles" },
+		component: async () => (await import("@page-help")).HelpCenterPage,
+		name: "help",
+		meta: {
+			isPublic: true,
+			fullWidth: true,
+		},
 	},
 	{
+		// former article list and Confluence iframes: the new help center replaces both
 		path: "/help/articles",
-		component: () => import("@/pages/help/HelpArticles.page.vue"),
-		name: "help-articles",
+		redirect: { name: "help" },
+	},
+	{
+		path: "/help/confluence/:id(\\d+)",
+		redirect: { name: "help" },
+	},
+	{
+		path: "/help/articles/:articleId(.+)",
+		component: async () => (await import("@page-help")).HelpArticlePage,
+		name: "help-article",
+		props: (to: RouteLocationNormalized) => ({ articleId: to.params.articleId }),
+		meta: {
+			isPublic: true,
+			fullWidth: true,
+		},
+	},
+	{
+		path: "/help/guides/:guideId",
+		component: async () => (await import("@page-help")).HelpGuidePage,
+		name: "help-guide",
+		props: (to: RouteLocationNormalized) => ({ guideId: to.params.guideId }),
+		meta: {
+			isPublic: true,
+			fullWidth: true,
+		},
 	},
 	{
 		path: "/help/contact",
 		component: () => import("@/pages/help/HelpContact.page.vue"),
 		name: "help-contact",
-	},
-	{
-		path: "/help/confluence/:id(\\d+)",
-		component: () => import("@/pages/help/HelpConfluence.page.vue"),
-		name: "help-confluence",
 	},
 	{
 		path: "/help/faq/documents",

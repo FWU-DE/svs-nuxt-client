@@ -1,7 +1,10 @@
 <template>
 	<DefaultWireframe max-width="full" :fab-items="fabAction" main-with-bottom-padding>
 		<template #header>
-			<h1>{{ t("pages.rooms.title") }}</h1>
+			<div class="d-flex align-center">
+				<h1>{{ t("pages.rooms.title") }}</h1>
+				<HelpContextButton help-ref="rooms.overview" :page-label="t('pages.rooms.title')" class="ml-1" />
+			</div>
 		</template>
 		<RoomsWelcomeInfo class="mt-8" />
 		<VContainer v-if="isLoading && isEmpty" class="loader">
@@ -21,6 +24,7 @@ import { buildPageTitle } from "@/utils/pageTitle";
 import { Permission } from "@api-server";
 import { useAppStore } from "@data-app";
 import { useRoomStore } from "@data-room";
+import { HelpContextButton } from "@feature-help";
 import { useImportFlow } from "@feature-import";
 import { RoomGrid, RoomsWelcomeInfo } from "@feature-room";
 import { mdiPlus } from "@icons/material";

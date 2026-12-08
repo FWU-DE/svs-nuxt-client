@@ -8,15 +8,9 @@
 			<li>
 				<i18n-t keypath="pages.rooms.infoAlert.welcome.furtherInformation" scope="global">
 					<template #helpLink>
-						<a
-							href="https://docs.dbildungscloud.de/x/6gthFg"
-							target="_blank"
-							rel="noopener"
-							data-testid="rooms-help-link"
-							:aria-label="helpAriaLabel"
-						>
+						<RouterLink to="/help/articles/raeume/raeume-und-ihre-funktionen" data-testid="rooms-help-link">
 							{{ t("pages.rooms.infoAlert.welcome.furtherInformation.help") }}
-						</a>
+						</RouterLink>
 					</template>
 					<template #feedbackLink>
 						<a href="/help/contact" target="_blank" rel="noopener" :aria-label="feedbackAriaLabel">
@@ -35,10 +29,6 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
-
-const helpAriaLabel = computed(
-	() => `${t("pages.rooms.infoAlert.welcome.furtherInformation.help")}, ${t("common.ariaLabel.newTab")}`
-);
 
 const feedbackAriaLabel = computed(
 	() => `${t("pages.rooms.infoAlert.welcome.furtherInformation.feedback")}, ${t("common.ariaLabel.newTab")}`

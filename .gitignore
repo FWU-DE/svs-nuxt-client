@@ -41,3 +41,6 @@ __snapshots__
 
 # generated from docs/features/*.md by scripts/build-docs-pdf.mjs
 docs/features/svs-neue-funktionen.pdf
+# help center: Confluence download cache and import reports
+.confluence-cache/
+content/help/import-report-*.md
