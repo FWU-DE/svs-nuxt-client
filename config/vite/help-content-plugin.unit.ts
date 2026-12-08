@@ -162,6 +162,22 @@ describe("help content plugin", () => {
 		});
 	});
 
+	it("should put the feature requirements into the index for every language", () => {
+		write("_features.yml", "categories:\n  raeume: [FEATURE_A]\nsections:\n  raeume/a#schritt: [FEATURE_B]\n");
+		const modules = createHelpContentModules(dir);
+		for (const locale of ["de", "en"]) {
+			const index = modules.load(`\0virtual:help-content/${locale}`)!;
+			expect(index).toContain('"requires":["FEATURE_A"]');
+			expect(index).toContain('{"id":"schritt","title":"Schritt","level":2,"requires":["FEATURE_B"]}');
+		}
+	});
+
+	it("should take the role landings of the default language when a translation has none", () => {
+		write("de/_start.yml", "landing:\n  teacher:\n    title: Für Lehrkräfte\n    categories: [raeume]\n");
+		const index = createHelpContentModules(dir).load("\0virtual:help-content/en")!;
+		expect(index).toContain('"landing":{"teacher":{"title":"Für Lehrkräfte"');
+	});
+
 	it("should ignore other modules", () => {
 		expect(createHelpContentModules(dir).load("/src/main.ts")).toBeUndefined();
 	});

@@ -1,16 +1,16 @@
 # Start page (machine translation of de/_start.yml).
 groups:
   konto:
-    title: Cuenta y ayuda
+    title: "Cuenta y ayuda"
     description: 'Para todos: desde el primer inicio de sesión hasta resolver un problema.'
   unterricht:
-    title: Docencia y colaboración
+    title: "Docencia y colaboración"
     description: Para profesorado y alumnado.
     roles:
     - teacher
     - student
   verwaltung:
-    title: Gestionar el centro
+    title: "Gestionar el centro"
     description: Para administradores y dirección escolar.
     roles:
     - administrator
@@ -59,3 +59,20 @@ popular:
     label: Cambio de curso escolar
   - ref: hinweise-fuer-admins/schulweite-funktionen-freischalten
     label: Activar funciones
+
+landing:
+  teacher:
+    title: "Ayuda para docentes"
+    text: "Preparar las clases, colaborar con tu grupo, poner y evaluar tareas: aquí tienes todo lo que necesitas."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Ayuda para el alumnado"
+    text: "Entregar tareas, colaborar en salas y participar en videoconferencias: así te orientas."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Ayuda para administradores"
+    text: "Gestionar usuarios y clases, activar funciones para todo el centro y preparar el cambio de curso escolar."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

@@ -1,4 +1,5 @@
 import { loadHelpContentModule } from "./help-content.loader";
+import { isHelpAvailable, removeSections } from "./help-features";
 import { createHelpSearch, type HelpSearch } from "./help-search";
 import { extractSectionHtml } from "./help-section";
 import { useHelpTelemetry } from "./help-telemetry";
@@ -10,10 +11,11 @@ import type {
 	HelpContentSource,
 	HelpContextEntry,
 	HelpGuide,
+	HelpLanding,
 	HelpLink,
 	HelpSearchHit,
 } from "./types";
-import { useAppStore } from "@data-app";
+import { useAppStore, useSchoolStore } from "@data-app";
 import { useEnvStore } from "@data-env";
 import { defineStore } from "pinia";
 import { computed, reactive, ref, shallowRef } from "vue";
@@ -75,7 +77,8 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		pendingSearch ??= source
 			.loadSearchTexts(tenant.value)
 			.then((texts) => {
-				searchEngine.value = createHelpSearch(source.articles, texts, source.synonyms);
+				// only what this user can see: other instances and switched-off functions are not found
+				searchEngine.value = createHelpSearch(articles.value, texts, source.synonyms);
 			})
 			.catch((e) => {
 				error.value = e;
@@ -96,8 +99,8 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 				source
 					.loadArticleHtml(id)
 					.then((html) => {
-						// blocks for other instances ("::: nur brb") never reach the page
-						articleHtml[id] = filterTenantBlocks(html ?? "", tenant.value);
+						// blocks for other instances ("::: nur brb") and sections about switched-off functions never reach the page
+						articleHtml[id] = removeSections(filterTenantBlocks(html ?? "", tenant.value), hiddenSectionIds(id));
 					})
 					.catch(() => {
 						// e.g. the chunk could not be loaded (offline, new deployment): the page offers a retry
@@ -112,10 +115,34 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	/** instance of this deployment (brb, n21, thr, default); articles and blocks for other instances are hidden */
 	const tenant = computed<string | undefined>(() => useEnvStore().env.SC_THEME?.toLowerCase() || undefined);
 
-	const articles = computed<HelpArticle[]>(() =>
-		(content.value?.articles ?? []).filter((a) => isForTenant(a.tenants, tenant.value))
+	/** server flags and school features that decide which help is shown (see help-features.ts) */
+	const isAvailable = (requires: readonly string[] | undefined): boolean => {
+		const app = useAppStore();
+		const school = useSchoolStore();
+		return isHelpAvailable(requires, {
+			flags: useEnvStore().env as unknown as Record<string, unknown>,
+			schoolFeatures: app.isLoggedIn && school.schoolDetails ? school.schoolFeatures : undefined,
+			canEnableSchoolFeatures: (app.userRoles as string[]).some((r) => r === "administrator" || r === "superhero"),
+		});
+	};
+
+	const categories = computed<HelpCategory[]>(() =>
+		(content.value?.categories ?? []).filter((c) => isAvailable(c.requires))
 	);
-	const categories = computed<HelpCategory[]>(() => content.value?.categories ?? []);
+	/** articles of this instance whose function is on; sections about switched-off functions are left out */
+	const articles = computed<HelpArticle[]>(() => {
+		const visibleCategories = new Set(categories.value.map((c) => c.id));
+		return (content.value?.articles ?? [])
+			.filter((a) => isForTenant(a.tenants, tenant.value) && isAvailable(a.requires))
+			.filter((a) => visibleCategories.has(a.category) || !content.value?.categories.some((c) => c.id === a.category))
+			.map((a) =>
+				a.sections.some((s) => s.requires) ? { ...a, sections: a.sections.filter((s) => isAvailable(s.requires)) } : a
+			);
+	});
+	const hiddenSectionIds = (id: string): string[] =>
+		(content.value?.articles.find((a) => a.id === id)?.sections ?? [])
+			.filter((s) => s.id && !isAvailable(s.requires))
+			.map((s) => s.id);
 	const isSearchReady = computed(() => searchEngine.value !== null);
 
 	const userRoles = computed<string[]>(() => useAppStore().userRoles as string[]);
@@ -123,7 +150,7 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	/** audience preselected on the start page: the user's own role, otherwise everything */
 	const defaultAudience = computed<HelpAudience>(() => {
 		const roles = userRoles.value;
-		if (roles.includes("administrator")) return "administrator";
+		if (roles.includes("administrator") || roles.includes("superhero")) return "administrator";
 		if (roles.includes("teacher")) return "teacher";
 		if (roles.includes("student")) return "student";
 		return "all";
@@ -164,16 +191,19 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	 *   - an article id with optional anchor, e.g. "raeume/mitglieder-verwalten#rollen-im-raum"
 	 */
 	const resolve = (ref: string): HelpContextEntry | undefined => {
+		const entry = (article: HelpArticle, anchor: string | null | undefined): HelpContextEntry | undefined => {
+			if (!anchor) return { key: ref, article };
+			const section = article.sections.find((s) => s.id === anchor);
+			// the section is about a function that is switched off here: no help rather than the wrong one
+			if (!section && hiddenSectionIds(article.id).includes(anchor)) return undefined;
+			return { key: ref, article, section };
+		};
 		for (const article of articles.value) {
-			if (ref in article.context) {
-				const anchor = article.context[ref];
-				return { key: ref, article, section: anchor ? article.sections.find((s) => s.id === anchor) : undefined };
-			}
+			if (ref in article.context) return entry(article, article.context[ref]);
 		}
 		const [id, anchor] = ref.split("#");
 		const article = getArticle(id);
-		if (!article) return undefined;
-		return { key: ref, article, section: anchor ? article.sections.find((s) => s.id === anchor) : undefined };
+		return article ? entry(article, anchor) : undefined;
 	};
 
 	/** empty until ensureSearch() has finished */
@@ -204,13 +234,42 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 	};
 
 	const groups = computed(() => content.value?.start?.groups ?? []);
-	const guides = computed<HelpGuide[]>(() => content.value?.guides ?? []);
+	/** answers that lead to help hidden here are left out; a question without answers ends the guide early */
+	const guides = computed<HelpGuide[]>(() =>
+		(content.value?.guides ?? []).map((g) => ({
+			...g,
+			nodes: Object.fromEntries(
+				Object.entries(g.nodes).map(([id, node]) => [
+					id,
+					{ ...node, options: node.options.filter((o) => !o.ref || !!resolve(o.ref)) },
+				])
+			),
+		}))
+	);
 	const getGuide = (id: string): HelpGuide | undefined => guides.value.find((g) => g.id === id);
 
 	/** "Häufig gesucht" for an audience; links to articles hidden on this instance are left out */
 	const popularLinks = (audience: HelpAudience): HelpLink[] => {
 		const popular = content.value?.start?.popular ?? {};
 		return (popular[audience] ?? popular.all ?? []).filter((link) => !!resolve(link.ref));
+	};
+
+	/**
+	 * Start page of a role (`landing` in _start.yml): where to begin and the role's topics. Topics and the start
+	 * article that are hidden here (other instance, function switched off) are left out.
+	 */
+	const landing = (audience: HelpAudience): HelpLanding | undefined => {
+		const def = content.value?.start?.landing?.[audience];
+		if (!def) return undefined;
+		const start = def.start ? getArticle(def.start) : undefined;
+		return {
+			title: def.title,
+			text: def.text,
+			start,
+			categories: def.categories
+				.map((id) => getCategory(id))
+				.filter((c): c is HelpCategory => !!c && articles.value.some((a) => a.category === c.id)),
+		};
 	};
 
 	/** link to an article or one of its sections */
@@ -263,7 +322,9 @@ export const useHelpCenterStore = defineStore("helpCenterStore", () => {
 		autoSuggest,
 		relatedArticles,
 		tenant,
+		isAvailable,
 		defaultAudience,
+		landing,
 		isForAudience,
 		groups,
 		guides,

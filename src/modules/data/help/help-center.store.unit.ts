@@ -2,6 +2,8 @@ import { useHelpCenterStore } from "./help-center.store";
 import type { HelpContentSource } from "./types";
 import { createTestAppStore, createTestAppStoreWithRole, helpTestContent } from "@@/tests/test-utils";
 import { RoleName } from "@api-server";
+import { useAppStore, useSchoolStore } from "@data-app";
+import { useEnvStore } from "@data-env";
 import { createPinia, setActivePinia } from "pinia";
 
 vi.mock("./help-content.loader", () => ({
@@ -228,6 +230,147 @@ describe("useHelpCenterStore", () => {
 			const store = await withTenant("brb");
 			await store.loadArticle("raeume/raum-anlegen");
 			expect(store.getArticleHtml("raeume/raum-anlegen")).toBe("<p>Alle</p>");
+		});
+	});
+
+	describe("functions that are switched off", () => {
+		// the env store keeps its values in a shared object: put changed flags back
+		const changedFlags: Record<string, unknown> = {};
+		afterEach(() => {
+			Object.assign(useEnvStore().env, changedFlags);
+			Object.keys(changedFlags).forEach((key) => delete changedFlags[key]);
+		});
+		const withFeatures = async (
+			change: (content: HelpContentSource) => void,
+			{
+				role = RoleName.TEACHER,
+				flags = {},
+				schoolFeatures,
+			}: { role?: RoleName; flags?: Record<string, boolean>; schoolFeatures?: string[] } = {}
+		) => {
+			const { loadHelpContentModule } = await import("./help-content.loader");
+			const content = helpTestContent();
+			change(content);
+			vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+			setActivePinia(createPinia());
+			createTestAppStoreWithRole(role);
+			const env = useEnvStore().env as unknown as Record<string, unknown>;
+			Object.keys(flags).forEach((key) => (changedFlags[key] = env[key]));
+			Object.assign(env, flags);
+			if (schoolFeatures) {
+				useAppStore().$patch({ isLoggedIn: true });
+				useSchoolStore().$patch({ schoolDetails: { features: schoolFeatures } as never });
+			}
+			const store = useHelpCenterStore();
+			await store.ensureLoaded();
+			return store;
+		};
+		const roomSection = (content: HelpContentSource, requires: string[]) => {
+			content.articles[0].sections[1].requires = requires;
+		};
+
+		it("should hide an article whose flag is off", async () => {
+			const store = await withFeatures((c) => (c.articles[2].requires = ["FEATURE_TLDRAW_ENABLED"]));
+			expect(store.getArticle("erste-schritte/anmelden")).toBeUndefined();
+		});
+
+		it("should show the article once the flag is on", async () => {
+			const store = await withFeatures((c) => (c.articles[2].requires = ["FEATURE_TLDRAW_ENABLED"]), {
+				flags: { FEATURE_TLDRAW_ENABLED: true },
+			});
+			expect(store.getArticle("erste-schritte/anmelden")).toBeDefined();
+		});
+
+		it("should hide a category and its articles", async () => {
+			const store = await withFeatures((c) => (c.categories[1].requires = ["FEATURE_VIDEOCONFERENCE_ENABLED"]), {
+				role: RoleName.ADMINISTRATOR,
+			});
+			expect(store.categories.map((c) => c.id)).toEqual(["raeume"]);
+			expect(store.getArticle("verwaltung/nutzer")).toBeUndefined();
+			expect(store.getArticlesByCategory("verwaltung")).toEqual([]);
+		});
+
+		it("should leave a switched-off section out of the article, its HTML and context help", async () => {
+			const store = await withFeatures((c) => roomSection(c, ["FEATURE_ROOM_COPY_ENABLED"]));
+			const article = store.getArticle("raeume/raum-anlegen");
+			expect(article?.sections.map((s) => s.id)).toEqual([""]);
+			await store.loadArticle("raeume/raum-anlegen");
+			expect(store.getArticleHtml("raeume/raum-anlegen")).toBe("<p>Intro</p>\n");
+			expect(store.resolve("rooms.create")).toBeUndefined();
+			expect(store.resolve("raeume/raum-anlegen#raum-erstellen")).toBeUndefined();
+			// the article itself is still there
+			expect(store.resolve("rooms.overview")?.article.id).toBe("raeume/raum-anlegen");
+		});
+
+		it("should not find switched-off articles or sections in the search", async () => {
+			const store = await withFeatures((c) => {
+				roomSection(c, ["FEATURE_ROOM_COPY_ENABLED"]);
+				c.articles[2].requires = ["FEATURE_TLDRAW_ENABLED"];
+			});
+			await store.ensureSearch();
+			expect(store.search("Plus")).toEqual([]);
+			expect(store.search("anmelden").map((h) => h.article.id)).not.toContain("erste-schritte/anmelden");
+		});
+
+		it("should drop shortcuts and guide answers that lead to switched-off help", async () => {
+			const store = await withFeatures((c) => roomSection(c, ["FEATURE_ROOM_COPY_ENABLED"]));
+			expect(store.popularLinks("teacher")).toEqual([]);
+			expect(store.getGuide("anmeldung")?.nodes.start.options.map((o) => o.label)).toEqual(["Passwort vergessen"]);
+		});
+
+		it("should hide help about a school feature the user's school has switched off", async () => {
+			const store = await withFeatures((c) => (c.articles[2].requires = ["school:videoconference"]), {
+				schoolFeatures: [],
+			});
+			expect(store.getArticle("erste-schritte/anmelden")).toBeUndefined();
+		});
+
+		it("should show help about a school feature the school has switched on", async () => {
+			const store = await withFeatures((c) => (c.articles[2].requires = ["school:videoconference"]), {
+				schoolFeatures: ["videoconference"],
+			});
+			expect(store.getArticle("erste-schritte/anmelden")).toBeDefined();
+		});
+
+		it("should show help about school features to admins, so they can switch them on", async () => {
+			const store = await withFeatures((c) => (c.articles[2].requires = ["school:videoconference"]), {
+				role: RoleName.ADMINISTRATOR,
+				schoolFeatures: [],
+			});
+			expect(store.getArticle("erste-schritte/anmelden")).toBeDefined();
+		});
+	});
+
+	describe("start page of a role", () => {
+		it("should preselect the administrator view for superheroes", async () => {
+			const store = await setup(RoleName.SUPERHERO);
+			expect(store.defaultAudience).toBe("administrator");
+		});
+
+		it("should return the landing of a role with its start article and topics", async () => {
+			const store = await setup();
+			expect(store.landing("teacher")).toMatchObject({
+				title: "Hilfe für Lehrkräfte",
+				start: { id: "raeume/raum-anlegen" },
+				categories: [{ id: "raeume" }],
+			});
+		});
+
+		it("should have no landing for a role without one", async () => {
+			const store = await setup();
+			expect(store.landing("student")).toBeUndefined();
+			expect(store.landing("all")).toBeUndefined();
+		});
+
+		it("should leave out topics and the start article that are hidden", async () => {
+			const { loadHelpContentModule } = await import("./help-content.loader");
+			const content = helpTestContent();
+			content.categories[0].requires = ["FEATURE_OFF"];
+			vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+			const store = await setup();
+			const landing = store.landing("teacher");
+			expect(landing?.start).toBeUndefined();
+			expect(landing?.categories).toEqual([]);
 		});
 	});
 });

@@ -65,6 +65,20 @@ export const helpTestStart = (): HelpStart => ({
 			{ ref: "gibt-es/nicht", label: "Fehlt" },
 		],
 	},
+	landing: {
+		teacher: {
+			title: "Hilfe für Lehrkräfte",
+			text: "Alles für den Unterricht.",
+			start: "raeume/raum-anlegen",
+			categories: ["raeume", "gibt-es-nicht"],
+		},
+		administrator: {
+			title: "Hilfe für Admins",
+			text: "Schule verwalten.",
+			start: "verwaltung/nutzer",
+			categories: ["verwaltung"],
+		},
+	},
 });
 
 export const helpTestGuides = (): HelpGuide[] => [

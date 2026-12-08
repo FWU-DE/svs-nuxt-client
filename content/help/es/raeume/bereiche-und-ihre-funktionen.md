@@ -94,7 +94,7 @@ Puede crear archivos de ofimática directamente en las carpetas de archivos sin 
 
 ---
 
-### Indicaciones para editar tarjetas {#hinweise-zur-bearbeitung-von-karten}
+## Indicaciones para editar tarjetas {#hinweise-zur-bearbeitung-von-karten}
 
 > [!CAUTION] **Importante para colaborar**
 >

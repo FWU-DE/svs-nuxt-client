@@ -191,6 +191,66 @@
 
 				<!-- start page -->
 				<div v-else data-testid="help-category-overview">
+					<!-- start page of the chosen role (signed in: the user's own role): where to begin, the role's topics -->
+					<section
+						v-if="landing"
+						class="help-landing"
+						:aria-label="t('pages.help.landing.label')"
+						:data-testid="`help-landing-${audience}`"
+					>
+						<p v-if="greeting" class="help-landing__greeting" data-testid="help-landing-greeting">{{ greeting }}</p>
+						<h2 class="help-landing__title" data-testid="help-landing-title">{{ landing.title }}</h2>
+						<p v-if="landing.text" class="help-landing__text">{{ landing.text }}</p>
+						<div class="help-landing__body">
+							<VCard
+								v-if="landing.start"
+								variant="outlined"
+								class="help-landing__start help-lift"
+								:to="articleLink(landing.start.id)"
+								:lang="landing.start.fallbackLocale"
+								data-testid="help-landing-start"
+							>
+								<img
+									v-if="landing.start.image"
+									:src="landing.start.image"
+									alt=""
+									class="help-landing__start-image"
+									width="96"
+									height="96"
+								/>
+								<span class="help-landing__start-text">
+									<span class="help-landing__start-label">{{ t("pages.help.landing.start") }}</span>
+									<span class="help-landing__start-title">{{ landing.start.title }}</span>
+									<span v-if="landing.start.description" class="help-landing__start-desc">
+										{{ landing.start.description }}
+									</span>
+								</span>
+								<VIcon :icon="mdiArrowRight" class="help-landing__start-arrow" />
+							</VCard>
+							<div v-if="landing.categories.length" class="help-landing__topics">
+								<h3 class="help-group__title">{{ t("pages.help.landing.topics") }}</h3>
+								<ul class="help-topic-cards" data-testid="help-landing-topics">
+									<li v-for="c in landing.categories" :key="c.id">
+										<VCard
+											variant="flat"
+											class="help-topic-card help-lift"
+											:to="`/help?category=${c.id}${audienceQuery}`"
+											:data-testid="`help-landing-topic-${c.id}`"
+										>
+											<VCardItem>
+												<template #prepend>
+													<VIcon :icon="getCategoryIcon(c.icon)" color="primary" size="24" />
+												</template>
+												<VCardTitle class="help-topic-card__title" :lang="c.fallbackLocale">{{ c.title }}</VCardTitle>
+												<VCardSubtitle class="text-wrap" :lang="c.fallbackLocale">{{ c.description }}</VCardSubtitle>
+											</VCardItem>
+										</VCard>
+									</li>
+								</ul>
+							</div>
+						</div>
+					</section>
+
 					<!-- something does not work: ask for the symptom, not the topic; self-help first, then contact -->
 					<section v-if="guides.length" class="help-trouble" data-testid="help-trouble">
 						<div>
@@ -234,8 +294,10 @@
 						</ul>
 					</section>
 
-					<!-- browsing: topics in groups that match the roles -->
-					<h2 class="help-section-title mb-4">{{ t("pages.help.topics") }}</h2>
+					<!-- browsing: topics in groups that match the roles (with a landing: the topics not shown there) -->
+					<h2 v-if="visibleGroups.length" class="help-section-title mb-4" data-testid="help-topics-title">
+						{{ landing ? t("pages.help.landing.allTopics") : t("pages.help.topics") }}
+					</h2>
 					<div class="help-groups">
 						<section
 							v-for="group in visibleGroups"
@@ -277,6 +339,7 @@ import { getCategoryIcon } from "./help-icons";
 import HelpAudiencePicker from "./HelpAudiencePicker.vue";
 import HighlightedText from "./HighlightedText.vue";
 import { buildPageTitle } from "@/utils/pageTitle";
+import { useAppStore } from "@data-app";
 import { HELP_AUDIENCES, type HelpArticle, type HelpAudience, type HelpCategory, useHelpCenterStore } from "@data-help";
 import { mdiArrowRight, mdiChevronRight, mdiMagnify } from "@icons/material";
 import { SvsLoading } from "@ui-containers";
@@ -370,11 +433,25 @@ const hasTiles = (categoryId: string) => {
 	const articles = store.getArticlesByCategory(categoryId);
 	return articles.length > 0 && articles.every((a) => a.image);
 };
-const tileCategories = computed(() => store.categories.filter((c) => hasTiles(c.id) && articlesOf(c.id).length));
+const landing = computed(() => (audience.value === "all" ? undefined : store.landing(audience.value)));
+const appStore = useAppStore();
+/** "Hallo Jan!" when the landing is the one of the signed-in user's own role */
+const greeting = computed(() => {
+	const name = appStore.isLoggedIn ? appStore.user?.firstName : undefined;
+	return name && audience.value === store.defaultAudience ? t("pages.help.landing.greeting", { name }) : "";
+});
+
+// with a role's landing the start article is shown there, the other roles' tiles would only distract
+const tileCategories = computed(() =>
+	landing.value ? [] : store.categories.filter((c) => hasTiles(c.id) && articlesOf(c.id).length)
+);
 
 type GroupView = { id: string; title: string; description: string; roles: string[]; categories: HelpCategory[] };
 const visibleGroups = computed<GroupView[]>(() => {
-	const listed = store.categories.filter((c) => !hasTiles(c.id) && store.getArticlesByCategory(c.id).length);
+	const onLanding = new Set(landing.value?.categories.map((c) => c.id) ?? []);
+	const listed = store.categories.filter(
+		(c) => !hasTiles(c.id) && !onLanding.has(c.id) && store.getArticlesByCategory(c.id).length
+	);
 	const groups: GroupView[] = store.groups.map((g) => ({
 		...g,
 		categories: listed.filter((c) => c.group === g.id),
@@ -524,6 +601,89 @@ watch(topic, (c) => useTitle(buildPageTitle(c ? `${c.title} – ${t("pages.help.
 	font-size: 1.25rem;
 	font-weight: 700;
 	line-height: 1.4;
+}
+
+.help-landing {
+	margin: 24px 0 36px;
+}
+
+.help-landing__greeting {
+	margin-bottom: 4px;
+	font-size: 1rem;
+	color: rgba(var(--v-theme-on-surface), 0.75);
+}
+
+.help-landing__title {
+	font-family: inherit;
+	letter-spacing: normal;
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.help-landing__text {
+	margin: 4px 0 20px;
+	max-width: 70ch;
+}
+
+.help-landing__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	gap: 24px;
+	align-items: start;
+}
+
+.help-landing__start {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px;
+	border-radius: 12px;
+	border-color: rgb(var(--v-theme-primary));
+}
+
+.help-landing__start-image {
+	flex: none;
+	width: 72px;
+	height: 72px;
+	object-fit: contain;
+}
+
+.help-landing__start-text {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.help-landing__start-label {
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: rgb(var(--v-theme-primary));
+}
+
+.help-landing__start-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+
+.help-landing__start-desc {
+	font-size: 0.92rem;
+	color: rgba(var(--v-theme-on-surface), 0.75);
+}
+
+.help-landing__start-arrow {
+	flex: none;
+	margin-left: auto;
+	color: rgb(var(--v-theme-primary));
+}
+
+@media (max-width: 960px) {
+	.help-landing__body {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .help-trouble {

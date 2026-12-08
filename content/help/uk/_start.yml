@@ -1,16 +1,16 @@
 # Start page (machine translation of de/_start.yml).
 groups:
   konto:
-    title: Обліковий запис і допомога
+    title: "Обліковий запис і допомога"
     description: Для всіх – від першого входу до розв’язання проблеми.
   unterricht:
-    title: Навчання та співпраця
+    title: "Навчання та співпраця"
     description: Для вчителів і учнів.
     roles:
     - teacher
     - student
   verwaltung:
-    title: Керування школою
+    title: "Керування школою"
     description: Для адміністраторів і керівництва школи.
     roles:
     - administrator
@@ -59,3 +59,20 @@ popular:
     label: Перехід у новий навчальний рік
   - ref: hinweise-fuer-admins/schulweite-funktionen-freischalten
     label: Увімкнути функції
+
+landing:
+  teacher:
+    title: "Довідка для вчителів"
+    text: "Готуйтеся до уроків, співпрацюйте з класом, ставте й оцінюйте завдання — тут усе, що для цього потрібно."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Довідка для учнів"
+    text: "Здавайте завдання, працюйте в кімнатах і беріть участь у відеоконференціях — ось як зорієнтуватися."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Довідка для адміністраторів"
+    text: "Керуйте користувачами й класами, вмикайте функції для всієї школи та готуйте перехід у новий навчальний рік."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

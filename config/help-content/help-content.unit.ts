@@ -1,5 +1,11 @@
 import { convertConfluenceExport } from "./confluence-import.mjs";
-import { loadHelpContent, slugify, validateHelpContent } from "./help-content.mjs";
+import {
+	loadHelpContent,
+	readKnownFeatureNames,
+	sectionRequirements,
+	slugify,
+	validateHelpContent,
+} from "./help-content.mjs";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -448,5 +454,110 @@ describe("decodeTinyLink", () => {
 		const { decodeTinyLink } = await import("./confluence-import.mjs");
 		expect(decodeTinyLink("VoAkE")).toBe("270827606");
 		expect(decodeTinyLink("6gthFg")).toBe("375458794");
+	});
+
+	describe("feature rules and role landings", () => {
+		let dir: string;
+		const known = { flags: new Set(["FEATURE_A", "FEATURE_B"]), schoolFeatures: new Set(["videoconference"]) };
+		beforeEach(() => {
+			dir = mkdtempSync(join(tmpdir(), "help-features-"));
+			mkdirSync(join(dir, "de/demo"), { recursive: true });
+			writeFileSync(join(dir, "de/_categories.yml"), "demo:\n  title: Demo\n");
+			writeFileSync(
+				join(dir, "de/demo/a.md"),
+				"---\ntitle: A\ndescription: D\n---\n\nIntro\n\n## Eins {#eins}\n\nText\n\n### Teil {#teil}\n\nMehr\n\n## Zwei {#zwei}\n\nEnde\n"
+			);
+		});
+		afterEach(() => rmSync(dir, { recursive: true, force: true }));
+		const load = () => loadHelpContent({ contentDir: dir });
+		const rules = (yaml: string) => writeFileSync(join(dir, "_features.yml"), yaml);
+
+		it("should attach the requirements to categories, articles and sections", () => {
+			rules(
+				"categories:\n  demo: [FEATURE_A]\narticles:\n  demo/a: [school:videoconference]\nsections:\n  demo/a#eins: [FEATURE_B]\n"
+			);
+			const content = load();
+			expect(content.categories[0].requires).toEqual(["FEATURE_A"]);
+			const a = content.articles[0];
+			expect(a.requires).toEqual(["school:videoconference"]);
+			expect(a.sections.map((s: { id: string; requires?: string[] }) => [s.id, s.requires])).toEqual([
+				["", undefined],
+				["eins", ["FEATURE_B"]],
+				["teil", ["FEATURE_B"]],
+				["zwei", undefined],
+			]);
+			expect(validateHelpContent(content, undefined, known).errors).toEqual([]);
+		});
+
+		it("should let sub sections inherit the requirements of their section", () => {
+			const sections = [
+				{ id: "a", level: 2 },
+				{ id: "a1", level: 3 },
+				{ id: "b", level: 2 },
+				{ id: "b1", level: 3 },
+			];
+			const result = sectionRequirements(sections, "x", { "x#a": ["FEATURE_A"], "x#b1": ["FEATURE_B"] });
+			expect(Object.fromEntries(result)).toEqual({ a: ["FEATURE_A"], a1: ["FEATURE_A"], b1: ["FEATURE_B"] });
+		});
+
+		it("should report unknown flags, school features, articles and anchors", () => {
+			rules(
+				"categories:\n  gibts-nicht: [FEATURE_A]\narticles:\n  demo/a: [FEATURE_TIPPFEHLER, school:zauberei]\nsections:\n  demo/a#fehlt: [FEATURE_A]\n  demo/a: [FEATURE_A]\n"
+			);
+			const { errors } = validateHelpContent(load(), undefined, known);
+			expect(errors).toEqual(
+				expect.arrayContaining([
+					expect.stringContaining("categories.gibts-nicht: unbekannte Kategorie"),
+					expect.stringContaining('unbekanntes Feature-Flag "FEATURE_TIPPFEHLER"'),
+					expect.stringContaining('unbekannte Schul-Funktion "zauberei"'),
+					expect.stringContaining('sections.demo/a#fehlt: nicht vorhandener Abschnitt "demo/a#fehlt"'),
+					expect.stringContaining("sections.demo/a: Abschnitt fehlt"),
+				])
+			);
+		});
+
+		it("should reject requirements in the wrong form", () => {
+			rules("articles:\n  demo/a: [feature_a, 'school:']\nunsinn: {}\n");
+			const { errors } = validateHelpContent(load(), undefined, known);
+			expect(errors).toEqual(
+				expect.arrayContaining([
+					expect.stringContaining('ungültige Bedingung "feature_a"'),
+					expect.stringContaining('ungültige Bedingung "school:"'),
+					expect.stringContaining('unbekannter Abschnitt "unsinn"'),
+				])
+			);
+		});
+
+		it("should check the rules only once, with the default language", () => {
+			rules("articles:\n  demo/a: [FEATURE_TIPPFEHLER]\n");
+			const content = load();
+			expect(validateHelpContent(content, content, known).errors).toEqual([]);
+		});
+
+		it("should know the flags of the env store and the school features of the API", () => {
+			const names = readKnownFeatureNames();
+			expect(names.flags.has("FEATURE_VIDEOCONFERENCE_ENABLED")).toBe(true);
+			expect(names.schoolFeatures.has("videoconference")).toBe(true);
+		});
+
+		it("should read the landing of a role and check it", () => {
+			writeFileSync(
+				join(dir, "de/_start.yml"),
+				"landing:\n  teacher:\n    title: Für Lehrkräfte\n    text: Alles\n    start: demo/a\n    categories: [demo]\n  gast:\n    title: X\n    start: demo/fehlt\n    categories: [nix]\n"
+			);
+			const content = load();
+			expect(content.start.landing.teacher).toEqual({
+				title: "Für Lehrkräfte",
+				text: "Alles",
+				start: "demo/a",
+				categories: ["demo"],
+			});
+			const { errors } = validateHelpContent(content, undefined, known);
+			expect(errors).toEqual([
+				"_start.yml: landing.gast: unbekannte Rolle",
+				'_start.yml: landing.gast: start verweist auf nicht vorhandener Artikel "demo/fehlt"',
+				'_start.yml: landing.gast: unbekannte Kategorie "nix"',
+			]);
+		});
 	});
 });
