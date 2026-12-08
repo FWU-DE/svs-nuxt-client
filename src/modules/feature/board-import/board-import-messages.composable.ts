@@ -33,6 +33,8 @@ const elementKeys: Record<string, string> = {
 	link: "components.cardElement.LinkElement",
 	file: "components.cardElement.fileElement",
 	"video-conference": "components.cardElement.videoConferenceElement",
+	"collaborative-text": "components.cardElement.collaborativeTextEditorElement",
+	location: "feature-board-import.dialog.notes.element.location",
 };
 
 // The texts of these notes name the place of the note. A text uses only the parameters that it needs.
@@ -87,6 +89,15 @@ export const useBoardImportMessages = () => {
 		}
 		if (note.type === BoardImportNoteType.TEXT_FORMATTING_LOST) {
 			return t("feature-board-import.dialog.notes.textFormattingLost");
+		}
+		if (note.type === BoardImportNoteType.MAP_VIEW_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.mapViewLeftOut");
+		}
+		if (note.type === BoardImportNoteType.FREE_ARRANGEMENT_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.freeArrangementLeftOut");
+		}
+		if (note.type === BoardImportNoteType.CONNECTIONS_LEFT_OUT) {
+			return t("feature-board-import.dialog.notes.connectionsLeftOut");
 		}
 		// A card title is also sent for a card without title, so only a note for a section has none.
 		const isSectionAccessNote =
