@@ -21,7 +21,7 @@ content/help/
 
 ## Sprachen
 
-Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Übersetzungen müssen nicht vollständig sein: Fehlt ein Artikel, sehen Nutzer die deutsche Fassung mit dem Hinweis „noch nicht in deiner Sprache verfügbar“. `npm run help:validate` zeigt pro Sprache, wie viele Artikel noch fehlen.
+Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Übersetzungen müssen nicht vollständig sein: Fehlt ein Artikel, sehen Nutzer die deutsche Fassung mit dem Hinweis „noch nicht in deiner Sprache verfügbar“. `npm run help:validate` zeigt pro Sprache, wie viele Artikel noch fehlen. Übersetzungen verweisen für Bilder auf den deutschen Ordner (`../../de/assets/…`); Screenshots werden nicht kopiert.
 
 Automatisch übersetzte Artikel bekommen im Frontmatter `translation: machine`. Nutzer sehen dann den Hinweis „automatisch übersetzt, kann Fehler enthalten“, und der KI-Export markiert die Abschnitte als `machine_translated`. Nach redaktioneller Prüfung `translation: human` setzen oder die Zeile entfernen. Ist die deutsche Fassung neuer (`updated`) als die Übersetzung, warnt `npm run help:validate`.
 
