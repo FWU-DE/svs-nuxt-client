@@ -37,6 +37,8 @@ Warum Markdown + Frontmatter statt Inhalte direkt in Vue-Komponenten oder i18n-D
 | `src/modules/feature/help` | `HelpContextButton` (öffnet `HelpPanel`), `HelpHint`, `HelpSnippet`, `HelpArticleContent`, `useHelpContext` |
 | `src/modules/page/help` | Seiten `/help` (Startseite, Thema, Suche), `/help/articles/:id` und `/help/guides/:id` (Problemlöser) |
 | `src/modules/data/help/help-telemetry.ts` | Ereignis-Vertrag des Messkonzepts |
+| `content/help/_features.yml`, `src/modules/data/help/help-features.ts` | Hilfe zu abschaltbaren Funktionen: Bedingungen je Kategorie/Artikel/Abschnitt, Ausblenden im Store ([ADR 0003](adr/0003-hilfebereich-rollen-startseite-und-funktionsabhaengige-inhalte.md)) |
+| `landing` in `_start.yml` | Startseite je Rolle; angemeldete Nutzende landen auf der ihrer Rolle ([ADR 0003](adr/0003-hilfebereich-rollen-startseite-und-funktionsabhaengige-inhalte.md)) |
 
 Beispielhaft angebunden: Seitenleiste auf der Räume-Übersicht und der Mitgliederseite eines Raums, Hinweis im Tab „Einladungslinks“, der Hilfelink im Räume-Willkommenshinweis zeigt auf den neuen Artikel, der Sidebar-Eintrag „Hilfeartikel“ öffnet die neue Seite. `/help/contact` bleibt vorerst im Legacy-Client.
 

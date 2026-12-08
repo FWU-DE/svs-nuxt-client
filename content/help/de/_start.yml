@@ -9,14 +9,14 @@
 
 groups:
   konto:
-    title: Konto & Hilfe
+    title: "Konto & Hilfe"
     description: Für alle – vom ersten Login bis zur Lösung eines Problems.
   unterricht:
-    title: Unterricht & Zusammenarbeit
+    title: "Unterricht & Zusammenarbeit"
     description: Für Lehrkräfte und Lernende.
     roles: [teacher, student]
   verwaltung:
-    title: Schule verwalten
+    title: "Schule verwalten"
     description: Für Admins und Schulleitungen.
     roles: [administrator]
 
@@ -57,3 +57,22 @@ popular:
       }
     - { ref: klassenverwaltung/klassen-in-neues-schuljahr-versetzen, label: Schuljahreswechsel }
     - { ref: hinweise-fuer-admins/schulweite-funktionen-freischalten, label: Funktionen freischalten }
+
+# landing: Startseite je Rolle – angemeldete Nutzende sehen die ihrer Rolle. start = wo man beginnt,
+#          categories = die Themen der Rolle (in dieser Reihenfolge); alle anderen folgen darunter.
+landing:
+  teacher:
+    title: "Hilfe für Lehrkräfte"
+    text: "Unterricht vorbereiten, mit der Klasse zusammenarbeiten, Aufgaben stellen und bewerten – hier ist alles, was du dafür brauchst."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Hilfe für Schülerinnen und Schüler"
+    text: "Aufgaben abgeben, in Räumen mitarbeiten und an Videokonferenzen teilnehmen – so findest du dich zurecht."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Hilfe für Admins"
+    text: "Nutzer:innen und Klassen verwalten, schulweite Funktionen freischalten und den Schuljahreswechsel vorbereiten."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

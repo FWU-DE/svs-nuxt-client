@@ -11,6 +11,8 @@ export type HelpSection = {
 	id: string;
 	title: string;
 	level: number;
+	/** functions that must be on for this section (inherited from the h2 it belongs to) */
+	requires?: string[];
 };
 
 /** Article metadata, part of the (small) per-language index. The text is loaded separately. */
@@ -32,6 +34,8 @@ export type HelpArticle = {
 	related?: string[];
 	/** instances (SC_THEME) the article is for; missing = all */
 	tenants?: string[];
+	/** functions that must be on (content/help/_features.yml), e.g. "FEATURE_TLDRAW_ENABLED", "school:videoconference" */
+	requires?: string[];
 	tags: string[];
 	/** context key -> section anchor (null = whole article) */
 	context: Record<string, string | null>;
@@ -58,6 +62,8 @@ export type HelpCategory = {
 	group?: string | null;
 	/** set when the category only exists in this language (e.g. "de") */
 	fallbackLocale?: string;
+	/** functions that must be on for the whole category (content/help/_features.yml) */
+	requires?: string[];
 };
 
 /** Plain text per article and section, only loaded when somebody searches: articleId -> sectionId -> text */
@@ -112,6 +118,26 @@ export type HelpStart = {
 	groups: { id: string; title: string; description: string; roles: string[] }[];
 	/** audience ("all", "teacher", …) -> shortcuts */
 	popular: Record<string, HelpLink[]>;
+	/** audience -> start page of that role */
+	landing?: Record<string, HelpLandingDef>;
+};
+
+/** start page of a role as written in `_start.yml` */
+export type HelpLandingDef = {
+	title: string;
+	text: string;
+	/** article id: where people with this role begin */
+	start?: string;
+	/** category ids: the role's topics, in this order */
+	categories: string[];
+};
+
+/** start page of a role as shown: hidden articles and categories are left out */
+export type HelpLanding = {
+	title: string;
+	text: string;
+	start?: HelpArticle;
+	categories: HelpCategory[];
 };
 
 export type HelpGuideOption = {

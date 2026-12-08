@@ -1,6 +1,7 @@
 import type { HelpGuideDef, HelpStartDef } from "../help-content/help-content.mjs";
 import {
 	DEFAULT_CONTENT_DIR,
+	FEATURES_FILE,
 	findLocales,
 	loadHelpContent,
 	validateHelpContent,
@@ -17,12 +18,19 @@ type ParsedArticleBase = {
 	file: string;
 	html: string;
 	assets: string[];
-	sections: { id: string; title: string; level: number; text: string; tenantTexts?: Record<string, string> }[];
+	sections: {
+		id: string;
+		title: string;
+		level: number;
+		text: string;
+		tenantTexts?: Record<string, string>;
+		requires?: string[];
+	}[];
 	[key: string]: unknown;
 };
 type ParsedArticle = ParsedArticleBase & { fallbackLocale?: string };
 type ParsedContent = {
-	categories: { id: string }[];
+	categories: { id: string; requires?: string[] }[];
 	articles: ParsedArticle[];
 	synonyms: Record<string, string[]>;
 	start: HelpStartDef;
@@ -83,6 +91,7 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		const start = {
 			groups: own.start.groups.length ? own.start.groups : base.start.groups,
 			popular: Object.keys(own.start.popular).length ? own.start.popular : base.start.popular,
+			landing: Object.keys(own.start.landing ?? {}).length ? own.start.landing : base.start.landing,
 		};
 		const guides = own.guides.length ? own.guides : base.guides;
 		return { categories, articles: [...own.articles, ...fallbacks], synonyms, start, guides };
@@ -113,13 +122,19 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			...((a.prerequisites as string[]).length ? { prerequisites: a.prerequisites } : {}),
 			...((a.related as string[]).length ? { related: a.related } : {}),
 			...((a.tenants as string[]).length ? { tenants: a.tenants } : {}),
+			...(a.requires ? { requires: a.requires } : {}),
 			tags: a.tags,
 			context: a.context,
 			order: a.order,
 			updated: a.updated,
 			status: a.status,
 			source: a.source,
-			sections: a.sections.map(({ id, title, level }) => ({ id, title, level })),
+			sections: a.sections.map(({ id, title, level, requires }) => ({
+				id,
+				title,
+				level,
+				...(requires ? { requires } : {}),
+			})),
 			...(a.fallbackLocale ? { fallbackLocale: a.fallbackLocale } : {}),
 			...(a.translation === "machine" ? { machineTranslated: true } : {}),
 			...(a.image ? { image: `@@image${images.push(a.image) - 1}@@` } : {}),
@@ -233,6 +248,7 @@ export const HelpContent = (options: { contentDir?: string; defaultLocale?: stri
 			const code = modules.load(id);
 			// rebuild when content changes in `vite build --watch` (the dev server uses the watcher below)
 			if (code !== undefined && !isServe) {
+				this.addWatchFile(join(contentDir, FEATURES_FILE));
 				for (const locale of findLocales(contentDir)) {
 					for (const file of readdirSync(join(contentDir, locale), { recursive: true, encoding: "utf8" })) {
 						if (/\.(md|ya?ml|svg)$/.test(file)) this.addWatchFile(join(contentDir, locale, file));

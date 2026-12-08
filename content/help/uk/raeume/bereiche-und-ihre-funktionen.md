@@ -94,7 +94,7 @@ source:
 
 ---
 
-### Поради щодо редагування карток {#hinweise-zur-bearbeitung-von-karten}
+## Поради щодо редагування карток {#hinweise-zur-bearbeitung-von-karten}
 
 > [!CAUTION] **Важливо для спільної роботи**
 >

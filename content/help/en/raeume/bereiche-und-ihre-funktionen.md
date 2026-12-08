@@ -94,7 +94,7 @@ You can create office files directly in the file folders without having to uploa
 
 ---
 
-### Notes on editing cards {#hinweise-zur-bearbeitung-von-karten}
+## Notes on editing cards {#hinweise-zur-bearbeitung-von-karten}
 
 > [!CAUTION] **Important for collaboration**
 >

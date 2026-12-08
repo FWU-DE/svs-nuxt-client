@@ -1,4 +1,6 @@
 export { useHelpCenterStore } from "./help-center.store";
+export type { HelpFeatureState } from "./help-features";
+export { isHelpAvailable, removeSections } from "./help-features";
 export { createExcerpt, createHelpSearch, normalizeTerm } from "./help-search";
 export { extractSectionHtml } from "./help-section";
 export type { HelpTelemetryEvent, HelpTelemetryRecord } from "./help-telemetry";
@@ -13,6 +15,8 @@ export type {
 	HelpContextEntry,
 	HelpGuide,
 	HelpGuideOption,
+	HelpLanding,
+	HelpLandingDef,
 	HelpLink,
 	HelpSearchHit,
 	HelpSearchTexts,

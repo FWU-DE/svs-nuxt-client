@@ -95,9 +95,27 @@ Ziel sind kleine Einheiten mit genau einer Frage oder Aufgabe. Lange importierte
 
 - `_categories.yml`: `group: konto | unterricht | verwaltung` ordnet eine Kategorie einer Spalte der Startseite zu.
 - `_start.yml`: Titel und Zielgruppe (`roles`) der Gruppen sowie „Häufig gesucht“ – bis zu fünf Abkürzungen je Rolle (`all`, `teacher`, `student`, `administrator`) als `{ ref: artikel#anker, label: Text }`. Gruppen für andere Rollen werden blasser, bleiben aber erreichbar.
+- `_start.yml`, `landing`: die Startseite je Rolle (`teacher`, `student`, `administrator`) mit `title`, `text`, `start` (Artikel zum Einstieg) und `categories` (die Themen der Rolle, in dieser Reihenfolge). Angemeldete sehen die Startseite ihrer Rolle; die übrigen Themen folgen darunter.
 - `_guides.yml`: Problemlöser. Jede Frage hat Antworten mit `next: <frage>` oder `ref: <artikel>#<anker>` (die Lösung) und optional `hint`. Die erste Frage heißt `start`.
 
 Alle Verweise prüft `npm run help:validate` bis auf den Abschnitt.
+
+## Hilfe zu abschaltbaren Funktionen
+
+Manche Funktionen sind je Instanz oder Schule abgeschaltet (Videokonferenzen, Whiteboard, Raum kopieren …). Ihre Hilfe soll dort nicht erscheinen. Das steht für alle Sprachen in `content/help/_features.yml`:
+
+```yaml
+categories:
+  videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
+articles:
+  themen-inhalte/interaktives-whiteboard-nutzen: [FEATURE_TLDRAW_ENABLED]
+sections:
+  raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum: [FEATURE_ROOM_COPY_ENABLED]
+```
+
+- `FEATURE_…`: Flag der Server-Konfiguration ist an, `!FEATURE_…`: ist aus, `school:…`: Schul-Funktion ist an (Admins sehen die Hilfe trotzdem).
+- Ein Abschnitt nimmt seine Unterabschnitte mit. Ausgeblendetes fehlt überall: Startseite, Suche, Artikel, Kontexthilfe, Abkürzungen, Problemlöser.
+- Gemeinsame Hinweise nicht unter eine bedingte Überschrift hängen, sonst verschwinden sie mit.
 
 ## Kontexthilfe im Frontend
 

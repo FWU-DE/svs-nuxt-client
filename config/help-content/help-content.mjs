@@ -31,6 +31,8 @@ const CATEGORIES_FILE = "_categories.yml";
 const SYNONYMS_FILE = "_synonyms.yml";
 const START_FILE = "_start.yml";
 const GUIDES_FILE = "_guides.yml";
+/** language-independent: which help needs which feature (in content/help/, next to the language folders) */
+export const FEATURES_FILE = "_features.yml";
 
 /** kinds of help (frontmatter `type`), as in the prototype: what the reader wants to do with the article */
 export const ARTICLE_TYPES = /** @type {const} */ ([
@@ -697,6 +699,14 @@ export const readSynonyms = (localeDir, problems = []) => {
  */
 
 /**
+ * @typedef {object} HelpLandingDef  start page for one role
+ * @property {string} title
+ * @property {string} text
+ * @property {string} [start]       article id: where people with this role begin ("Erste Schritte")
+ * @property {string[]} categories  the role's topics, in this order; the other topics follow below
+ */
+
+/**
  * Start page (`_start.yml`): titles of the category groups and the shortcuts ("Häufig gesucht") per role.
  *
  *   groups:
@@ -706,11 +716,16 @@ export const readSynonyms = (localeDir, problems = []) => {
  *     teacher: […]
  *
  * @param {string} localeDir
- * @returns {{ groups: { id: string, title: string, description: string, roles: string[] }[], popular: Record<string, HelpLinkDef[]> }}
+ * The `landing` part is the start page for one role (shown when the user is signed in with that role or picks it):
+ *
+ *   landing:
+ *     teacher: { title: Hilfe für Lehrkräfte, text: …, start: erste-schritte/liebe-lehrkraft, categories: [raeume, …] }
+ *
+ * @returns {{ groups: { id: string, title: string, description: string, roles: string[] }[], popular: Record<string, HelpLinkDef[]>, landing: Record<string, HelpLandingDef> }}
  */
 export const readStart = (localeDir) => {
 	const file = join(localeDir, START_FILE);
-	if (!existsSync(file)) return { groups: [], popular: {} };
+	if (!existsSync(file)) return { groups: [], popular: {}, landing: {} };
 	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
 	const groups = Object.entries(data.groups ?? {}).map(([id, value]) => ({
 		id,
@@ -726,7 +741,18 @@ export const readStart = (localeDir) => {
 			label: String(entry?.label ?? ""),
 		}));
 	}
-	return { groups, popular };
+	/** @type {Record<string, HelpLandingDef>} */
+	const landing = {};
+	for (const [role, value] of Object.entries(data.landing ?? {})) {
+		const v = /** @type {any} */ (value) ?? {};
+		landing[role] = {
+			title: String(v.title ?? ""),
+			text: String(v.text ?? ""),
+			...(v.start ? { start: String(v.start) } : {}),
+			categories: toStringList(v.categories),
+		};
+	}
+	return { groups, popular, landing };
 };
 
 /**
@@ -780,6 +806,94 @@ export const readGuides = (localeDir) => {
 };
 
 /**
+ * @typedef {object} HelpFeatureRules
+ * @property {Record<string, string[]>} categories  category id -> requirements
+ * @property {Record<string, string[]>} articles    article id -> requirements
+ * @property {Record<string, string[]>} sections    "article id#anchor" -> requirements
+ * @property {string[]} problems
+ */
+
+/** `FEATURE_X` (server config flag is true), `!FEATURE_X` (flag is false), `school:videoconference` (school feature) */
+export const REQUIREMENT_PATTERN = /^(!?FEATURE_[A-Z0-9_]+|school:[A-Za-z]+)$/;
+
+/**
+ * Feature rules (`content/help/_features.yml`): help about a function that can be switched off is only shown
+ * where it is switched on. Language-independent, so translations need nothing extra.
+ *
+ *   categories:
+ *     videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
+ *   articles:
+ *     themen-inhalte/interaktives-whiteboard-nutzen: [FEATURE_TLDRAW_ENABLED]
+ *   sections:
+ *     raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum: [FEATURE_ROOM_COPY_ENABLED]
+ *
+ * @param {string} [contentDir]
+ * @returns {HelpFeatureRules}
+ */
+export const readFeatureRules = (contentDir = DEFAULT_CONTENT_DIR) => {
+	const file = join(contentDir, FEATURES_FILE);
+	/** @type {HelpFeatureRules} */
+	const rules = { categories: {}, articles: {}, sections: {}, problems: [] };
+	if (!existsSync(file)) return rules;
+	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
+	for (const kind of /** @type {const} */ (["categories", "articles", "sections"])) {
+		for (const [key, value] of Object.entries(data[kind] ?? {})) {
+			const list = toStringList(value);
+			const invalid = list.filter((r) => !REQUIREMENT_PATTERN.test(r));
+			invalid.forEach((r) => rules.problems.push(`${FEATURES_FILE}: ${kind}.${key}: ungültige Bedingung "${r}"`));
+			if (!list.length) rules.problems.push(`${FEATURES_FILE}: ${kind}.${key}: keine Bedingung`);
+			rules[kind][key] = list.filter((r) => REQUIREMENT_PATTERN.test(r));
+		}
+	}
+	const unknown = Object.keys(data).filter((k) => !["categories", "articles", "sections"].includes(k));
+	unknown.forEach((k) => rules.problems.push(`${FEATURES_FILE}: unbekannter Abschnitt "${k}"`));
+	return rules;
+};
+
+/**
+ * Names the client knows: the server config flags (defaults in the env store) and the school features (generated
+ * API). Used to catch typos in `_features.yml`; empty sets when the sources are not there (e.g. in tests).
+ * @param {string} [repoRoot]
+ */
+export const readKnownFeatureNames = (repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")) => {
+	const read = (/** @type {string} */ rel) => {
+		const file = join(repoRoot, rel);
+		return existsSync(file) ? readFileSync(file, "utf8") : "";
+	};
+	const env = read("src/modules/data/env/env-config.store.ts");
+	const school = read("src/generated/serverApi/v3/models/school-feature.ts");
+	return {
+		flags: new Set([...env.matchAll(/^\s*(FEATURE_[A-Z0-9_]+):/gm)].map((m) => m[1])),
+		schoolFeatures: new Set([...school.matchAll(/^\s*[A-Z_]+ = '([A-Za-z]+)'/gm)].map((m) => m[1])),
+	};
+};
+
+/**
+ * Requirements per section: a section inherits the ones of the h2 it belongs to, so hiding "## Raum kopieren"
+ * also hides its "### …" parts (same split as on the page).
+ * @param {{id: string, level: number}[]} sections
+ * @param {string} articleId
+ * @param {Record<string, string[]>} rules
+ * @returns {Map<string, string[]>}
+ */
+export const sectionRequirements = (sections, articleId, rules) => {
+	/** @type {Map<string, string[]>} */
+	const result = new Map();
+	/** @type {{ level: number, requires: string[] }[]} */
+	const stack = [];
+	for (const section of sections) {
+		if (!section.id) continue;
+		while (stack.length && stack[stack.length - 1].level >= section.level) stack.pop();
+		const own = rules[`${articleId}#${section.id}`] ?? [];
+		const inherited = stack.flatMap((s) => s.requires);
+		const requires = [...new Set([...inherited, ...own])];
+		if (requires.length) result.set(section.id, requires);
+		stack.push({ level: section.level, requires });
+	}
+	return result;
+};
+
+/**
  * `image:` in the frontmatter: a picture for the article's tile on the start page (e.g. the role avatars of
  * "Erste Schritte"). Returns the absolute file, or null.
  * @param {unknown} value
@@ -822,6 +936,22 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
 	}
 	categories.sort((a, b) => a.order - b.order);
 
+	// which help needs which feature: the rules are the same for every language
+	const features = readFeatureRules(contentDir);
+	for (const category of categories) {
+		const requires = features.categories[category.id];
+		if (requires?.length) /** @type {any} */ (category).requires = requires;
+	}
+	for (const article of articles) {
+		const requires = features.articles[article.id];
+		if (requires?.length) /** @type {any} */ (article).requires = requires;
+		const bySection = sectionRequirements(article.sections, article.id, features.sections);
+		for (const section of article.sections) {
+			const sectionRequires = bySection.get(section.id);
+			if (sectionRequires) /** @type {any} */ (section).requires = sectionRequires;
+		}
+	}
+
 	/** @type {string[]} */
 	const synonymProblems = [];
 	const synonyms = readSynonyms(localeDir, synonymProblems);
@@ -835,6 +965,7 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
 		synonymProblems,
 		start: readStart(localeDir),
 		guides: readGuides(localeDir),
+		features,
 	};
 };
 
@@ -843,9 +974,14 @@ export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEF
  * @param {ReturnType<typeof loadHelpContent>} content
  * @param {ReturnType<typeof loadHelpContent>} [fallback] content of the default language: articles missing in
  *        `content` are shown from there, so links to them are valid
+ * @param {{ flags: Set<string>, schoolFeatures: Set<string> }} [known] names allowed in `_features.yml`
  * @returns {{ errors: string[], warnings: string[] }}
  */
-export const validateHelpContent = ({ articles, categories, synonymProblems = [], start, guides }, fallback) => {
+export const validateHelpContent = (
+	{ articles, categories, synonymProblems = [], start, guides, features },
+	fallback,
+	known = readKnownFeatureNames()
+) => {
 	/** @type {string[]} */
 	const errors = [...synonymProblems];
 	/** @type {string[]} */
@@ -939,6 +1075,48 @@ export const validateHelpContent = ({ articles, categories, synonymProblems = []
 			const problem = checkRef(link.ref);
 			if (problem) errors.push(`${START_FILE}: popular.${role} verweist auf ${problem}`);
 			if (!link.label) warnings.push(`${START_FILE}: popular.${role} "${link.ref}" hat kein label`);
+		}
+	}
+	for (const [role, landing] of Object.entries(start?.landing ?? {})) {
+		const where = `${START_FILE}: landing.${role}`;
+		if (!["all", "teacher", "student", "administrator"].includes(role)) errors.push(`${where}: unbekannte Rolle`);
+		if (!landing.title) warnings.push(`${where}: kein title`);
+		const problem = landing.start ? checkRef(landing.start) : undefined;
+		if (problem) errors.push(`${where}: start verweist auf ${problem}`);
+		for (const id of landing.categories) {
+			if (!allCategories.some((c) => c.id === id)) errors.push(`${where}: unbekannte Kategorie "${id}"`);
+		}
+	}
+	// the feature rules are shared by all languages: check them once, with the default language
+	if (features && !fallback) {
+		errors.push(...features.problems);
+		const checkName = (/** @type {string} */ where, /** @type {string} */ requirement) => {
+			const name = requirement.replace(/^!/, "");
+			if (name.startsWith("school:")) {
+				if (known.schoolFeatures.size && !known.schoolFeatures.has(name.slice(7)))
+					errors.push(`${where}: unbekannte Schul-Funktion "${name.slice(7)}"`);
+			} else if (known.flags.size && !known.flags.has(name)) {
+				errors.push(`${where}: unbekanntes Feature-Flag "${name}"`);
+			}
+		};
+		for (const [id, list] of Object.entries(features.categories)) {
+			const where = `${FEATURES_FILE}: categories.${id}`;
+			if (!categories.some((c) => c.id === id)) errors.push(`${where}: unbekannte Kategorie`);
+			list.forEach((r) => checkName(where, r));
+		}
+		for (const [id, list] of Object.entries(features.articles)) {
+			const where = `${FEATURES_FILE}: articles.${id}`;
+			if (!byId.has(id)) errors.push(`${where}: unbekannter Artikel`);
+			list.forEach((r) => checkName(where, r));
+		}
+		for (const [ref, list] of Object.entries(features.sections)) {
+			const where = `${FEATURES_FILE}: sections.${ref}`;
+			if (!ref.includes("#")) errors.push(`${where}: Abschnitt fehlt (artikel-id#anker)`);
+			else {
+				const problem = checkRef(ref);
+				if (problem) errors.push(`${where}: ${problem}`);
+			}
+			list.forEach((r) => checkName(where, r));
 		}
 	}
 	for (const guide of guides ?? []) {

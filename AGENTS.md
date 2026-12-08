@@ -9,7 +9,7 @@ Instructions for coding agents (Claude Code, Codex, Copilot, Cursor, …). Gener
 
 ## Help center (`/help`)
 
-Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md), [ADR 0002](docs/adr/0002-hilfebereich-nutzermodell-aus-prototyp.md) (content and user model), architecture: [docs/help-center.md](docs/help-center.md), author guide: [content/help/README.md](content/help/README.md).
+Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md), [ADR 0002](docs/adr/0002-hilfebereich-nutzermodell-aus-prototyp.md) (content and user model), [ADR 0003](docs/adr/0003-hilfebereich-rollen-startseite-und-funktionsabhaengige-inhalte.md) (role landing, feature-dependent help), architecture: [docs/help-center.md](docs/help-center.md), author guide: [content/help/README.md](content/help/README.md).
 
 The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, turned into lazy chunks by the Vite plugin `config/vite/help-content-plugin.ts`. Confluence is no longer the source.
 
@@ -18,7 +18,8 @@ The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, 
 | What | Where |
 | --- | --- |
 | Articles, categories, snippets, images | `content/help/<locale>/` (`_categories.yml`, `_snippets/`, `assets/`) |
-| Start page groups and shortcuts, problem solvers | `content/help/<locale>/_start.yml`, `_guides.yml` |
+| Start page groups, shortcuts and role landings, problem solvers | `content/help/<locale>/_start.yml`, `_guides.yml` |
+| Help that needs a function (feature flag, school feature) | `content/help/_features.yml` (all languages) |
 | Parser, validator, image tools, Confluence import, AI export | `config/help-content/` |
 | Store, search, loader | `src/modules/data/help/` |
 | Context help (`HelpContextButton` → `HelpPanel`, `HelpHint`, `HelpSnippet`, `useHelpContext`) | `src/modules/feature/help/` |
@@ -29,6 +30,7 @@ The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, 
 
 - After changing content or the pipeline run `npm run help:validate` and `npx vitest run config src/modules/data/help src/modules/feature/help src/modules/page/help`. Broken links, anchors, images and context keys fail the tests.
 - Contextual help: map a context key to a section anchor in the article's frontmatter (`context: { room.members: wie-fuege-ich-personen-einem-raum-hinzu }`) and use `<HelpContextButton help-ref="room.members" />`. Never reference headings or article paths from components directly. Keys used in code are checked in `config/help-content/help-content.unit.ts`; add new ones there.
+- Help about a function that can be switched off: add the category, article or `article#anchor` to `content/help/_features.yml` with the `FEATURE_…` flag or `school:<feature>`; never check flags in help components. Hiding happens in the store only.
 - Instance-specific text: `tenants:` in the frontmatter or a `::: nur brb thr` block; never "in Brandenburg …, in Thüringen …" in one text. Blocks are removed in the store (`filterTenantBlocks`).
 - New help events go into the `HelpTelemetryEvent` union only; no person, account or school ids, free text only for searches without a result.
 - Load help content only through `src/modules/data/help/help-content.loader.ts` / the store. Never import `virtual:help-content*` elsewhere. Loading is incremental (index per language → search texts → one article); keep texts and images out of the index.

@@ -86,7 +86,7 @@ Sie können Office-Dateien direkt in den Dateiordnern anlegen, ohne sie vorher h
 
 ---
 
-### Hinweise zur Bearbeitung von Karten
+## Hinweise zur Bearbeitung von Karten
 
 > [!CAUTION] **Wichtig für die Zusammenarbeit**
 >

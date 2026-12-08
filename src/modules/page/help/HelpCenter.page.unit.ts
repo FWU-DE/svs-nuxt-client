@@ -2,6 +2,7 @@ import HelpCenterPage from "./HelpCenter.page.vue";
 import { createTestAppStoreWithRole, helpTestContent } from "@@/tests/test-utils";
 import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
 import { RoleName } from "@api-server";
+import { useAppStore } from "@data-app";
 import { createTestingPinia } from "@pinia/testing";
 import { flushPromises, mount } from "@vue/test-utils";
 import { setActivePinia } from "pinia";
@@ -26,11 +27,67 @@ describe("HelpCenterPage", () => {
 	};
 
 	it("should show the topics in groups and dim groups for other roles", async () => {
-		const { wrapper } = await setup();
+		// students have no landing in the test content, so all topics are in the groups
+		const { wrapper } = await setup({}, RoleName.STUDENT);
 		expect(wrapper.find("[data-testid='help-category-raeume']").exists()).toBe(true);
 		expect(wrapper.find("[data-testid='help-group-unterricht']").classes()).not.toContain("dimmed");
 		// admin topics stay reachable, but step back for teachers
 		expect(wrapper.find("[data-testid='help-group-verwaltung']").classes()).toContain("dimmed");
+	});
+
+	describe("start page of the user's role", () => {
+		it("should show the landing of the signed-in user's role instead of the generic start page", async () => {
+			const { wrapper } = await setup();
+			const landing = wrapper.find("[data-testid='help-landing-teacher']");
+			expect(landing.exists()).toBe(true);
+			expect(landing.find("[data-testid='help-landing-title']").text()).toBe("Hilfe für Lehrkräfte");
+			expect(landing.find("[data-testid='help-landing-start']").text()).toContain("Einen Raum anlegen");
+			expect(landing.findAll("[data-testid^='help-landing-topic-']").map((t) => t.attributes("data-testid"))).toEqual([
+				"help-landing-topic-raeume",
+			]);
+		});
+
+		it("should list the other topics below and not repeat the role's topics", async () => {
+			const { wrapper } = await setup();
+			expect(wrapper.find("[data-testid='help-topics-title']").text()).toBe("pages.help.landing.allTopics");
+			expect(wrapper.find("[data-testid='help-group-unterricht']").exists()).toBe(false);
+			expect(wrapper.find("[data-testid='help-group-verwaltung']").exists()).toBe(true);
+		});
+
+		it("should greet the signed-in user by name", async () => {
+			const { wrapper } = await setup();
+			expect(wrapper.find("[data-testid='help-landing-greeting']").exists()).toBe(false);
+
+			useAppStore().$patch({ isLoggedIn: true });
+			await flushPromises();
+			expect(wrapper.find("[data-testid='help-landing-greeting']").text()).toBe("pages.help.landing.greeting");
+		});
+
+		it("should show the landing of a role picked in the picker", async () => {
+			const { wrapper } = await setup({}, RoleName.STUDENT);
+			expect(wrapper.find("[data-testid^='help-landing-']").exists()).toBe(false);
+			await wrapper.find("[data-testid='help-audience-administrator']").trigger("click");
+			expect(wrapper.find("[data-testid='help-landing-administrator']").exists()).toBe(true);
+			// no greeting: it is not the user's own role
+			expect(wrapper.find("[data-testid='help-landing-greeting']").exists()).toBe(false);
+		});
+
+		it("should show the generic start page for everybody", async () => {
+			const { wrapper } = await setup({ audience: "all" });
+			expect(wrapper.find("[data-testid^='help-landing-']").exists()).toBe(false);
+			expect(wrapper.find("[data-testid='help-topics-title']").text()).toBe("pages.help.topics");
+		});
+
+		it("should leave out a topic that is switched off", async () => {
+			const { loadHelpContentModule } = await import("@/modules/data/help/help-content.loader");
+			const content = helpTestContent();
+			content.categories[0].requires = ["FEATURE_SWITCHED_OFF"];
+			vi.mocked(loadHelpContentModule).mockResolvedValueOnce(content);
+			const { wrapper } = await setup();
+			expect(wrapper.find("[data-testid='help-landing-topic-raeume']").exists()).toBe(false);
+			expect(wrapper.find("[data-testid='help-landing-start']").exists()).toBe(false);
+			expect(wrapper.find("[data-testid='help-category-raeume']").exists()).toBe(false);
+		});
 	});
 
 	it("should preselect the user's role and keep another choice in the URL", async () => {
