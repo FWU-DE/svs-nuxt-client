@@ -58,6 +58,8 @@ const CALLOUT_TYPES = /** @type {const} */ (["note", "tip", "important", "warnin
 const CALLOUT_LABELS = {
 	de: { note: "Hinweis", tip: "Tipp", important: "Wichtig", warning: "Achtung", caution: "Vorsicht" },
 	en: { note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution" },
+	es: { note: "Nota", tip: "Consejo", important: "Importante", warning: "Atención", caution: "Precaución" },
+	uk: { note: "Примітка", tip: "Порада", important: "Важливо", warning: "Увага", caution: "Обережно" },
 };
 
 const INCLUDE_PATTERN = /<!--\s*include:\s*([\w\-/]+)\s*-->/g;

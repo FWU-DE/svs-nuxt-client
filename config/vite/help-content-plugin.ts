@@ -6,7 +6,7 @@ import {
 	validateHelpContent,
 } from "../help-content/help-content.mjs";
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 
 const PREFIX = "virtual:help-content";
@@ -183,7 +183,8 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		const localeDir = join(contentDir, locale);
 		const imports = a.assets.map((file, i) => `import asset${i} from ${JSON.stringify(`${file}?url`)};`);
 		const assetMap = a.assets.map(
-			(file, i) => `${JSON.stringify(toPosix(file.slice(localeDir.length + 1)))}: asset${i}`
+			// relative like the parser's placeholder; a translation may use the images of the German folder ("../de/assets/…")
+			(file, i) => `${JSON.stringify(toPosix(relative(localeDir, file)))}: asset${i}`
 		);
 		return [
 			...imports,

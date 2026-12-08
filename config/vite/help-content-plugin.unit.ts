@@ -93,6 +93,13 @@ describe("help content plugin", () => {
 		expect(b).toContain("Text B");
 	});
 
+	it("should map images a translation takes from the German folder", () => {
+		write("en/raeume/c.md", "---\ntitle: C\n---\n\n![Bild](../../de/assets/a.png)\n");
+		const article = createHelpContentModules(dir).load("\0virtual:help-content/en/article/raeume/c")!;
+		expect(article).toContain('"../de/assets/a.png": asset0');
+		expect(article).toContain("@help-asset:../de/assets/a.png");
+	});
+
 	it("should resolve images whose file name contains spaces", () => {
 		write("de/assets/mit leerzeichen.png", "png");
 		write("de/raeume/c.md", "---\ntitle: C\n---\n\n![Bild](<../assets/mit leerzeichen.png>)\n");
