@@ -23,6 +23,12 @@ const baseUrl = arg("base-url", "").replace(/\/$/, "");
 const { locale, articles, categories } = loadHelpContent({ locale: arg("locale", "de") });
 const categoryTitle = (id) => categories.find((c) => c.id === id)?.title ?? id;
 
+/** text of a section including its `::: nur …` blocks, each marked with its instances */
+const fullText = (section) =>
+	[section.text, ...Object.entries(section.tenantTexts ?? {}).map(([tenant, text]) => `[nur ${tenant}] ${text}`)]
+		.filter(Boolean)
+		.join("\n\n");
+
 const chunks = articles.flatMap((article) =>
 	article.sections.map((section) => ({
 		id: `${article.id}#${section.id}`,
@@ -37,7 +43,8 @@ const chunks = articles.flatMap((article) =>
 		updated: article.updated,
 		machine_translated: article.translation === "machine",
 		// title context helps retrieval quality when the section is embedded alone
-		text: [article.title, section.title, section.text].filter(Boolean).join("\n\n"),
+		tenants: article.tenants?.length ? article.tenants : null,
+		text: [article.title, section.title, fullText(section)].filter(Boolean).join("\n\n"),
 	}))
 );
 
@@ -65,7 +72,7 @@ const llmsFull = articles
 			`Quelle: ${baseUrl}${ARTICLE_ROUTE_PREFIX}${a.id}`,
 			a.roles.length ? `Zielgruppe: ${a.roles.join(", ")}` : "",
 			"",
-			...a.sections.map((s) => (s.title ? `## ${s.title}\n\n${s.text}` : s.text)),
+			...a.sections.map((s) => (s.title ? `## ${s.title}\n\n${fullText(s)}` : fullText(s))),
 		]
 			.filter((l) => l !== null)
 			.join("\n")

@@ -233,6 +233,17 @@ describe("help content pipeline", () => {
 			expect(a.tenantBlocks).toEqual(["brb", "thr"]);
 		});
 
+		it("should keep the text of instance blocks apart for the search", () => {
+			write(
+				"demo/a.md",
+				"---\ntitle: A\ndescription: D\n---\n\nFür alle\n\n::: nur brb thr\n> [!NOTE] Hinweis\n\nNur hier\n:::\n\nSchluss\n"
+			);
+			const [intro] = load().articles.find((x: { id: string }) => x.id === "demo/a").sections;
+			expect(intro.text).toBe("Für alle\nSchluss");
+			expect(intro.tenantTexts.brb).toContain("Nur hier");
+			expect(intro.tenantTexts.thr).toContain("Hinweis");
+		});
+
 		it("should warn about unknown types and instances", () => {
 			write("demo/a.md", "---\ntitle: A\ndescription: D\ntype: roman\ntenants: [bayern]\n---\n\nText\n");
 			const { warnings } = validateHelpContent(load());

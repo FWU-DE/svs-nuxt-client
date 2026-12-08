@@ -53,6 +53,24 @@ describe("help content plugin", () => {
 		expect(index).toContain('"image":image0');
 	});
 
+	it("should keep blocks for other instances out of an instance's search texts", async () => {
+		write("de/raeume/t.md", "---\ntitle: T\n---\n\nFür alle\n\n::: nur brb\nNur Brandenburg\n:::\n");
+		const modules = createHelpContentModules(dir);
+		const search = modules.load("\0virtual:help-content/de/search")!;
+		expect(search).toContain('"":"Für alle"');
+		expect(search).toContain('export const tenantTexts = {"raeume/t":{"":{"brb":"Nur Brandenburg"}}}');
+
+		// the index merges the texts of the current instance
+		const index = modules.load("\0virtual:help-content/de")!;
+		const loader = /loadSearchTexts: (\(tenant\) => import\([^)]+\)\.then\([\s\S]*?\n {2}\}\)),/.exec(index)![1];
+		const mod = await import(`data:text/javascript,${encodeURIComponent(search)}`);
+		const loadSearchTexts = new Function("mod", `return ${loader.replace(/import\([^)]+\)/, "Promise.resolve(mod)")}`)(
+			mod
+		);
+		expect((await loadSearchTexts("brb"))["raeume/t"][""]).toBe("Für alle Nur Brandenburg");
+		expect((await loadSearchTexts("thr"))["raeume/t"][""]).toBe("Für alle");
+	});
+
 	it("should put the synonyms into the index", () => {
 		write("de/_synonyms.yml", "bbb: [BigBlueButton]\n");
 		const index = createHelpContentModules(dir).load("\0virtual:help-content/de")!;

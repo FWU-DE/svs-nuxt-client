@@ -79,7 +79,8 @@ export type HelpContentSource = {
 	start?: HelpStart;
 	/** problem solvers (`_guides.yml`) */
 	guides?: HelpGuide[];
-	loadSearchTexts: () => Promise<HelpSearchTexts>;
+	/** search texts of one instance (SC_THEME): blocks for other instances are left out */
+	loadSearchTexts: (tenant?: string) => Promise<HelpSearchTexts>;
 	/** sanitized on render via v-dompurify-html; undefined for unknown ids */
 	loadArticleHtml: (id: string) => Promise<string | undefined>;
 };

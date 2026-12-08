@@ -17,7 +17,7 @@ type ParsedArticleBase = {
 	file: string;
 	html: string;
 	assets: string[];
-	sections: { id: string; title: string; level: number; text: string }[];
+	sections: { id: string; title: string; level: number; text: string; tenantTexts?: Record<string, string> }[];
 	[key: string]: unknown;
 };
 type ParsedArticle = ParsedArticleBase & { fallbackLocale?: string };
@@ -139,7 +139,19 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 			`  synonyms: ${JSON.stringify(content.synonyms ?? {})},`,
 			`  start: ${JSON.stringify(content.start)},`,
 			`  guides: ${JSON.stringify(content.guides)},`,
-			`  loadSearchTexts: () => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => m.default),`,
+			// search texts of one instance: shared text plus the instance's `::: nur …` blocks
+			`  loadSearchTexts: (tenant) => import(${JSON.stringify(`${PREFIX}/${locale}/search`)}).then((m) => {`,
+			`    if (!tenant) return m.default;`,
+			`    const texts = {};`,
+			`    for (const [id, sections] of Object.entries(m.default)) {`,
+			`      texts[id] = {};`,
+			`      for (const [sid, text] of Object.entries(sections)) {`,
+			`        const extra = m.tenantTexts[id]?.[sid]?.[tenant];`,
+			`        texts[id][sid] = extra ? text + " " + extra : text;`,
+			`      }`,
+			`    }`,
+			`    return texts;`,
+			`  }),`,
 			// own keys only: "/help/articles/constructor" must be "not found", not a TypeError
 			`  loadArticleHtml: (id) => Object.hasOwn(articleLoaders, id) ? articleLoaders[id]().then((m) => m.default) : Promise.resolve(undefined),`,
 			`};`,
@@ -150,7 +162,19 @@ export const createHelpContentModules = (contentDir: string, defaultLocale = "de
 		const texts = Object.fromEntries(
 			withFallback(locale).articles.map((a) => [a.id, Object.fromEntries(a.sections.map((s) => [s.id, s.text]))])
 		);
-		return `export default ${JSON.stringify(texts)};`;
+		// text of `::: nur …` blocks per instance; the index module adds the one of the current instance
+		const tenantTexts = Object.fromEntries(
+			withFallback(locale)
+				.articles.map((a) => [
+					a.id,
+					Object.fromEntries(a.sections.filter((s) => s.tenantTexts).map((s) => [s.id, s.tenantTexts])),
+				])
+				.filter(([, sections]) => Object.keys(sections as object).length)
+		);
+		return [
+			`export default ${JSON.stringify(texts)};`,
+			`export const tenantTexts = ${JSON.stringify(tenantTexts)};`,
+		].join("\n");
 	};
 
 	const article = (locale: string, id: string) => {

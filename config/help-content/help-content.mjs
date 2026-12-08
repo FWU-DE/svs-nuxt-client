@@ -435,6 +435,50 @@ const resolveIncludes = (body, localeDir, warnings, stack = []) =>
  * @param {string} html
  * @param {{id: string, title: string, level: number}[]} headings
  */
+/**
+ * Splits HTML into the part for every instance and the parts inside `::: nur …` blocks, so the search of an
+ * instance only finds its own text. Depth-aware: the blocks contain other divs (callouts, side by side).
+ * @param {string} html
+ * @returns {{ common: string, byTenant: Record<string, string> }}
+ */
+export const splitTenantHtml = (html) => {
+	/** @type {Record<string, string>} */
+	const byTenant = {};
+	let common = "";
+	let rest = html;
+	const open = /<div class="help-tenant" data-tenants="([^"]+)">/;
+	for (let match = open.exec(rest); match; match = open.exec(rest)) {
+		common += rest.slice(0, match.index);
+		let depth = 1;
+		let i = match.index + match[0].length;
+		const tag = /<(\/?)div\b[^>]*>/g;
+		tag.lastIndex = i;
+		let end = rest.length;
+		for (let t = tag.exec(rest); t; t = tag.exec(rest)) {
+			depth += t[1] ? -1 : 1;
+			if (depth === 0) {
+				end = t.index;
+				i = t.index + t[0].length;
+				break;
+			}
+		}
+		const inner = rest.slice(match.index + match[0].length, end);
+		for (const tenant of match[1].split(" ")) byTenant[tenant] = `${byTenant[tenant] ?? ""} ${inner}`;
+		rest = rest.slice(depth === 0 ? i : rest.length);
+	}
+	return { common: common + rest, byTenant };
+};
+
+/**
+ * Plain text of a section: `text` for every instance, `tenantTexts` only for the instances of `::: nur …` blocks.
+ * @param {string} html
+ */
+const sectionTexts = (html) => {
+	const { common, byTenant } = splitTenantHtml(html);
+	const tenantTexts = Object.fromEntries(Object.entries(byTenant).map(([t, h]) => [t, htmlToText(h)]));
+	return { text: htmlToText(common), ...(Object.keys(tenantTexts).length ? { tenantTexts } : {}) };
+};
+
 const splitSections = (html, headings) => {
 	const parts = html.split(/(?=<h[23] id=")/);
 	return parts
@@ -447,7 +491,7 @@ const splitSections = (html, headings) => {
 				title: heading?.title ?? "",
 				level: heading?.level ?? 1,
 				html: contentHtml.trim(),
-				text: htmlToText(contentHtml),
+				...sectionTexts(contentHtml),
 			};
 		})
 		.filter((section) => section.id || section.text);
@@ -489,7 +533,7 @@ export const findLocales = (contentDir = DEFAULT_CONTENT_DIR) =>
  * @property {Record<string, any>|null} source   origin (Confluence page id, …)
  * @property {string} html
  * @property {string} text
- * @property {{id: string, title: string, level: number, html: string, text: string}[]} sections
+ * @property {{id: string, title: string, level: number, html: string, text: string, tenantTexts?: Record<string, string>}[]} sections
  * @property {string[]} assets           absolute paths of referenced images/files
  * @property {string[]} links            internal article links (ids incl. #anchor)
  * @property {string[]} missing          referenced local files that do not exist

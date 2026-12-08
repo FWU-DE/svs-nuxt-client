@@ -25,4 +25,16 @@ describe("extractSectionHtml", () => {
 	it("should return an empty string for unknown sections", () => {
 		expect(extractSectionHtml(html, "gibt-es-nicht")).toBe("");
 	});
+
+	it("should keep a complete list at the end of a section", () => {
+		const html = '<h2 id="a">A</h2>\n<ul>\n<li>Eins</li>\n</ul>';
+		expect(extractSectionHtml(html, "a")).toBe("<ul>\n<li>Eins</li>\n</ul>");
+	});
+
+	it("should drop the empty list item a heading inside a list leaves behind", () => {
+		const html =
+			'<ol>\n<li><h3 id="a">A</h3>\n<p>Text A</p>\n</li>\n<li><h3 id="b">B</h3>\n<p>Text B</p>\n</li>\n</ol>';
+		expect(extractSectionHtml(html, "a")).toBe("<p>Text A</p>");
+		expect(extractSectionHtml(html, "b")).toBe("<p>Text B</p>");
+	});
 });
